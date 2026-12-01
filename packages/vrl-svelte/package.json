@@ -1,6 +1,6 @@
 {
   "name": "@subvertic/vrl-svelte",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Svelte adapter for rendering VRL diagrams.",
   "license": "MIT",
@@ -61,8 +61,8 @@
     "svelte": ">=4.0.0"
   },
   "dependencies": {
-    "@subvertic/vrl-diagram": "0.2.1",
-    "@subvertic/vrl-render-svg": "0.2.1"
+    "@subvertic/vrl-diagram": "0.3.0",
+    "@subvertic/vrl-render-svg": "0.3.0"
   },
   "types": "./src/index.d.ts"
 }
