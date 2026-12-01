@@ -1,6 +1,6 @@
 {
   "name": "@subvertic/vrl-render-svg",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "SVG topo rendering adapter for normalized VRL route models.",
   "license": "MIT",
@@ -44,8 +44,8 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@subvertic/vrl-core": "0.2.1",
-    "@subvertic/vrl-icons": "0.2.1"
+    "@subvertic/vrl-core": "0.3.0",
+    "@subvertic/vrl-icons": "0.3.0"
   },
   "engines": {
     "node": ">=20.0.0"

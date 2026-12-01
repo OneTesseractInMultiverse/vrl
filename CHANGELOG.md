@@ -2,7 +2,9 @@
 
 This project follows Semantic Versioning once public releases begin.
 
-## Unreleased
+## 0.3.0 - 2026-12-01
+
+This minor release brings the seven canonical `@subvertic/vrl-*` packages to version 0.3.0. Applications using the short package names from 0.2.0 must update their imports and dependency names together.
 
 - Verify release tags from protected main before checking out package sources. Publishing uses a manual dispatch and a branch-restricted npm environment. Local publication uses npm’s interactive authentication.
 - Bound diagnostic feedback and aggregate technical drawing output. Continuous soft-terrain and annotation label placement queries a vertical index; existing fixtures retain their layout.
@@ -11,22 +13,22 @@ This project follows Semantic Versioning once public releases begin.
 - Publish AST revision 3 / model revision 8 migration, executable jump examples and narrow visual/accessible regression evidence.
 
 - Add optional swim-only `pool_ref` associations to explicit pool IDs, including forward/backward references and located failures for missing, wrong-type or blank targets. Preserve geometry, annotations and route-wide summaries.
-- Introduce model revision 7 with legacy-extension migration, exact bilingual reference labels, executable examples, visual/browser checks and a wrong-target mutation witness. Intended for the next minor release, without publication here.
+- Introduce model revision 7 with legacy-extension migration, exact bilingual reference labels, executable examples, visual/browser checks and a wrong-target mutation witness.
 
 - Add optional explicit approach/canyon/return membership for route elements, with localized text in every view and no inherited phases, geometry changes or phase totals. Source notes remain literal; invalid category values fail. Correct the Spanish walk title to `Caminata` so return and unspecified walks are not labeled as approach.
-- Introduce model revision 6 for the promoted phase field with legacy-extension migration, executable examples, visual/browser checks and a semantic mutation witness. Intended for the next minor release, without publication here.
+- Introduce model revision 6 for the promoted phase field with legacy-extension migration, executable examples, visual/browser checks and a semantic mutation witness.
 
 - Add explicit `swim` itinerary elements with optional metric distance, separate from pool features and walking totals. Preserve unknown distance, flow, notes, bilingual text and compressed/icon/monochrome output.
-- Introduce AST revision 2 / model revision 5 for the expanded element union; retain prior fixtures and document exhaustive-reader migration. Reuse the existing swim icon, update legends and add two aquatic gallery views. Intended for the next minor release, without publication here.
+- Introduce AST revision 2 / model revision 5 for the expanded element union; retain prior fixtures and document exhaustive-reader migration. Reuse the existing swim icon, update legends and add two aquatic gallery views.
 
 - Add optional pool-only `depth` as nonnegative metric or explicit unknown, with bilingual visible/text facts and no movement, category, geometry or summary inference.
-- Introduce model revision 4 and `PoolDepthDeclaration`; retain historical extension-depth rendering and document source migration from arbitrary depth prose. Intended for the next minor release; packages remain unpublished.
+- Introduce model revision 4 and `PoolDepthDeclaration`; retain historical extension-depth rendering and document source migration from arbitrary depth prose.
 
 - Add explicit unknown rappel height with null physical motion, schematic warnings and strict failure for complete elevation profiles or positioned stage/redirection details. Preserve localized uncertainty in visual/text output.
-- Introduce normalized-model revision 3 and `RappelHeightDeclaration`; readers must narrow before numeric access. Retain earlier revision fixtures and schedule this extension for the next minor release.
+- Introduce normalized-model revision 3 and `RappelHeightDeclaration`; readers must narrow before numeric access. Retain earlier revision fixtures.
 
 - Add explicit `rope=unknown` for rappels with known height, a located warning and complete bilingual visual/text preservation. Numeric observation summaries exclude unknown ropes; known documents retain their previous behavior.
-- Introduce normalized-model contract revision 2 and `RopeDeclaration` typing (`Measurement | "unknown"`); consumers must narrow before numeric access. This union extension is scheduled for the next minor release, not a patch.
+- Introduce normalized-model contract revision 2 and `RopeDeclaration` typing (`Measurement | "unknown"`); consumers must narrow before numeric access. Readers of earlier revisions can use the migration guide for this union extension.
 
 - Publish the canyon capability matrix and executable dry, aquatic-observation and approach/return cases. Keep unmodeled movements, phase boundaries and escape relationships explicit; cave expansion remains deferred.
 
@@ -58,16 +60,16 @@ This project follows Semantic Versioning once public releases begin.
 - Refresh the documentation/example catalogs, align quick starts with the fictional canyon fixture, clarify current aggregate meanings and committed-version publication, and document style/namespace options across adapters. Verify standalone example facts, warnings, quick-start copies and regenerated SVG artifacts in the documentation gate.
 
 - Add optional `style: "soft-terrain"` canyon diagrams with neutral terrain, directed technical curves, restrained symbolic pools, explicit uncertainty and declared rope/anchor labels. Preserve classic defaults, canonical ownership, measurements, stages, redirections and notes.
-- Extend advanced scene inspection with style/terrain/pool records and the `curve` technical-shape variant; exhaustive shape consumers must add that case in the next minor release. No model/DSL revision or runtime dependency change.
+- Extend advanced scene inspection with style/terrain/pool records and the `curve` technical-shape variant; exhaustive shape consumers must handle that case. No model/DSL revision or runtime dependency change.
 - Add a reproducible fictional visual gallery, independent fact and failure tests, four semantic mutation probes, and packed SSR/hydration/style-update checks. Document schematic limits and pending practitioner evaluation.
 
 - Add caller-controlled `idPrefix` namespaces for SVG marker definitions/references and advanced fragment helpers. Validate bounded ASCII prefixes, preserve deterministic standalone defaults, and keep namespace ownership in the embedding application.
 - Document stable per-instance namespaces across framework SSR/hydration, duplicate-prefix behavior and precomputed states. Add correctness/failure, type, and packed browser regressions for neighboring same-route diagrams with different themes and namespace updates. No runtime dependency or route-model change.
 
-## 0.2.1 - Unreleased
+## 0.2.1 - Unpublished preparation for 0.3.0
 
 - Restore the `vrl-` project prefix in all six npm package names under the `@subvertic` organization. Update internal dependencies, imports, examples, public contracts, packed consumer fixtures, and release tooling together.
-- Preserve existing correctly named package history. Consumers of the incorrectly named 0.2.0 packages must switch dependencies and imports to `@subvertic/vrl-core`, `@subvertic/vrl-render-svg`, `@subvertic/vrl-diagram`, `@subvertic/vrl-react`, `@subvertic/vrl-svelte`, and `@subvertic/vrl-sveltekit` at 0.2.1. Runtime APIs and architecture are unchanged.
+- Preserve existing correctly named package history. Consumers of the incorrectly named 0.2.0 packages must switch dependencies and imports to `@subvertic/vrl-core`, `@subvertic/vrl-render-svg`, `@subvertic/vrl-diagram`, `@subvertic/vrl-react`, `@subvertic/vrl-svelte`, and `@subvertic/vrl-sveltekit` at 0.3.0. The package rename itself preserves the runtime APIs.
 
 ## 0.2.0 - 2026-09-26
 
