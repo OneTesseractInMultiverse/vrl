@@ -14,6 +14,7 @@ updates:
   # remain eligible; routine version changes belong to compatibility work.
   - package-ecosystem: npm
     directories:
+      - /integration/profiles/node20
       - /integration/profiles/minimum
       - /integration/profiles/current
     schedule:

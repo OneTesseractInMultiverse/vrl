@@ -6,7 +6,7 @@ import { refreshPackedEntries } from "./testing/consumer-lock.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const profile = process.argv[2];
-if (!["minimum", "current"].includes(profile)) throw new Error("Choose consumer profile: minimum or current");
+if (!["minimum", "current", "node20"].includes(profile)) throw new Error("Choose consumer profile: minimum, current or node20");
 const refresh = process.argv.includes("--refresh-lock");
 const fixture = join(root, "integration", "profiles", profile);
 const directory = join(root, ".consumers", profile);
@@ -18,7 +18,11 @@ cpSync(join(root, "tests", "fixtures", "visual"), join(directory, "visual-fixtur
 cpSync(join(root, "docs", "assets", "visual"), join(directory, "static", "visual"), { recursive: true });
 const manifest = JSON.parse(readFileSync(join(fixture, "package.json"), "utf8"));
 writeFileSync(join(directory, "package.json"), JSON.stringify(manifest, null, 2) + "\n");
-const packages = JSON.parse(run(["pack", "--workspaces", "--json", "--pack-destination", join(directory, "tarballs")], root));
+const workspaces = [];
+for (const name of Object.keys(manifest.dependencies)) {
+  if (name.startsWith("@subvertic/vrl-")) workspaces.push("--workspace", name);
+}
+const packages = JSON.parse(run(["pack", ...workspaces, "--json", "--pack-destination", join(directory, "tarballs")], root));
 for (const item of packages) renameSync(join(directory, "tarballs", item.filename), join(directory, "tarballs", `${item.name.split("/")[1]}.tgz`));
 const cache = run(["config", "get", "cache"], root).trim();
 writeFileSync(join(directory, ".npmrc"), `legacy-peer-deps=false\nstrict-peer-deps=true\nengine-strict=true\naudit=false\nfund=false\ncache=${cache}\n`);

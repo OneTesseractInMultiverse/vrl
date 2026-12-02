@@ -18,8 +18,8 @@ const display: WarningDisplayOptions = { showWarnings: true, warningsClassName: 
 const Component = createVrlDiagramComponent(React, { source, ...display });
 const element: React.ReactElement = React.createElement(Component, { diagram, showWarnings: false });
 const reactProps: ReactProps = { diagram, ...display };
-const svelteProps: ComponentProps<SvelteDiagram> = { source, ...display };
-const kitProps: ComponentProps<KitDiagram> = { data: { vrl: diagram }, ...display };
+const svelteProps: ComponentProps<typeof SvelteDiagram> = { source, ...display };
+const kitProps: ComponentProps<typeof KitDiagram> = { data: { vrl: diagram }, ...display };
 renderVrlSvelteMarkup(source, {}, display);
 void [text, element, reactProps, svelteProps, kitProps];
 
@@ -32,9 +32,9 @@ createVrlDiagramComponent(React, { showWarnings: "false" });
 // @ts-expect-error Component props must use a boolean display flag.
 const invalidReact: ReactProps = { showWarnings: null };
 // @ts-expect-error Warning labels are text, not arbitrary attribute objects.
-const invalidSvelte: ComponentProps<SvelteDiagram> = { warningsLabel: {} };
+const invalidSvelte: ComponentProps<typeof SvelteDiagram> = { warningsLabel: {} };
 // @ts-expect-error Warning classes are text.
-const invalidKit: ComponentProps<KitDiagram> = { warningsClassName: 123 };
+const invalidKit: ComponentProps<typeof KitDiagram> = { warningsClassName: 123 };
 // @ts-expect-error The markup helper uses the same boolean policy.
 renderVrlSvelteMarkup(source, {}, { showWarnings: "false" });
 // @ts-expect-error Display settings belong to adapter props, not compilation/rendering options.

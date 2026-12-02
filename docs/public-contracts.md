@@ -1,6 +1,6 @@
 # Public API and compatibility contracts
 
-VRL publishes ESM JavaScript with bundled TypeScript declarations for all seven packages. No compilation step or third-party runtime dependency is added to core, SVG rendering, or the shared diagram package. React uses a structural `createElement` port; Svelte component declarations refer to the existing Svelte peer. Development checks use TypeScript 7, React 18 types, and Svelte 4 types.
+VRL publishes ESM JavaScript with bundled TypeScript declarations for all seven packages. No compilation step or third-party runtime dependency is added to core, SVG rendering, or the shared diagram package. React uses a structural `createElement` port; Svelte component declarations refer to the existing Svelte peer. Development checks use TypeScript 7, React 18 types, and Svelte 5 types. Use `ComponentProps<typeof VrlDiagram>` for the exported Svelte component.
 
 ## Optional canyon presentation
 

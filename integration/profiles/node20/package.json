@@ -1,0 +1,23 @@
+{
+  "name": "vrl-consumer-node20",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test node-floor.test.mjs"
+  },
+  "dependencies": {
+    "@subvertic/vrl-core": "file:tarballs/vrl-core.tgz",
+    "@subvertic/vrl-render-svg": "file:tarballs/vrl-render-svg.tgz",
+    "@subvertic/vrl-diagram": "file:tarballs/vrl-diagram.tgz",
+    "@subvertic/vrl-react": "file:tarballs/vrl-react.tgz",
+    "@subvertic/vrl-svelte": "file:tarballs/vrl-svelte.tgz",
+    "react": "18.0.0",
+    "react-dom": "18.0.0",
+    "svelte": "5.57.1",
+    "@subvertic/vrl-icons": "file:./tarballs/vrl-icons.tgz"
+  }
+}

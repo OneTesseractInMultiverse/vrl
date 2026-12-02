@@ -2,6 +2,11 @@
 
 This project follows Semantic Versioning once public releases begin.
 
+## Unreleased
+
+- **Breaking for Svelte applications.** Both adapters require Svelte 5.57.1 or later. The SvelteKit adapter also requires SvelteKit 3.1.1 and Node 22.17.0 or later. Applications using TypeScript can obtain component props with `ComponentProps<typeof VrlDiagram>`.
+- Update the workspace and packed application dependencies to patched versions. A separate strict-install profile exercises the six packages that support Node 20. See the [compatibility matrix](docs/framework-compatibility.md).
+
 ## 0.3.0 - 2026-12-01
 
 This minor release brings the seven canonical `@subvertic/vrl-*` packages to version 0.3.0. Applications using the short package names from 0.2.0 must update their imports and dependency names together.

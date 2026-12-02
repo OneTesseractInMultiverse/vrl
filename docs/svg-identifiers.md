@@ -14,7 +14,7 @@ VRL has no DOM access, page-wide registry, counter, clock or random generator. R
 
 ## Framework and server rendering
 
-All adapters forward the same `options.idPrefix` through the shared diagram state. Assign prefixes from stable page instance keys and serialize/reuse the same options during hydration. For example, render a route overview with `route-overview` and its repeated detail view with `route-detail`; reordering or updating route facts does not change either instance key. This strategy works with React 18/19, Svelte 4/5, and SvelteKit without framework hooks or process-global allocation. Separate React roots still share one document ID space.
+All adapters forward the same `options.idPrefix` through the shared diagram state. Assign prefixes from stable page instance keys and serialize/reuse the same options during hydration. For example, render a route overview with `route-overview` and its repeated detail view with `route-detail`; reordering or updating route facts does not change either instance key. This strategy works with React 18/19, Svelte 5, and SvelteKit without framework hooks or process-global allocation. Separate React roots still share one document ID space.
 
 ```jsx
 <VrlDiagram source={source} options={{ idPrefix: "route-overview", theme: "light" }} />
@@ -41,7 +41,7 @@ Fragments reference `<prefix>-arrow` but do not emit a marker definition. The co
 
 ## Verification and compatibility
 
-`tests/svg-identifiers.test.js` verifies local reference resolution across themes, every technical arrow, determinism, unchanged route facts, ownership, limits and malformed input. It exercises the real framework SSR components, fragment helpers, supplied states, and asynchronous SvelteKit load results with one assertion per test. Packed production consumers verify two same-route diagrams together, local marker references and paint, stable IDs and retained outer diagram containers across hydration, and namespace updates that leave the adjacent diagram unchanged. Svelte 4 may recreate inner SVG nodes during hydration; marker node identity is not part of this contract. Tests also record the deliberate duplicate-prefix behavior; they do not claim automatic page-wide collision detection.
+`tests/svg-identifiers.test.js` verifies local reference resolution across themes, every technical arrow, determinism, unchanged route facts, ownership, limits and malformed input. It exercises the real framework SSR components, fragment helpers, supplied states, and asynchronous SvelteKit load results with one assertion per test. Packed production consumers verify two same-route diagrams together, local marker references and paint, stable IDs and retained outer diagram containers across hydration, and namespace updates that leave the adjacent diagram unchanged. The contract permits the framework to recreate inner SVG nodes during hydration. Tests also record the deliberate duplicate-prefix behavior; they do not claim automatic page-wide collision detection.
 
 The option and fragment arguments are additive for the next minor release. The default prefix remains `vrl`. Title/description IDs now share this namespace, with `text` reserved for the adjacent HTML alternative; accessible metadata bytes change intentionally. Pages with multiple inline diagrams must adopt unique prefixes to remove their collisions; a standalone SVG embedded as an image has its own document scope. See the [API reference](api-reference.md) and [framework compatibility matrix](framework-compatibility.md).
 

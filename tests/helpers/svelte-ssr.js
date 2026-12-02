@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { fileURLToPath } from "node:url";
 import { compile } from "svelte/compiler";
+import { render } from "svelte/server";
 
 /**
  * Register the isolated Svelte loader and import compiled diagram components for server-rendering tests.
@@ -15,10 +16,30 @@ export async function loadSvelteDiagrams() {
   try {
     const svelte = await import("@subvertic/vrl-svelte/VrlDiagram.svelte");
     const kit = await import("@subvertic/vrl-sveltekit/VrlDiagram.svelte");
-    return { svelte: svelte.default, kit: kit.default };
+    return { svelte: serverFixture(svelte.default), kit: serverFixture(kit.default) };
   } finally {
     hook.deregister();
   }
+}
+
+/**
+ * Bind a compiled component to the server renderer used by the workspace assertions.
+ * @responsibility coordinator
+ * @param {Function} component - Svelte server component imported from its public package entry.
+ * @returns {Object} A render fixture accepting the same props as a consuming application.
+ */
+function serverFixture(component) {
+  return {
+    /**
+     * Render the supplied props through Svelte's server entry.
+     * @responsibility coordinator
+     * @param {Object} props - Diagram inputs for this render.
+     * @returns {Object} The server output with its rendered HTML.
+     */
+    render(props) {
+      return render(component, { props });
+    }
+  };
 }
 
 /**
@@ -31,6 +52,6 @@ export async function loadSvelteDiagrams() {
  */
 function loadComponent(url, context, nextLoad) {
   if (!url.endsWith(".svelte")) return nextLoad(url, context);
-  const result = compile(readFileSync(new URL(url), "utf8"), { filename: fileURLToPath(url), generate: "ssr" });
+  const result = compile(readFileSync(new URL(url), "utf8"), { filename: fileURLToPath(url), generate: "server" });
   return { format: "module", source: result.js.code, shortCircuit: true };
 }
