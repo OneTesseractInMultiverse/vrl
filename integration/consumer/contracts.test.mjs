@@ -39,8 +39,7 @@ for (const name of ["svelte", "sveltekit"]) {
      * @returns {void} Completes the documented operation; no return value is consumed.
      */ () => {
       const filename = require.resolve(`@subvertic/vrl-${name}/VrlDiagram.svelte`);
-      const legacy = VERSION.startsWith("4.");
-      const result = compile(readFileSync(filename, "utf8"), { filename, generate: legacy ? target === "client" ? "dom" : "ssr" : target, ...(legacy ? { hydratable: true } : {}) });
+      const result = compile(readFileSync(filename, "utf8"), { filename, generate: target });
       assert.equal(typeof result.js.code === "string" && result.js.code.includes("export"), true);
     });
   }
@@ -96,7 +95,16 @@ test("a missing public component entry fails the consuming build", /**
      */ item => item.text.includes('Could not resolve "@subvertic/vrl-svelte/Missing.svelte"')));
 });
 
-for (const [name, alias, version] of [["react", "react-unsupported", "17.0.2"], ["svelte", "svelte-unsupported", "3.59.2"]]) {
+test("the packed SvelteKit adapter declares the tested security floors", /**
+ * Check the engine and peer constraints npm reads from the installed tarball.
+ * @responsibility coordinator
+ * @returns {void} Completes after comparing the three published ranges.
+ */ () => {
+  const manifest = JSON.parse(readFileSync("node_modules/@subvertic/vrl-sveltekit/package.json", "utf8"));
+  assert.deepEqual([manifest.engines.node, manifest.peerDependencies.svelte, manifest.peerDependencies["@sveltejs/kit"]], [">=22.17.0", ">=5.57.1", ">=3.1.1"]);
+});
+
+for (const [name, alias, version] of [["react", "react-unsupported", "17.0.2"], ["svelte", "svelte-unsupported", "5.55.7"]]) {
   test(`strict peers reject actual ${name} ${version} against the packed adapter`, /**
    * Verify strict peers reject actual ${name} ${version} against the packed adapter; arrange the scenario and
    * make its single direct assertion. Assertion and setup failures propagate to the test runner.

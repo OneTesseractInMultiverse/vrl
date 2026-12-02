@@ -1,5 +1,5 @@
 import { createVrlSvelteKitLoad } from "@subvertic/vrl-sveltekit";
-import { requestProps } from "$lib/cases.js";
+import { requestProps } from "../lib/cases.js";
 
 /**
  * Resolve source and options for a request and return the configured diagram data; resolver and compilation

@@ -103,6 +103,17 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
+      - name: Install and exercise the six Node 20 packages
+        if: matrix.profile == 'minimum'
+        run: |
+          node scripts/prepare-consumers.mjs node20
+          npm --prefix .consumers/node20 test
+      - name: Select the SvelteKit minimum runtime
+        if: matrix.profile == 'minimum'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22.17.0"
+          package-manager-cache: false
       - run: node scripts/prepare-consumers.mjs ${{ matrix.profile }}
       - run: node .consumers/${{ matrix.profile }}/node_modules/playwright/cli.js install --with-deps chromium
       - run: node scripts/check-consumers.mjs ${{ matrix.profile }}

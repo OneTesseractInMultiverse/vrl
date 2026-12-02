@@ -1,4 +1,5 @@
-import { SvelteComponent } from "svelte";
+import type { Component } from "svelte";
 import type { VrlDiagramProps } from "./index.js";
-/** Explicit diagram, then data[diagramKey], then source/options. */
-export default class VrlDiagram extends SvelteComponent<VrlDiagramProps, Record<string, never>, Record<string, never>> {}
+/** Diagram component accepting the adapter’s documented props. */
+declare const VrlDiagram: Component<VrlDiagramProps>;
+export default VrlDiagram;

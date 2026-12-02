@@ -125,8 +125,8 @@ createVrlSvelteKitData(source);
 renderVrlSvelteMarkup(source, {}, { diagram: state });
 const Component = createVrlDiagramComponent(React, { source });
 const element: React.ReactElement = React.createElement(Component, { diagram: state });
-const svelteProps: ComponentProps<SvelteDiagram> = { source, diagram: state };
-const kitProps: ComponentProps<KitDiagram> = { data: { route: state }, diagramKey: "route" };
+const svelteProps: ComponentProps<typeof SvelteDiagram> = { source, diagram: state };
+const kitProps: ComponentProps<typeof KitDiagram> = { data: { route: state }, diagramKey: "route" };
 const load = createVrlSvelteKitLoad({
   /**
    * Supply a request-derived source resolver to exercise the loader return-type contract.
@@ -218,7 +218,7 @@ source: async () => 123 });
 // @ts-expect-error Custom keys do not also create a default vrl property.
 data.vrl;
 // @ts-expect-error Svelte component options retain the shared type contract.
-const badProps: ComponentProps<SvelteDiagram> = { options: { theme: "sepia" } };
+const badProps: ComponentProps<typeof SvelteDiagram> = { options: { theme: "sepia" } };
 void [wrongUnit, missingRope, failedState, badProps, narrowerValidator];
 
 const observed = summarizeRouteMeasurements(model.elements as readonly RouteElement[], model.metadata);

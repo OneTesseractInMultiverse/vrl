@@ -1,7 +1,7 @@
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { View } from "../../../react-view.js";
-import { requestProps } from "$lib/cases.js";
+import { requestProps } from "../../lib/cases.js";
 
 
 /**
