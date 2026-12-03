@@ -1,6 +1,6 @@
 {
   "name": "@subvertic/vrl-core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Framework-free parser, domain model, validation, normalization, layout, and application services for VRL.",
   "license": "MIT",

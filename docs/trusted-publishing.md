@@ -6,7 +6,7 @@ The VRL release workflow is configured to publish seven public packages from `On
 
 The canonical names are `@subvertic/vrl-core`, `@subvertic/vrl-icons`, `@subvertic/vrl-render-svg`, `@subvertic/vrl-diagram`, `@subvertic/vrl-react`, `@subvertic/vrl-svelte` and `@subvertic/vrl-sveltekit`. `subvertic` is the organization scope; `vrl-` identifies the project inside that organization.
 
-Version 0.2.0 used incorrect names without the `vrl-` prefix. The naming correction prepared in 0.2.1 is included in the 0.3.0 release, with exact internal dependency pins. The changelog and actual registry state determine publication; this guide does not establish that bootstrap or trusted-publisher setup is complete. Existing `@subvertic/vrl-*` packages retain their earlier release history; `@subvertic/vrl-diagram` is a new package. Consumers of 0.2.0 must update all six dependency/import names together. npm cannot rename a published package, and trusted-publisher settings do not transfer between names. Configure only the canonical identities below.
+All seven canonical names were published together at 0.3.0. Applications using the shorter names from 0.2.0 must update their dependencies and imports together. Trusted-publisher bindings belong to individual npm package names. Verify all seven bindings before a release, including the two packages initially published from a maintainer account, `@subvertic/vrl-icons` and `@subvertic/vrl-diagram`.
 
 npm requires a package to exist before a trusted publisher can be configured. For unpublished names:
 
@@ -74,5 +74,3 @@ Publication cannot be atomic across seven registry packages. A failure reports p
 A permissions failure on an unpublished name may appear as an npm 404; verify ownership and authentication before interpreting that as permission to publish. OIDC mismatches, missing direct-publish permission, unsupported CLI versions and incorrect `repository.url` are common configuration failures.
 
 References: [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/), [npm trust CLI](https://docs.npmjs.com/cli/v11/commands/npm-trust/), [npm provenance](https://docs.npmjs.com/generating-provenance-statements/).
-
-`@subvertic/vrl-icons` is added with the selective annotation work. Configure its package access and trusted publisher before releasing this checkout. This repository change does not establish that the new identity has been bootstrapped or published.
