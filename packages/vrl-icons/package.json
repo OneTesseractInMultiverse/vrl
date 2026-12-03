@@ -1,6 +1,6 @@
 {
   "name": "@subvertic/vrl-icons",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Original, dependency-free canyoning vector icons, registry, semantic mappings, and SVG rendering for VRL.",
   "license": "MIT",

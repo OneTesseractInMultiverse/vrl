@@ -2,7 +2,7 @@
 
 This project follows Semantic Versioning once public releases begin.
 
-## Unreleased
+## 0.4.0 - 2026-12-02
 
 - **Breaking for Svelte applications.** Both adapters require Svelte 5.57.1 or later. The SvelteKit adapter also requires SvelteKit 3.1.1 and Node 22.17.0 or later. Applications using TypeScript can obtain component props with `ComponentProps<typeof VrlDiagram>`.
 - Update the workspace and packed application dependencies to patched versions. A separate strict-install profile exercises the six packages that support Node 20. See the [compatibility matrix](docs/framework-compatibility.md).

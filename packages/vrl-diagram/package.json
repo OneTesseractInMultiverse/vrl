@@ -1,6 +1,6 @@
 {
   "name": "@subvertic/vrl-diagram",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Framework-neutral diagram state coordination for Vertical Route Language.",
   "license": "MIT",
@@ -44,8 +44,8 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@subvertic/vrl-core": "0.3.0",
-    "@subvertic/vrl-render-svg": "0.3.0"
+    "@subvertic/vrl-core": "0.4.0",
+    "@subvertic/vrl-render-svg": "0.4.0"
   },
   "engines": {
     "node": ">=20.0.0"

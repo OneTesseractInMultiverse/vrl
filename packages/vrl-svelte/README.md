@@ -1,6 +1,6 @@
 # @subvertic/vrl-svelte
 
-The next release requires Svelte 5.57.1 or later and Node 20.0.0 or later.
+Version 0.4.0 requires Svelte 5.57.1 or later and Node 20.0.0 or later.
 
 See the [tested framework/runtime combinations](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/framework-compatibility.md) for packed-application SSR, hydration, updates and compatibility limits.
 
