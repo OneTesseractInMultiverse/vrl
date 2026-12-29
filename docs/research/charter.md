@@ -38,6 +38,10 @@ Decisions include evidence and limits, alternatives, the affected model/grammar/
 
 The initial 8–12-case corpus is exploratory, not statistically representative. One case can expose a defect or import limitation; it cannot establish the best model. Independent/practitioner review remains pending and has no fabricated participants, timings or results.
 
+## Bounded canyon comparisons
+
+[Experiment 002](experiments/002-canyon-records.md) records completed synthetic comparisons and counterexamples for #145 onward. Each section records its decision separately. Production adoption and human evaluation remain independent.
+
 ## Delivery handoff and completion
 
 Research informs [canyon completeness #31](https://github.com/OneTesseractInMultiverse/vrl/issues/31), [visual specification](../visual-specification.md) and [correctness backlog #30](https://github.com/OneTesseractInMultiverse/vrl/issues/30). Accepted requirements get bounded issues with independent expected facts, proper failure examples, ownership and documentation. Unresolved questions remain research work and do not block unrelated correctness fixes.
