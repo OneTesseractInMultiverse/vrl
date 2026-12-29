@@ -13,6 +13,7 @@ const DEFINITIONS = {
   depth: { ...METRIC, applicability: ["pool"], acceptsUnknown: true,
     range: { minimum: 0, exclusiveMinimum: false, maximum: MAX_SOURCE_MAGNITUDE } },
   pool_ref: { parser: "reference", applicability: ["swim"] },
+  landing_pool_ref: { parser: "reference", applicability: ["jump", "rappel"] },
   distance: METRIC,
   height: { ...METRIC, requiredOn: ["rappel", "climb", "jump"] },
   rope: { ...METRIC, requiredOn: ["rappel"] },
@@ -85,14 +86,14 @@ export function fieldSpecification(fieldName) {
 /**
  * Resolve a field's specification for its declared scope while retaining globally recognized numeric
  * validation. Rappel rope/height, jump height and pool depth permit explicit unknown. Jump scope accepts
- * only height, flow, phase and landing; other values remain extensions without physical meaning.
+ * height, flow, phase, landing and landing_pool_ref; other values remain extensions without physical meaning.
  * @responsibility computation
  * @param {string} fieldName - Own field name selecting the applicable parsing or measurement rule.
  * @param {string} scope - Metadata or element-type scope that determines applicability and requiredness.
  * @returns {unknown} Null when no matching value or problem exists. The selected result, including the documented absent-value fallback.
  */
 export function applicableFieldSpecification(fieldName, scope) {
-  if (scope === "jump" && !["height", "flow", "phase", "landing"].includes(fieldName)) return null;
+  if (scope === "jump" && !["height", "flow", "phase", "landing", "landing_pool_ref"].includes(fieldName)) return null;
   const specification = fieldSpecification(fieldName);
   if (specification === null) return null;
   if (fieldName === "rope" && scope === "rappel") return RAPPEL_ROPE;
@@ -123,3 +124,6 @@ export function requiredFields(scope) {
     * @returns {unknown} The name value selected or validated above.
     */ ([name]) => name);
 }
+
+/** Registered spellings for editorial suggestions, independent of syntax aliases. */
+export const FIELD_NAMES = Object.freeze(Object.keys(SPECIFICATIONS));

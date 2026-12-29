@@ -1,0 +1,138 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { compileRoute, reviewRoutePublication } from "@subvertic/vrl-core";
+
+const sample = "route Test\nstart\nwalk distance=5m\nexit";
+
+/**
+ * Bind the synthetic reviewer decision to the exact source for an isolated test.
+ * @responsibility computation
+ * @param {string} source - Explicitly approved test fixture.
+ * @param {object} changes - Deliberate changes to the decision under test.
+ * @returns {object} Review inputs with no inferred acknowledgement.
+ */
+function approval(source, changes = {}) {
+  return { revision: "edition-1", audience: "public", purpose: "complete", approvedSource: source, ...changes };
+}
+
+for (const [body, changes, expected] of [
+  ["", {}, ["VRL_PUBLICATION_START", "VRL_PUBLICATION_EXIT", "VRL_PUBLICATION_EMPTY"]],
+  ["start\nexit", {}, ["VRL_PUBLICATION_EMPTY"]],
+  ["walk", {purpose:"fragment"}, []],
+  ["start\nwalk phase=return\nwalk phase=approach\nexit", {}, ["VRL_PUBLICATION_PHASE_ORDER"]],
+  ["start\nwalk phase=return\nwalk\nwalk phase=canyon\nexit", {purpose:"fragment"}, ["VRL_PUBLICATION_PHASE_ORDER"]],
+  ["start\nwalk phase=approach\nwalk phase=canyon\nexit phase=return", {}, []],
+  ["start\nswim\nexit", {approvedSource:sample}, ["VRL_PUBLICATION_REVISION"]],
+  ["start\nrappel R1 height=unknown rope=unknown\nexit", {}, []],
+  ["start\nrappel R1 height=10m rope=20m stages=10m+15m\nexit", {}, ["VRL_STAGE_TOTAL_MISMATCH"]],
+  ["start\nrappel R1 height=10m rope=3m\nexit", {}, ["VRL_ROPE_SHORTER_THAN_HEIGHT"]],
+  ["start\nwalk distance=-1m\nexit", {}, ["VRL_FIELD_MEASUREMENT_RANGE"]]
+]) {
+  test(`publication assessment ${JSON.stringify(body)}`, /**
+   * Compare diagnostic codes in deterministic order, including failed compilation.
+   * @responsibility coordinator
+   * @returns {void} Fails on a missing or extra blocking issue.
+   */ () => {
+    const source = "route Test\n" + body;
+    const decision = reviewRoutePublication(compileRoute(source), approval(source, changes));
+    const codes = [];
+    for (const issue of decision.issues) codes.push(issue.code);
+    assert.deepEqual([decision.accepted, codes], [expected.length === 0, expected]);
+  });
+}
+for (const change of [{revision:"   "}, {revision:null}, {audience:"unknown"}, {purpose:"partial"}]) {
+  test("reject invalid review context " + JSON.stringify(change), /**
+   * Exercise invalid explicit review inputs.
+   * @responsibility coordinator
+   * @returns {void} Fails if a malformed policy passes as an approval.
+   */ () => {
+    assert.throws(reviewRoutePublication.bind(null, compileRoute(sample), approval(sample, change)), TypeError);
+  });
+}
+test("phase review identifies the later declaration on the exact owner", /**
+ * Verify the public code carries evidence for correction by the route author.
+ * @responsibility coordinator
+ * @returns {void} Fails on a shifted owner or missing attribute span.
+ */ () => {
+  const source = "route Test\nwalk phase=return\nwalk W3 phase=canyon";
+  const [issue] = reviewRoutePublication(compileRoute(source), approval(source, {purpose:"fragment"})).issues;
+  assert.deepEqual([issue.owner, issue.span.start], ["W3", {line:3,column:15}]);
+});
+test("review is deterministic on a frozen source and preserves a successful draft", /**
+ * Reuse one result to catch mutation and accidental dependence on execution time.
+ * @responsibility coordinator
+ * @returns {void} Fails if assessment rewrites draft data.
+ */ () => {
+  const result = compileRoute(sample);
+  const before = structuredClone(result);
+  const decision = reviewRoutePublication(result, approval(sample));
+  assert.deepEqual([result, reviewRoutePublication(result, approval(sample))], [before, decision]);
+});
+
+for (const [entry, code, correction, column] of [
+  ["pool North depht=3m", "VRL_PUBLICATION_FIELD_TYPO", "depth", 12],
+  ["rappel R height=3m rope=8m anchor_cout=2", "VRL_PUBLICATION_FIELD_TYPO", "anchor_count", 28],
+  ["jump J height=3m pool_ref=Missing", "VRL_PUBLICATION_FIELD_OWNER", "pool_ref", 18],
+  ["metadata total_distanc=5m", "VRL_PUBLICATION_FIELD_TYPO", "total_distance", 10],
+  ["walk station=right", "VRL_PUBLICATION_FIELD_OWNER", "station", 6],
+  ["pool Depth=3m", "VRL_PUBLICATION_FIELD_TYPO", "depth", 6],
+  ["pool depthh=3m", "VRL_PUBLICATION_FIELD_TYPO", "depth", 6],
+  ["walk distanxe=3m", "VRL_PUBLICATION_FIELD_TYPO", "distance", 6]
+]) {
+  test("flag the original publication key in " + entry, /**
+   * Match the likely field and exact start of its key without altering a valid draft.
+   * @responsibility coordinator
+   * @returns {void} Fails if the editor cannot find the offending source token.
+   */ () => {
+    const source = "route Example\n" + entry + "\nwalk";
+    const result = compileRoute(source);
+    const issue = reviewRoutePublication(result, approval(source, {purpose:"fragment"})).issues[0];
+    assert.deepEqual([result.ok, issue.code, issue.field, issue.span.start], [true, code, correction, {line:2, column}]);
+  });
+}
+test("deliberate extensions survive review exactly, including literal note content and hazard types", /**
+ * Protect common prose, case-sensitive keys and a typed pool association.
+ * @responsibility coordinator
+ * @returns {void} Fails if publication changes a draft or invents a field.
+ */ () => {
+  const source = "route Example\nstart\npool North x_depth=3m Custom=q custom=b\nswim pool_ref=North\nhazard type=siphon\nnote depht=4m\nexit";
+  const result = compileRoute(source);
+  const decision = reviewRoutePublication(result, approval(source));
+  assert.deepEqual([decision.issues, JSON.parse(result.json).elements[1].extensions], [[], {x_depth:"3m", Custom:"q", custom:"b"}]);
+});
+test("ambiguous near matches do not select a spelling on the author's behalf", /**
+ * The key redirection_ is one edit away from each accepted alias.
+ * @responsibility coordinator
+ * @returns {void} Fails if an ambiguous extension is treated as an unambiguous typo.
+ */ () => {
+  const source = "route Test\nstart\nrappel height=10m rope=20m redirection_=survey\nexit";
+  assert.deepEqual(reviewRoutePublication(compileRoute(source), approval(source)).issues, []);
+});
+
+for (const [first, second, latter] of [["redirection","redirections","2m:left"],["redirections","redirection","7m:right"]]) {
+  test("locate the second alias after " + first, /**
+   * Verify both source ranges and ensure the original author declarations survive intact.
+   * @responsibility coordinator
+   * @returns {void} Fails when a spelling is preferred silently.
+   */ () => {
+    const prefix = "rappel A height=10m rope=20m ";
+    const line = prefix + first + "=2m:left " + second + "=" + latter;
+    const source = "route Demo\n" + line;
+    const result = compileRoute(source);
+    const [issue] = reviewRoutePublication(result, approval(source, {purpose:"fragment"})).issues;
+    assert.deepEqual([issue.code, issue.owner, issue.span.start.column, issue.relatedSpan.start.column, result.ast.elements[0].attributes[second]],
+      ["VRL_PUBLICATION_REDIRECTION_ALIASES", "A", line.lastIndexOf(second) + 1, prefix.length + 1, latter]);
+  });
+}
+for (const key of ["redirection","redirections"]) {
+  test("one valid list is sufficient for " + key, /**
+   * Check the corrected, single-list document retains order and authored sides.
+   * @responsibility coordinator
+   * @returns {void} Fails on lost declarations or an unnecessary blocker.
+   */ () => {
+    const source = "route Demo\nrappel A height=10m rope=20m " + key + "=2m:left,7m:right";
+    const result = compileRoute(source);
+    const [a,b] = result.model.elements[0].attributes[key];
+    assert.deepEqual([reviewRoutePublication(result, approval(source, {purpose:"fragment"})).accepted, a.distance.meters, a.side, b.distance.meters, b.side], [true,2,"left",7,"right"]);
+  });
+}

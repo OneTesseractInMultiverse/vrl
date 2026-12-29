@@ -5,9 +5,10 @@ import { elementAttribute } from "./route-data.js";
 import { scenePath } from "./scene-path.js";
 import { softTerrainText } from "./soft-terrain-text.js";
 import { anchorMarkPlacements, anchorSummary } from "./anchor-presentation.js";
-import { detailRecordsForElement, detailRecordText } from "./detail-content.js";
+import { descriptionSide, descriptionText } from "./description-text.js";
+import { detailRecordsForElement, detailRecordText, plainDetail } from "./detail-content.js";
 import { detailRecordRows, placeDetailRows, legacyDetailRecord } from "./detail-layout.js";
-import { elementColorToken, formatElementTitle } from "./element-formatters.js";
+import { elementColorToken, formatElementTitle, ownerTitle } from "./element-formatters.js";
 import { diagramText, localizeDetailValue } from "./locale.js";
 import { symbolCode, symbolKind } from "./symbol-registry.js";
 import {
@@ -100,7 +101,7 @@ function symbolEnvelope(node) {
  */
 export function prepareNode(node, symbology, placement, language, options) {
   const selective = selectiveSymbols(options.symbols);
-  const title = options.title ?? (selective ? annotationTitle(node.element, language) : defaultNodeTitle(node.element, language, options.style));
+  const title = options.title ?? (selective || node.element.type === "hazard" ? annotationTitle(node.element, language) : defaultNodeTitle(node.element, language, options.style));
   const details = prepareNodeDetails(node, language, options);
   const records = details.rows;
   const slot = selective ? placeAnnotationIcon(annotationIconId(node.element), placement, details.anchorRow ?? -1) : null;
@@ -123,6 +124,7 @@ export function prepareNode(node, symbology, placement, language, options) {
  * @returns {unknown} The selected result, including the documented absent-value fallback.
  */
 function defaultNodeTitle(element, language, style) {
+  if (element.type === "pool") return ownerTitle(element, language);
   return style === "soft-terrain" && element.type === "downclimb" && element.attributes.height === undefined
     ? `${element.id}, ${softTerrainText(language).heightUnknown}` : formatTopoLabel(element, language);
 }
@@ -153,6 +155,8 @@ function prepareNodeDetails(node, language, options) {
        */ (part) => legacyDetailRecord(part, language))) };
   }
   const records = detailRecordsForElement(node.element, node, language, options.style);
+  const station = node.element.attributes.station;
+  if (station !== undefined) records.push(plainDetail(`${descriptionText(language).fields.station}: ${descriptionSide(station, language)}`));
   const width = options.maxDetailWidth ?? Infinity;
   if (selectiveSymbols(options.symbols)) {
     const groups = records.map(/**

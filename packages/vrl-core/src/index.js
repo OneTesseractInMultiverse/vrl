@@ -40,3 +40,4 @@ export { validateElement, validateRoute } from "./validation/validate-route.js";
 export { createTraversal, technicalElementIndexesBetween } from "./domain/traversal.js";
 export { validateGeometry } from "./validation/validate-geometry.js";
 export { assertFiniteNumber, assertOptionsRecord, validateLayoutOptions } from "./layout/options.js";
+export { reviewRoutePublication } from "./domain/publication.js";

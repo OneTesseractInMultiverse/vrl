@@ -1,6 +1,6 @@
 # Explicit pool depth
 
-A pool may carry an author-supplied metric depth, including zero, or the exact `unknown` sentinel. This is optional pool data under normalized-model revision **4**, intended for the next minor release. It does not establish a complete depth survey, current conditions or a traversal decision.
+A pool may carry an author-supplied metric depth, including zero, or the exact `unknown` sentinel. This is optional pool data under normalized-model revision **4**, first shipped in 0.3.0. It does not establish a complete depth survey, current conditions or a traversal decision.
 
 ```vrl example=pool-depth kind=document
 route "Synthetic pool depth"

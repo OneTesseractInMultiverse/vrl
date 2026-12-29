@@ -26,12 +26,12 @@ export function validatePoolReferences(ast, maximum) {
  * @returns {Object} Blocking diagnostic; absent provenance uses the existing source-location fallback.
  */
 function poolReferenceDiagnostic(problem, ast) {
-  const source = fieldReference(ast.sourceMap?.elements?.[problem.elementIndex], "pool_ref", ast.elements[problem.elementIndex].sourceLocation);
+  const source = fieldReference(ast.sourceMap?.elements?.[problem.elementIndex], problem.field, ast.elements[problem.elementIndex].sourceLocation);
   const related = problem.targetIndex === null ? [] : [{ message: "Referenced non-pool declaration",
     ...identifierReference(ast.sourceMap?.elements?.[problem.targetIndex], ast.elements[problem.targetIndex].sourceLocation) }];
   const code = problem.kind === "missing" ? "VRL_REFERENCE_TARGET_MISSING" : "VRL_REFERENCE_TARGET_TYPE";
   const message = problem.kind === "missing" ? `Pool reference "${diagnosticExcerpt(problem.reference)}" has no explicitly identified target.`
     : `Pool reference "${diagnosticExcerpt(problem.reference)}" must name a pool element.`;
   return codedDiagnostic(code, "validation", "error", message, source,
-    "Declare a unique explicit pool ID and reference its exact spelling, or omit pool_ref.", related);
+    "Declare a unique explicit pool ID and reference its exact spelling, or omit " + problem.field + ".", related);
 }

@@ -82,8 +82,9 @@ Code meanings are stable independently of human-readable wording. Do not match `
 | `VRL_SYNTAX_DUPLICATE_ATTRIBUTE` | Repeated key in the same attribute scope |
 | `VRL_ROUTE_NAME_REQUIRED` | Route name is absent or empty |
 | `VRL_FIELD_REFERENCE_SYNTAX` | Blank or whitespace-only known reference value |
-| `VRL_REFERENCE_TARGET_MISSING` | No exact explicitly identified pool target for a swim reference |
-| `VRL_REFERENCE_TARGET_TYPE` | Explicit swim-reference target is not a pool; related location identifies the target |
+| `VRL_REFERENCE_TARGET_MISSING` | No exact explicitly identified pool target for a swim or landing reference |
+| `VRL_REFERENCE_TARGET_TYPE` | Explicit target is not a pool. Related location identifies the target |
+| `VRL_LANDING_REQUIRES_POOL` | A jump or rappel declared `landing_pool_ref` without `landing=pool` |
 | `VRL_FIELD_REQUIRED` | Required field is absent or empty |
 | `VRL_FIELD_MEASUREMENT_SYNTAX` | Invalid metric spelling, magnitude, or precision |
 | `VRL_FIELD_MEASUREMENT_RANGE` | Nonpositive length where positivity is required, or negative pool depth |

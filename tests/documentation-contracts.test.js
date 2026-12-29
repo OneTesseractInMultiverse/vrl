@@ -146,3 +146,35 @@ test("documented numeric ranges retain exact bounds and source precision", /**
     ["`stages`, `redirection`, `redirections`", "Each contained measurement follows the same magnitude, precision, and positive-length rules"]
   ]);
 });
+
+const shippedGuides = ["route-phases", "accessible-output", "route-summary", "pool-depth", "pool-references",
+  "unknown-rope", "unknown-height", "swimming", "jumping", "svg-identifiers"];
+
+/**
+ * Check only the first availability paragraph of a guide in the released inventory.
+ * @responsibility computation
+ * @param {string} markdown - Feature guide whose later sections can describe future work.
+ * @returns {boolean} Whether the introduction states the verified first shipped version.
+ */
+function recordsFirstRelease(markdown) {
+  const paragraph = markdown.split("\n\n")[1];
+  return /\b0\.3\.0\b/.test(paragraph) && !/unreleased|next minor/i.test(paragraph);
+}
+
+for (const guide of shippedGuides) {
+  test("records the 0.3.0 release of " + guide, /**
+   * Compare the first shipped feature statement against the release inventory.
+   * @responsibility coordinator
+   * @returns {void} Fails for a missing or incorrect version.
+   */ () => {
+    const content = readFileSync(new URL("../docs/" + guide + ".md", import.meta.url), "utf8");
+    assert.equal(recordsFirstRelease(content), true);
+  });
+}
+test("planned additions remain separate from past release claims", /**
+ * Exercise a stale statement and an independent future-work section.
+ * @responsibility coordinator
+ * @returns {void} Fails if the inventory confuses shipped and planned features.
+ */ () => {
+  assert.deepEqual(["# Example\n\nUnreleased in 0.3.0.", "# Example\n\nShipped in 0.3.0.\n\nNext minor release"].map(recordsFirstRelease), [false, true]);
+});

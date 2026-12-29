@@ -19,7 +19,7 @@ if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth unknown")) 
 
 ## Stability classes
 
-[The revision 8 inventory](contracts/v8.json) classifies every current runtime export and supported component subpath. Tests compare that inventory and the declared value exports with the real package namespaces. Classification does not remove or rename existing exports.
+[The revision 9 inventory](contracts/v9.json) classifies every current runtime export and supported component subpath. Tests compare that inventory and the declared value exports with the real package namespaces. Classification does not remove or rename existing exports.
 
 | Surface | Stable facade | Advanced extension points |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Use the facade for ordinary integrations. Advanced exports remain supported for 
 
 ## Contract revisions and releases
 
-The current inventory is revision **8**: AST revision 3 and normalized model revision 8, with traversal, layout, diagnostic, compiler and diagram contracts retaining revision 1. The [revision 1](contracts/v1.json), [revision 2](contracts/v2.json), [revision 3](contracts/v3.json), [revision 4](contracts/v4.json), [revision 5](contracts/v5.json), [revision 6](contracts/v6.json) and [revision 7](contracts/v7.json) inventories and their compatibility fixtures remain available. No `schemaVersion` property is added to route JSON.
+The current inventory is revision **9**: AST revision 3 and normalized model revision 9, with traversal, layout, diagnostic, compiler and diagram contracts retaining revision 1. The [revision 1](contracts/v1.json), [revision 2](contracts/v2.json), [revision 3](contracts/v3.json), [revision 4](contracts/v4.json), [revision 5](contracts/v5.json), [revision 6](contracts/v6.json), [revision 7](contracts/v7.json) and [revision 8](contracts/v8.json) inventories and their compatibility fixtures remain available. No `schemaVersion` property is added to route JSON.
 
 Package versions and data-contract revisions have different purposes:
 
@@ -53,7 +53,7 @@ import { compileRoute } from "@subvertic/vrl-core";
 
 const result = compileRoute('route Archive\nstart\nrappel pitch height=12m rope=24m\nexit');
 if (!result.ok) throw new Error(result.diagnostics.map(item => item.message).join("\n"));
-const envelope = { contract: "vrl/model", revision: 8, model: JSON.parse(result.json) };
+const envelope = { contract: "vrl/model", revision: 9, model: JSON.parse(result.json) };
 console.log(envelope.model.elements[1].id); // pitch
 ```
 
@@ -61,7 +61,7 @@ This envelope is application-owned, not a new VRL import/export API. VRL has no 
 
 ## Explicit unknown rope: model revision 2
 
-A rappel may declare `rope=unknown` while retaining a positive measured height. Its normalized rope is the literal string `"unknown"`, with a located `VRL_ROPE_LENGTH_UNKNOWN` warning. Known measurements and revision-1 fixture JSON stay unchanged; new readers must handle the union and preserve unknowns through persistence and rendering. This is scheduled for the next minor release, not a patch. [Full semantics and migration](unknown-rope.md).
+A rappel may declare `rope=unknown` while retaining a positive measured height. Its normalized rope is the literal string `"unknown"`, with a located `VRL_ROPE_LENGTH_UNKNOWN` warning. Known measurements and revision-1 fixture JSON stay unchanged; new readers must handle the union and preserve unknowns through persistence and rendering. This shipped in 0.3.0. [Full semantics and migration](unknown-rope.md).
 
 ```ts
 import { compileRoute, summarizeRouteMeasurements } from "@subvertic/vrl-core";
@@ -80,7 +80,7 @@ if (summary.maximumDeclaredRopeMeters !== null || summary.declaredRopeCount !== 
 
 ## Explicit unknown height: model revision 3
 
-Rappel `height=unknown` preserves a null physical delta and succeeds schematically with `VRL_GEOMETRY_HEIGHT_UNKNOWN`. Complete entrance/exit elevation profiles fail with that code as an error. Positioned stages/redirections require known height and otherwise fail with `VRL_DETAIL_REQUIRES_KNOWN_HEIGHT`. Other height scopes remain numeric. This is intended for the next minor release; [full semantics and migration](unknown-height.md).
+Rappel `height=unknown` preserves a null physical delta and succeeds schematically with `VRL_GEOMETRY_HEIGHT_UNKNOWN`. Complete entrance/exit elevation profiles fail with that code as an error. Positioned stages/redirections require known height and otherwise fail with `VRL_DETAIL_REQUIRES_KNOWN_HEIGHT`. Other height scopes remain numeric. Introduced in 0.3.0. See [full semantics and migration](unknown-height.md).
 
 ```ts
 import { compileRoute } from "@subvertic/vrl-core";
@@ -98,7 +98,7 @@ if (result.model.traversal.segments[0]?.verticalDeltaMeters !== null) throw new 
 
 ## Pool depth: model revision 4
 
-Optional pool `depth` becomes `PoolDepthDeclaration = Measurement | "unknown"`; zero is valid. Other scopes retain literal depth extensions. Saved older models retain extension meaning, but recompiling pool source promotes numeric depth and rejects arbitrary prose. Rename old prose to `depth_note` or `note`. This requires the next minor release; [full semantics and migration](pool-depth.md).
+Optional pool `depth` becomes `PoolDepthDeclaration = Measurement | "unknown"`; zero is valid. Other scopes retain literal depth extensions. Saved older models retain extension meaning, but recompiling pool source promotes numeric depth and rejects arbitrary prose. Rename old prose to `depth_note` or `note`. Introduced in 0.3.0. See [full semantics and migration](pool-depth.md).
 
 ```ts
 import { compileRoute } from "@subvertic/vrl-core";
@@ -250,7 +250,7 @@ if (diagramWarningText(diagram, false) !== "" || diagram.diagnostics.length !== 
 }
 ```
 
-Warning-only output gains an outer wrapper around the existing image and new warning panel. Image props stay on the image container. Review CSS/root-element assumptions, or disable the panel when supplying your own warning UI. Custom implementations of the structural `ReactFactory` port must accept element children as well as text for the nested panel; React itself already supports both. Clean success, failure markup, and all revision 1 state/AST/model/layout/diagnostic records remain unchanged. Schedule this display change and additive API for the next minor package release; no persisted-data migration is needed. See the [full policy and verification limits](warning-presentation.md).
+Warning-only output gains an outer wrapper around the existing image and new warning panel. Image props stay on the image container. Review CSS/root-element assumptions, or disable the panel when supplying your own warning UI. Custom implementations of the structural `ReactFactory` port must accept element children as well as text for the nested panel; React itself already supports both. Clean success, failure markup, and all revision 1 state/AST/model/layout/diagnostic records remain unchanged. The warning panel shipped under the earlier 0.2.0 package names and under the canonical VRL names in 0.3.0. It needs no persisted-data migration. See the [full policy and verification limits](warning-presentation.md).
 
 ## Verification and migration
 
@@ -262,7 +262,7 @@ Each behavioral test uses one assertion. Coverage remains a 100% target, supplem
 
 ## Explicit route measurements
 
-`summarizeRouteMeasurements(elements, metadata?)` is an additive advanced core export. `RouteMeasurementSummary` separates declared totals, observed rope/walk measurements, counts and null unknowns. Its summary shape and the legacy `RouteSummary` remain unchanged; revision-2 unknown ropes are excluded from numeric observations. The total-distance warning preserves successful compilation and both source quantities; it adds a diagnostic code without changing failure envelopes. See [summary meaning and provenance](route-summary.md) for migration from the ambiguous legacy names and the partial-total comparison policy.
+`summarizeRouteMeasurements(elements, metadata?)` is an additive advanced core export. `RouteMeasurementSummary` separates declared totals, observed height, rope and walk measurements, counts and null unknowns. The explicit helper adds nullable `maximumRecordedRappelHeightMeters`, `recordedRappelHeightCount` and `rappelHeightsComplete`. The legacy `RouteSummary` remains unchanged; revision-2 unknown ropes are excluded from numeric observations. The total-distance warning preserves successful compilation and both source quantities; it adds a diagnostic code without changing failure envelopes. See [summary meaning and provenance](route-summary.md) for migration from the ambiguous legacy names and the partial-total comparison policy.
 
 ```ts
 import { compileRoute, summarizeRouteMeasurements } from "@subvertic/vrl-core";
@@ -406,3 +406,11 @@ const height: JumpHeightDeclaration = jump.attributes.height;
 if (height !== "unknown") throw new Error("Unknown must remain explicit");
 if (result.model.traversal.segments[0]?.verticalDeltaMeters !== null) throw new Error("Missing height cannot become zero");
 ```
+
+## Landing references in model revision 9
+
+A jump or rappel with `landing=pool` may now carry `attributes.landing_pool_ref`, a literal pool ID. All other contracts keep their revisions. Saved v8 extensions remain literal. Audit legacy source keys and upgrade readers before recompiling. [Migration and executable example](pool-references.md#landing-pools).
+
+### Opt-in publication review
+
+`reviewRoutePublication` is an advanced core export in the [publication guide](publication.md). The decision is separate from persisted route JSON and does not change draft compilation.

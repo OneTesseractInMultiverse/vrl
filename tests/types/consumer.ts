@@ -222,6 +222,12 @@ const badProps: ComponentProps<typeof SvelteDiagram> = { options: { theme: "sepi
 void [wrongUnit, missingRope, failedState, badProps, narrowerValidator];
 
 const observed = summarizeRouteMeasurements(model.elements as readonly RouteElement[], model.metadata);
+const observedHeight: number | null = observed.maximumRecordedRappelHeightMeters;
+const observedHeightCount: number = observed.recordedRappelHeightCount;
+const allHeightsRecorded: boolean = observed.rappelHeightsComplete;
+// @ts-expect-error No numeric observation is possible when every height is unknown.
+const assumedHeight: number = observed.maximumRecordedRappelHeightMeters;
+void [observedHeight, observedHeightCount, allHeightsRecorded, assumedHeight];
 const ropeObservation: number | null = observed.maximumDeclaredRopeMeters;
 const walkObservation: number | null = observed.summedWalkDistanceMeters;
 const declaredDistance: number | null = observed.declaredTotalDistanceMeters;

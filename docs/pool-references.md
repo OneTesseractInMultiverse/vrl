@@ -1,6 +1,6 @@
-# Explicit swimming-to-pool associations
+# Explicit pool associations
 
-Optional swim-only `pool_ref` records an authored association with a pool's explicit identifier. It does not derive swimming from the pool, prescribe a maneuver or establish geographic geometry. This unreleased addition is intended for the next minor release and was introduced in normalized model revision 7. The current model is revision 8 for [jump entries](jumping.md).
+Optional swim-only `pool_ref` records an authored association with a pool's explicit identifier. It does not derive swimming from the pool, prescribe a maneuver or establish geographic geometry. This shipped in 0.3.0 with normalized model revision 7. Model revision 8 added [jump entries](jumping.md).
 
 ```vrl example=explicit-pool-references kind=document
 route "Synthetic pool associations"
@@ -57,6 +57,8 @@ Saved earlier `extensions.pool_ref` remains a literal additional field in descri
 
 A pool and a swim remain separate ordered entries and progression points. The association never merges points, relocates annotations, adds a physical or navigable segment, changes elevation reconciliation, derives a swim distance from depth or adjusts route-wide summaries. Forward references describe association, not a command to reorder the itinerary. Pool categories, flow, phase, proximity and icons cannot invent references or swimming choices.
 
+Every pool displays its ID with its own depth or category, even when the swim precedes its target. A separate display label keeps the ID alongside it in brackets. Generated IDs identify elements within the diagram and remain ineligible as reference targets.
+
 Classic, soft-terrain, rows and monochrome views display the exact ID as `Pool reference: …` or `Referencia de poza: …`. Complete SVG descriptions and visible HTML alternatives retain the same literal identifier. Text wraps and contributes to scene bounds; it is not translated as a known category and is escaped only at the output boundary. No connector line, new icon or color-only encoding is introduced. Missing references add no placeholder.
 
 The [narrow English view](assets/visual/pool-links-color-320.svg) and [Spanish monochrome view](assets/visual/pool-links-mono-es-320.svg) show named feature association while preserving separate movement/feature facts. Row continuations still describe layout order, not reference links.
@@ -70,3 +72,23 @@ The [FFME canyon rating document](https://www.ffme.fr/wp-content/uploads/2020/04
 Alternatives were prose-only association, inference from adjacent features, and an explicit reference. Adopt explicit references to preserve a supplied relationship without inferring an action. A general many-feature graph and alternatives/escapes require separate source cases and semantics. Synthetic fixtures, deliberate wrong-target failures and browser observations establish implementation fidelity only. No practitioner comprehension result, real-canyon survey or confirmation of the historical Davis associations is claimed.
 
 Follow-up research should test source-backed aquatic cases, several features crossed by one movement, repeated visits, incomplete or conflicting associations and reader interpretation of forward references. Those findings may revise the bounded one-target contract; they do not justify cave/network expansion yet.
+
+## Landing pools
+
+Model revision 9 introduces `landing_pool_ref` for a `jump` or `rappel` with `landing=pool`. Use the exact, explicitly declared ID of the receiving pool. The declaration can come before or after the movement. The relationship records identity only. A landing category alone leaves the target unspecified.
+
+```vrl example=landing-pools kind=document
+route "Synthetic landings"
+start
+pool North depth=2m
+jump J1 height=3m landing=pool landing_pool_ref=South
+rappel R1 height=5m rope=10m landing=pool landing_pool_ref=North
+pool South depth=6m
+exit
+```
+
+These fictional records associate J1 with South and R1 with North. Both links leave route order, pool depths, movement and signed height changes unchanged. Depth alone cannot establish suitability. Neither a swim nor a navigable branch is implied. The movement shows the reference with the literal ID in English or Spanish, including monochrome, row and accessible output.
+
+The same explicit-target, duplicate, blank-value and wrong-type rules as `pool_ref` apply. Missing or incompatible landing categories block compilation with `VRL_LANDING_REQUIRES_POOL`. Separate normalization of one element validates the category and reference spelling. Only whole-route validation or normalization can establish target identity.
+
+**Migration.** Keep `pool_ref` for swimming. Earlier `pool_ref` text on jumps or rappels remains opaque. Review any existing `landing_pool_ref` source extension before compiling for revision 9. Rename unrelated prose to `landing_note`. Retain the dedicated key only where the author confirms a pool landing and explicit target. A previously valid same-named extension with `landing=pool` and a matching pool ID becomes typed on recompilation. Saved revision-8 extensions keep their original scope and are never resolved by the renderer. Store the contract revision outside route JSON.

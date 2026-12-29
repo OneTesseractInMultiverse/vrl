@@ -1,3 +1,4 @@
+import { descriptionSide } from "./description-text.js";
 import { DETAIL_BADGE_TOKENS } from "./badge-style.js";
 import { softTerrainText } from "./soft-terrain-text.js";
 import { detailRecordsForElement, detailRecordText } from "./detail-content.js";
@@ -396,7 +397,7 @@ export function formatTopoLabel(element, language = "en") {
  * @returns {string} Typed detail records joined with the legacy slash separator.
  */
 export function formatTopoDetail(element, node = null, language = "en") {
-  return detailRecordsForElement(element, node, language).map(detailRecordText).join(" / ");
+  return detailRecordsForElement(element, node, language, "classic", true).map(detailRecordText).join(" / ");
 }
 
 /**
@@ -563,7 +564,7 @@ export function formatMeters(measurement) {
 }
 
 /**
- * Format a declared redirection distance and optional localized side suffix.
+ * Format a declared redirection distance and its localized side, including unknown.
  * @responsibility computation
  * @param {unknown} redirection - Typed metric distance and side for one declared redirection.
  * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
@@ -571,15 +572,15 @@ export function formatMeters(measurement) {
  */
 export function redirectionLabel(redirection, language = "en") {
   const side = redirectionSideSuffix(redirection.side, language);
-  return side === "" ? formatMeters(redirection.distance) : `${formatMeters(redirection.distance)} ${side}`;
+  return `${formatMeters(redirection.distance)} ${side}`;
 }
 
 /**
- * Map left/right to localized abbreviations and omit unsupported side text.
+ * Abbreviate lateral positions and spell out center or unknown to retain distinct meanings.
  * @responsibility computation
- * @param {unknown} side - Declared left/right station or redirection side.
+ * @param {unknown} side - Normalized redirection side, including center or unknown.
  * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
- * @returns {string} Localized left/right abbreviation, or empty text for other sides.
+ * @returns {string} Localized lateral abbreviation or descriptive position.
  */
 export function redirectionSideSuffix(side, language = "en") {
   const text = diagramText(language);
@@ -592,7 +593,7 @@ export function redirectionSideSuffix(side, language = "en") {
     return text.sideRight;
   }
 
-  return "";
+  return descriptionSide(side, language);
 }
 
 /**

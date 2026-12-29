@@ -1,6 +1,6 @@
 # Explicit jumps in an ordered canyon itinerary
 
-`jump [id] height=<positive metric|unknown>` records a supplied downward jump separately from pools, swimming and rope descent. Height is the vertical difference between departure and arrival, not horizontal range, pool depth or an inferred trajectory. This unreleased addition is intended for the next minor release; it does not prescribe a maneuver.
+`jump [id] height=<positive metric|unknown>` records a supplied downward jump separately from pools, swimming and rope descent. Height is the vertical difference between departure and arrival, not horizontal range, pool depth or an inferred trajectory. The jump statement shipped in 0.3.0 and records supplied facts without prescribing a maneuver.
 
 ```vrl example=explicit-jumps kind=document
 route "Synthetic jumps"
@@ -23,7 +23,7 @@ Height is required. A measured height is strictly positive, at most `1000000000m
 
 Jump identifiers follow the existing quoting, exact identity, duplicate rejection and explicit-ID reservation rules. Generated IDs use the separate `J` prefix. Existing ID-like extensions do not set identity.
 
-Known jump fields are **height, flow, phase and landing**. Flow and landing use their existing exact vocabularies; phase remains optional explicit membership. Other fields remain literal extensions, including `inclination`, `rope`, `anchor_count`, `shape`, `station`, `stages`, `redirection`, `redirections`, `distance`, `depth` and `pool_ref`. Their text appears as additional fields in complete descriptions but cannot scale jump height, establish rigging or resolve a pool relationship. Notes remain literal. This narrow scope deliberately differs from the legacy broadly applicable numeric fields on older elements.
+Known jump fields are **height, flow, phase, landing and landing_pool_ref**. A [landing pool reference](pool-references.md#landing-pools) requires `landing=pool`. Flow and landing use their existing exact vocabularies; phase remains optional explicit membership. Other fields remain literal extensions, including `inclination`, `rope`, `anchor_count`, `shape`, `station`, `stages`, `redirection`, `redirections`, `distance`, `depth` and `pool_ref`. Their text appears as additional fields in complete descriptions but cannot scale jump height, establish rigging or resolve a pool relationship. Notes remain literal. This narrow scope deliberately differs from the legacy broadly applicable numeric fields on older elements.
 
 Explicit unknown height produces `VRL_GEOMETRY_HEIGHT_UNKNOWN` at the value: a warning for schematic output and a blocking error with complete entrance/exit elevations. The following fails instead of deriving the missing height from the endpoints:
 

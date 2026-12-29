@@ -1,0 +1,93 @@
+{
+  "contract": "vrl/model",
+  "revision": 8,
+  "sourceCommit": "0c51267cf062b35c26a5ac867f0dc8d0db933a7e",
+  "source": "route Legacy\npool P1 depth=2m\njump J1 height=3m landing=pool pool_ref=Missing landing_pool_ref=P1",
+  "model": {
+    "name": "Legacy",
+    "metadata": {},
+    "extensions": {},
+    "elements": [
+      {
+        "type": "pool",
+        "id": "P1",
+        "label": null,
+        "attributes": {
+          "depth": {
+            "value": 2,
+            "unit": "m",
+            "meters": 2
+          }
+        },
+        "extensions": {},
+        "sourceLocation": {
+          "line": 2,
+          "column": 1
+        }
+      },
+      {
+        "type": "jump",
+        "id": "J1",
+        "label": null,
+        "attributes": {
+          "height": {
+            "value": 3,
+            "unit": "m",
+            "meters": 3
+          },
+          "landing": "pool"
+        },
+        "extensions": {
+          "pool_ref": "Missing",
+          "landing_pool_ref": "P1"
+        },
+        "sourceLocation": {
+          "line": 3,
+          "column": 1
+        }
+      }
+    ],
+    "traversal": {
+      "points": [
+        {
+          "elementIndex": 0
+        },
+        {
+          "elementIndex": 1
+        },
+        {
+          "elementIndex": null
+        }
+      ],
+      "segments": [
+        {
+          "from": 0,
+          "to": 1,
+          "elementIndex": null,
+          "kind": "connection",
+          "direction": null,
+          "verticalDeltaMeters": 0
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "elementIndex": 1,
+          "kind": "technical",
+          "direction": "down",
+          "verticalDeltaMeters": -3
+        }
+      ],
+      "annotations": []
+    },
+    "summary": {
+      "numberOfRappels": 0,
+      "numberOfHazards": 0,
+      "highestRappelMeters": 0,
+      "requiredRopeMeters": 0,
+      "totalDistanceMeters": 0,
+      "entranceElevationMeters": null,
+      "exitElevationMeters": null,
+      "totalElevationChangeMeters": 0
+    }
+  }
+}

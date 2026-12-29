@@ -1,6 +1,6 @@
 # Route summary meaning and provenance
 
-VRL records route descriptions. It does not derive an equipment inventory or a complete route distance from partial measurements. Use `summarizeRouteMeasurements(model.elements, model.metadata)` to keep declared totals, computed partial observations and unknown values separate. The helper returns a new object; it does not replace `model.summary` or change persisted model JSON.
+The original measurement helper and distance warning shipped in 0.3.0. VRL records route descriptions. It does not derive an equipment inventory or a complete route distance from partial measurements. Use `summarizeRouteMeasurements(model.elements, model.metadata)` to keep declared totals, computed partial observations and unknown values separate. The helper returns a new object; it does not replace `model.summary` or change persisted model JSON.
 
 
 ## Jump scope
@@ -11,6 +11,9 @@ Jump heights remain element-owned vertical declarations. They do not enter rappe
 
 | Field | Source and computation | Missing-data meaning |
 | --- | --- | --- |
+| `maximumRecordedRappelHeightMeters` | Largest numeric rappel height, independent of rope and vertical projection | `null` when none is recorded |
+| `recordedRappelHeightCount` | Rappels with numeric height | `0` includes no rappels and all heights unknown |
+| `rappelHeightsComplete` | At least one rappel and a numeric height for every rappel | `false` when no rappels or any missing or unknown heights |
 | `maximumDeclaredRopeMeters` | Maximum `rope.meters` among rappels only | `null` when no numeric rappel rope is recorded (unknown declarations are excluded) |
 | `declaredRopeCount` | Number of rappels with a recorded rope measurement | `0` is a known count |
 | `rappelCount` | Number of rappel elements | `0` is a known count |
@@ -21,11 +24,13 @@ Jump heights remain element-owned vertical declarations. They do not enter rappe
 | `declaredTotalDescentMeters` | `metadata.total_descent.meters`, unchanged | `null` when absent; never filled from heights or endpoint change |
 | `endpointElevationChangeMeters` | Entrance elevation minus exit elevation | `null` unless both are supplied; known level endpoints produce `0`, net ascent is negative |
 
+For publication check `rappelHeightsComplete` before labeling a maximum as route-wide. For instance, heights of 5 m, unknown and 2 m give a **partial** maximum of 5 m with two of three heights recorded. Compare `rappelCount` with zero to distinguish an itinerary without rappels. A complete set of heights says nothing about rope completeness. Recompute the helper from normalized elements when migrating a saved helper result lacking these fields.
+
 The rope maximum does not add ropes, double rappel heights, account for rigging/retrieval, or infer anything from `traverse`, stages, anchors or a rope field on another element/metadata. A warning that a declared rope is shorter than height preserves that rope declaration; the maximum is not silently raised to the height. Valid normalized rappels always have a rope declaration; model revision 2 permits the explicit `"unknown"` sentinel. Only numeric declarations count as observations. The counts disclose unknown ropes and missing observations in historical compatible records.
 
 The walk sum is a partial distance even when every walk is measured. It excludes height, traverse, rope, stages, and `distance` fields on pools, climbs, rappels or annotations. VRL has no rule establishing those measurements as disjoint contributions to a whole-route length. It does not infer an unrecorded approach, exit, horizontal projection or technical length. Matching a declared total to the walk sum does not prove completeness.
 
-The helper expects normalized compatible records, as do other domain computations; it is not a general validator of untrusted models. Absent measurements produce unknown values. The explicit `"unknown"` sentinel is accepted only for a selected rappel rope. Other present primitive/null measurements throw `TypeError`; unsupported numeric measurements or aggregate overflow throw `RangeError`. Source compilation already enforces units, applicability and numeric ranges. Use the compiler before summarizing source. Results use ordinary binary floating-point numbers: `0.1m + 0.2m` can produce `0.30000000000000004`, which remains the same when serialized.
+The helper expects normalized compatible records, as do other domain computations; it is not a general validator of untrusted models. Absent measurements produce unknown values. The explicit `"unknown"` sentinel is accepted only for a selected rappel height or rope. A supplied numeric rappel height must be positive. Other present primitive/null measurements throw `TypeError`; unsupported numeric measurements or aggregate overflow throw `RangeError`. Source compilation already enforces units, applicability and numeric ranges. Use the compiler before summarizing source. Results use ordinary binary floating-point numbers: `0.1m + 0.2m` can produce `0.30000000000000004`, which remains the same when serialized.
 
 ## Conflicting totals
 
@@ -70,7 +75,7 @@ This has declared totals but no recorded walk or rope observations. Both observe
 
 The ambiguous rope and distance names are deprecated in the declarations. New consumers should use the explicit helper and handle nulls. Do not interpret the old zero sentinel as proof that no rope or walking is involved. A helper result may be serialized separately by an application; it is not automatically embedded in the route model.
 
-The additive export and warning are intended for the next minor package release. The summary shape retains its revision-1 behavior; the enclosing normalized model now uses revision 8 for jump entries (revision 6 introduced phase membership; revision 5 introduced swimming; revision 4 introduced pool depth; revision 3 unknown rappel height; revision 2 unknown rope). Swim distances remain outside walking-only aggregates. Pool depth contributes no distance, rope or elevation aggregate. Previously valid sources remain successful. A previously silent conflicting total now produces a warning and therefore may show the default framework warning panel. Consumers that match diagnostics should handle the new code; see [public contracts](public-contracts.md) and [warning presentation](warning-presentation.md).
+The summary shape retains its revision-1 behavior; the enclosing normalized model now uses revision 8 for jump entries (revision 6 introduced phase membership; revision 5 introduced swimming; revision 4 introduced pool depth; revision 3 unknown rappel height; revision 2 unknown rope). Swim distances remain outside walking-only aggregates. Pool depth contributes no distance, rope or elevation aggregate. Previously valid sources remain successful. A previously silent conflicting total now produces a warning and therefore may show the default framework warning panel. Consumers that match diagnostics should handle the new code; see [public contracts](public-contracts.md) and [warning presentation](warning-presentation.md).
 
 Domain computations own observed aggregates and the exact partial-total comparison. Validation translates the comparison into a located warning; compiler/application code only coordinates the existing ports. Renderers and framework adapters retain their existing data and presentation responsibilities.
 

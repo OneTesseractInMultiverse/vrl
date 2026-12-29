@@ -1,6 +1,6 @@
 # Explicit unknown rappel height
 
-A documented rappel can have no supplied physical height. Use the exact `height=unknown` declaration to preserve that uncertainty. Model revision 3 supports this on rappels; missing height is still an error. This is unreleased behavior intended for the next minor release.
+A documented rappel can have no supplied physical height. Use the exact `height=unknown` declaration to preserve that uncertainty. Model revision 3 supports this on rappels; missing height is still an error. Explicit unknown heights shipped in 0.3.0.
 
 ```vrl example=unknown-rappel-height kind=document
 route "Synthetic unknown height"
@@ -23,7 +23,7 @@ Only rappel height gains this sentinel. Climb height remains required numeric; d
 
 `stages`, `redirection` and `redirections` on an unknown-height rappel cause `VRL_DETAIL_REQUIRES_KNOWN_HEIGHT`, located on each offending field. Their measured positions cannot be checked or drawn against an unknown physical extent. This rule is owned by the domain and also enforced by direct normalization. Retain such unpositioned documentary evidence in a note until a separate partial-detail contract is adopted; do not sum stages or use a redirection distance to invent a total height. Known-height rappels keep the existing stage-total warnings and redirection-range checks.
 
-Legacy summaries retain their shapes and numeric sentinels. `highestRappelMeters` is the maximum **known supplied** rappel height; it is 0 if none is numeric and is a partial observation when any height is unknown. It does not describe an unknown rappel as zero height. Inspect the retained height declarations before interpreting that maximum. Rope observations remain governed by their independent declarations and [summary policy](route-summary.md).
+Legacy summaries retain their shapes and numeric sentinels. `highestRappelMeters` is the maximum **known supplied** rappel height; it is 0 if none is numeric and is a partial observation when any height is unknown. It does not describe an unknown rappel as zero height. Use `summarizeRouteMeasurements` and inspect `rappelHeightsComplete` and `recordedRappelHeightCount` before publishing `maximumRecordedRappelHeightMeters`. Rope observations remain governed by their independent declarations and [summary policy](route-summary.md).
 
 ## Compatibility and ownership
 

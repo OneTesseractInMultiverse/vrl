@@ -304,7 +304,8 @@ export function renderStationTicks(layout, theme) {
  * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
  */
 export function renderStationTick(node, theme) {
-  return svg.serializeStationTick(stationTickPlacement(node), theme);
+  const lines = stationTickPlacement(node);
+  return lines.length ? svg.serializeStationTick(lines, theme) : "";
 }
 
 /**

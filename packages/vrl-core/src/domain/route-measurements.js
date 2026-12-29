@@ -5,15 +5,15 @@ import { requireNumericData, requireSupportedNumber } from "./numeric-policy.js"
  * Results are independently owned; inputs and legacy model summaries remain unchanged.
  * Rope maxima are declarations, not equipment requirements, and walk sums remain partial distances.
  * @responsibility computation
- * @param {readonly Object[]} elements - Compatible normalized elements; numeric rappel ropes and walk distances contribute only to their respective aggregates. Explicit unknown ropes remain in rappelCount only.
+ * @param {readonly Object[]} elements - Compatible normalized elements; numeric rappel heights, ropes and walk distances contribute only to their respective aggregates. Explicit unknown ropes remain in rappelCount only.
  * @param {Object} [metadata] - Normalized metric metadata, defaulting to {}; absent measurements remain unknown.
  * @returns {Object} Nullable declared/observed meter values and observation counts; endpoint change is entrance minus exit.
- * @throws {TypeError} A measurement is malformed; only a selected rappel rope permits the explicit unknown string.
- * @throws {RangeError} A measurement or computed aggregate is nonfinite or exceeds the supported numeric magnitude.
+ * @throws {TypeError} A measurement is malformed; only a rappel height or rope permits the explicit unknown string.
+ * @throws {RangeError} A recorded height is nonpositive or a measurement or aggregate is nonfinite or exceeds the supported numeric magnitude.
  */
 export function summarizeRouteMeasurements(elements, metadata = {}) {
   const rappels = elements.filter(/**
-   * Select rappel owners for rope observations and rappel counts.
+   * Select rappel owners for height and rope observations and rappel counts.
    * @responsibility computation
    * @param {Object} element - Compatible normalized route element.
    * @returns {boolean} Whether the element is a rappel.
@@ -24,18 +24,16 @@ export function summarizeRouteMeasurements(elements, metadata = {}) {
    * @param {Object} element - Compatible normalized route element.
    * @returns {boolean} Whether the element is a walk.
    */ element => element.type === "walk");
+  const heights = recordedMeasurements(rappels, "height");
   const ropes = recordedMeasurements(rappels, "rope");
   const distances = recordedMeasurements(walks, "distance");
   const entrance = optionalMeters(metadata.entrance_elevation);
   const exit = optionalMeters(metadata.exit_elevation);
   return requireNumericData({
-    maximumDeclaredRopeMeters: ropes.length === 0 ? null : ropes.reduce(/**
-     * Retain the largest supplied rope declaration without deriving equipment requirements.
-     * @responsibility computation
-     * @param {number} maximum - Largest declaration so far in meters, initially zero.
-     * @param {number} meters - Next validated normalized rope measurement.
-     * @returns {number} The larger of the accumulated and current declarations.
-     */ (maximum, meters) => Math.max(maximum, meters), 0),
+    maximumRecordedRappelHeightMeters: maximumObservation(heights),
+    recordedRappelHeightCount: heights.length,
+    rappelHeightsComplete: heights.length > 0 && heights.length === rappels.length,
+    maximumDeclaredRopeMeters: maximumObservation(ropes),
     declaredRopeCount: ropes.length,
     rappelCount: rappels.length,
     summedWalkDistanceMeters: distances.length === 0 ? null : distances.reduce(/**
@@ -54,11 +52,25 @@ export function summarizeRouteMeasurements(elements, metadata = {}) {
 }
 
 /**
+ * Preserve absence when no numeric observations were supplied and avoid spreading large arrays.
+ * @responsibility computation
+ * @param {readonly number[]} observations - Validated measurements for a single quantity in meters.
+ * @returns {number|null} Largest observed quantity or null when every value was unknown.
+ */
+function maximumObservation(observations) {
+  let largest = null;
+  for (const meters of observations) {
+    if (largest === null || meters > largest) largest = meters;
+  }
+  return largest;
+}
+
+/**
  * Project present meter measurements from an already selected collection of element owners.
  * @responsibility computation
  * @param {readonly Object[]} elements - Compatible normalized elements with attribute records.
  * @param {string} field - Measurement attribute to inspect, such as rope or distance.
- * @returns {number[]} New ordered array of supported meter values; absent observations and explicit unknown ropes are omitted.
+ * @returns {number[]} New ordered array of supported meter values; absent observations and explicit unknown rappel measurements are omitted.
  * @throws {TypeError} A present attribute is not a normalized record.
  * @throws {RangeError} A present record contains an unsupported meter value.
  */
@@ -67,8 +79,12 @@ function recordedMeasurements(elements, field) {
    * Read the selected measurement on one owner without modifying its attributes.
    * @responsibility computation
    * @param {Object} element - Compatible normalized element with attributes.
-   * @returns {number|null} Supported meters or null for absence/unknown rope; malformed values in other fields still throw.
-   */ element => field === "rope" && element.attributes[field] === "unknown" ? null : optionalMeters(element.attributes[field])).filter(/**
+   * @returns {number|null} Supported meters or null for absence or explicit uncertainty; malformed values in other fields still throw.
+   */ element => {
+    const meters = field !== "distance" && element.attributes[field] === "unknown" ? null : optionalMeters(element.attributes[field]);
+    if (field === "height" && meters !== null && meters <= 0) throw new RangeError("A recorded rappel height must be positive.");
+    return meters;
+  }).filter(/**
    * Retain known observations while excluding only the missing-value sentinel.
    * @responsibility computation
    * @param {number|null} meters - Projected measurement or null for absence.

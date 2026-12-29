@@ -12,5 +12,5 @@
     { "id": "E1", "type": "exit", "label": "Exit" }
   ],
   "technical": [["R1", "down", -18], ["R2", "down", -12]],
-  "labels": [["R1", "R1, 18m", "declared rope: 40m / bolts / 2 anchors"], ["P1", "", "pool depth unknown"], ["W1", "", "120m"], ["R2", "R2, 12m", "declared rope: 30m / tree / anchor count unknown"], ["H1", "", "Slippery landing"]]
+  "labels": [["R1", "R1, 18m", "declared rope: 40m / bolts / 2 anchors / Station: right"], ["P1", "Pool P1", "pool depth unknown"], ["W1", "", "120m"], ["R2", "R2, 12m", "declared rope: 30m / tree / anchor count unknown"], ["H1", "Hazard H1: slippery", "Slippery landing"]]
 }

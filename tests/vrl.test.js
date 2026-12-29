@@ -1716,13 +1716,13 @@ test("renderTopoSvg passes Spanish symbology options", /**
   assert.match(svg.renderTopoSvg(validCompiled().model, validCompiled().layout, { symbology: "spanish" }), />P<\/text>/);
 });
 
-test("renderTopoSvg omits redundant Spanish pool text labels", /**
- * Verify renderTopoSvg omits redundant Spanish pool text labels; arrange the scenario and make its single
+test("renderTopoSvg identifies the pool once in Spanish", /**
+ * Verify renderTopoSvg identifies the pool once in Spanish; arrange the scenario and make its single
  * direct assertion. Assertion and setup failures propagate to the test runner.
  * @responsibility coordinator
  * @returns {void} Completes the documented operation; no return value is consumed.
  */ () => {
-  assert.doesNotMatch(svg.renderTopoSvg(validCompiled().model, validCompiled().layout, { symbology: "spanish" }), />Poza P1<\/text>/);
+  assert.equal(svg.renderTopoSvg(validCompiled().model, validCompiled().layout, { symbology: "spanish" }).split(">Poza P1</text>").length - 1, 1);
 });
 
 test("renderInfoBox falls back when metadata is absent", /**
@@ -2654,7 +2654,7 @@ test("renderNode skips visible labels for symbol-only nodes without details", /*
  * @responsibility coordinator
  * @returns {void} Completes the documented operation; no return value is consumed.
  */ () => {
-  assert.doesNotMatch(svg.renderNode({ x: 10, y: 20, element: { type: "pool", id: "P1", label: null, attributes: {} } }, svg.resolveTheme()), /x="38" y="11"/);
+  assert.doesNotMatch(svg.renderNode({ x: 10, y: 20, element: { type: "walk", id: "W1", label: null, attributes: {} } }, svg.resolveTheme()), /x="38" y="11"/);
 });
 
 test("nodeLabelPlacement honors minimum label positions", /**

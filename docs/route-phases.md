@@ -1,6 +1,6 @@
 # Explicit route phase membership
 
-`phase=approach|canyon|return` records the supplied membership of one element. Omit it when unspecified. It is optional on every attribute-bearing element statement, including hazards and start/exit markers. This is an unreleased addition intended for the next minor release, with normalized model revision 6.
+`phase=approach|canyon|return` records the supplied membership of one element. Omit it when unspecified. It is optional on every attribute-bearing element statement, including hazards and start/exit markers. Phase membership shipped in 0.3.0 with normalized model revision 6.
 
 ```vrl example=explicit-route-phases kind=document
 route "Synthetic phase membership"

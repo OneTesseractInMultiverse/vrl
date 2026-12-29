@@ -43,9 +43,9 @@
     <path class="vrl-route-segment vrl-drop-slope" d="M 260 210 L 260 278" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#shapes-classic-arrow)"/>
 
     <line class="vrl-rappel-stage-boundary" x1="252" y1="237" x2="268" y2="237" stroke="#111111" stroke-width="1.5" stroke-linecap="round"/><text class="vrl-rappel-stage-label" x="244" y="222" text-anchor="end" font-family="system-ui, sans-serif" font-size="9" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">4m</text><text class="vrl-rappel-stage-label" x="244" y="256" text-anchor="end" font-family="system-ui, sans-serif" font-size="9" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">6m</text>
-    <g class="vrl-redirection-anchor" aria-label="Redirection anchor 5m">
+    <g class="vrl-redirection-anchor" aria-label="Redirection anchor 5m center">
       <path d="M 260 238 L 266 244 L 260 250 L 254 244 Z" fill="#f6f8fa" stroke="#111111" stroke-width="1.4"/>
-      <text x="272" y="247" text-anchor="start" font-family="system-ui, sans-serif" font-size="8" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">5m</text>
+      <text x="272" y="247" text-anchor="start" font-family="system-ui, sans-serif" font-size="8" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">5m center</text>
     </g>
     <path class="vrl-route-segment vrl-drop-exit" d="M 260 278 L 268 278" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g><g class="vrl-drop-direct">
@@ -60,9 +60,9 @@
     <path class="vrl-route-segment vrl-drop-slope" d="M 346 363 L 346 448" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#shapes-classic-arrow)"/>
 
     <line class="vrl-rappel-stage-boundary" x1="338" y1="395" x2="354" y2="395" stroke="#111111" stroke-width="1.5" stroke-linecap="round"/><text class="vrl-rappel-stage-label" x="330" y="377" text-anchor="end" font-family="system-ui, sans-serif" font-size="9" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">3m</text><text class="vrl-rappel-stage-label" x="330" y="419" text-anchor="end" font-family="system-ui, sans-serif" font-size="9" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">5m</text>
-    <g class="vrl-redirection-anchor" aria-label="Redirection anchor 4m">
+    <g class="vrl-redirection-anchor" aria-label="Redirection anchor 4m unknown">
       <path d="M 346 400 L 352 406 L 346 412 L 340 406 Z" fill="#f6f8fa" stroke="#111111" stroke-width="1.4"/>
-      <text x="358" y="409" text-anchor="start" font-family="system-ui, sans-serif" font-size="8" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">4m</text>
+      <text x="358" y="409" text-anchor="start" font-family="system-ui, sans-serif" font-size="8" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">4m unknown</text>
     </g>
     <path class="vrl-route-segment vrl-drop-exit" d="M 346 448 L 356 448" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   </g>

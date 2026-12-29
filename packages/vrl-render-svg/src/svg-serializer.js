@@ -48,6 +48,9 @@ function* topoChunks(scene, theme) {
   yield "\n  ";
   for (const segment of scene.segments) yield serializeSegment(segment, theme, scene.identifiers);
   yield "\n  ";
+  for (const key of scene.technicalKeys) {
+    yield `<text class="vrl-technical-key" x="${svgAttribute(key.x)}" y="${svgAttribute(key.y)}" font-family="system-ui, sans-serif" font-size="${svgAttribute(key.fontSize)}" fill="${svgPaint(theme.text)}">${escapeXml(key.text)}</text>`;
+  }
   for (const label of scene.segmentLabels) yield serializeSegmentLabel(label, theme);
   yield "\n  ";
   for (const tick of scene.stationTicks) yield serializeStationTick(tick, theme);

@@ -8,6 +8,7 @@ import { validateRenderLayout, validateRenderOptions } from "./render-options.js
 import { bounds, unionBounds, textBounds, fitSceneBounds } from "./scene-bounds.js";
 import { terrainProfilePath, resolveRenderLanguage } from "./presentation.js";
 import { requireTechnicalDrawingBudget } from "./technical-drawing-budget.js";
+import { separateTechnicalLabels } from "./technical-labels.js";
 import { prepareNodes } from "./node-scene.js";
 import { prepareInfoBox, prepareLegend } from "./panel-scene.js";
 import { prepareRouteSegments, prepareWaterSegments, prepareSegmentLabels, prepareStationTicks } from "./segment-scene.js";
@@ -53,7 +54,7 @@ export function computeTopoScene(route, layout, options = {}) {
    * @returns {Object} Existing complete pool envelope, including its stroke.
    */ pool => pool.bounds)];
   const nodes = prepareNodes(layout, language, options.symbology, style, options.symbols, obstacles);
-  const contentBounds = unionBounds([
+  const initialBounds = unionBounds([
     (terrain?.bounds ?? terrainBounds(layout)), ...pools.map(/**
      * Project pool.bounds from the current record.
      * @responsibility computation
@@ -67,11 +68,13 @@ export function computeTopoScene(route, layout, options = {}) {
      * @returns {unknown} The result returned by textBounds.
      */ (item) => textBounds(item.text, item.x, item.y, 10, "middle"))
   ]);
+  const separated = separateTechnicalLabels(segments, initialBounds, language);
+  const { contentBounds } = separated;
   const infoBox = prepareInfoBox(route, layout, language, contentBounds.minY - 160);
   const legend = options.legend === false ? null : prepareLegend({ ...layout, height: Math.max(layout.height, contentBounds.maxY + 12) }, language, options.symbology, style, options.symbols);
   const sceneBounds = unionBounds([contentBounds, infoBox.bounds, ...(legend === null ? [] : [legend.bounds])]);
   return { style, terrain, pools, identifiers, language, title: `${route.name} ${diagramText(language).topo}`, description: describeRoute(route, {language}).text,
-    nodes, segments, segmentLabels, terrainPath: terrainProfilePath(layout), waterPaths: prepareWaterSegments(layout), stationTicks: prepareStationTicks(layout),
+    nodes, segments: separated.segments, technicalKeys: separated.technicalKeys, segmentLabels, terrainPath: terrainProfilePath(layout), waterPaths: prepareWaterSegments(layout), stationTicks: prepareStationTicks(layout),
     infoBox, legend, contentBounds, bounds: sceneBounds, viewBox: fitSceneBounds(sceneBounds, layout.width, layout.height) };
 }
 

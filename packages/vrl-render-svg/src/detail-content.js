@@ -13,11 +13,19 @@ import { elementAttribute } from "./route-data.js";
  * @param {Object} node - Positioned route point with x/y and its owning normalized element when required; defaults to null.
  * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
  * @param {string} style - Renderer style, classic or soft-terrain; does not alter route facts; defaults to "classic".
+ * @param {boolean} standalone - Include the fallback type when no separate hazard title is present. Defaults to false.
  * @returns {Object[]} Owned ordered detail records; absent phase adds no label and caller data stays unchanged.
  */
 
-export function detailRecordsForElement(element, node = null, language = "en", style = "classic") {
+export function detailRecordsForElement(element, node = null, language = "en", style = "classic", standalone = false) {
   const records = elementSpecificDetails(element, node, language, style);
+  if (standalone && element.type === "hazard" && elementAttribute(element, "note") == null) {
+    const kind = elementAttribute(element, "type");
+    if (kind) records.push(plainDetail(localizeDetailValue(kind, language)));
+  }
+  if (element.attributes.landing_pool_ref !== undefined) {
+    records.push(plainDetail(diagramText(language).landingPool + ": " + element.attributes.landing_pool_ref));
+  }
   if (element.attributes.phase !== undefined) records.push(plainDetail(phaseText(element.attributes.phase, language)));
   return records;
 }
@@ -35,7 +43,7 @@ function elementSpecificDetails(element, node, language, style) {
   const text = diagramText(language);
   const attributes = element.attributes;
   if ((element.type === "start" || element.type === "exit") && typeof node?.elevationMeters === "number") {
-    return [plainDetail(`${node.elevationMeters}m`)];
+    return compactDetails([plainDetail(`${node.elevationMeters}m`), plainDetail(elementAttribute(element, "note") ?? "")]);
   }
   if (element.type === "rappel") {
     return compactDetails([
@@ -70,7 +78,7 @@ function elementSpecificDetails(element, node, language, style) {
   if (element.type === "hazard") {
     return compactDetails([
       levelDetail("hazardSeverity", attributes.severity, text.severity, language),
-      plainDetail(elementAttribute(element, "note") ?? localizeDetailValue(elementAttribute(element, "type"), language) ?? "")
+      plainDetail(elementAttribute(element, "note") ?? "")
     ]);
   }
   return compactDetails([plainDetail(formatElementDetail(element, language)), element.type === "walk" ? styleNote(element, style) : null]);

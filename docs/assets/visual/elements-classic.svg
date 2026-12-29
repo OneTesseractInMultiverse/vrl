@@ -83,7 +83,7 @@
   </g>
 
     <text x="272" y="245" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">R1, 18m</text>
-    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="272" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">40m</text><text x="293" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="314" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">2 anchors</text></g></g>
+    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="272" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">40m</text><text x="293" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="314" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">2 anchors</text><text x="368" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="389" y="263" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Station: right</text></g></g>
   </g><g class="vrl-node vrl-node-pool" aria-label="Pool P1">
 
     <g class="vrl-symbol vrl-symbol-standard">
@@ -92,7 +92,7 @@
     <text x="256" y="297" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#1479a6" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">V</text>
   </g>
 
-
+    <text x="284" y="303" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Pool P1</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="284" y="321" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">unknown</text></g></g>
   </g><g class="vrl-node vrl-node-downclimb" aria-label="Downclimb D1">
 
@@ -131,7 +131,7 @@
       <text x="350" y="400" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#b42318" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">SN</text>
     </g>
     <path class="vrl-label-leader" d="M 362 378 L 414 435" fill="none" stroke="#303030" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
-
+    <text x="422" y="439" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Hazard H1: snake</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="422" y="457" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">severity: </text><g class="vrl-level-badge vrl-level-badge-high vrl-detail-badge vrl-detail-badge-hazardSeverity">
     <rect x="478" y="445" width="34" height="14" rx="3" fill="#b42318"/>
     <text x="495" y="454" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">high</text>

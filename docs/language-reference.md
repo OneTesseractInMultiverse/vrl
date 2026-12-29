@@ -7,7 +7,7 @@ Each tagged VRL fence is checked as a complete document or explicitly wrapped fr
 
 ## Explicit jumps
 
-`jump [id] height=<positive metric|unknown>` owns one downward vertical event with distinct J identity. Height is required; unknown stays null physical motion with a schematic warning and fails for complete measured endpoint profiles. Optional flow, phase and landing remain independent observations. Other jump fields are literal extensions and cannot establish rigging, inclination, distance or pool association. [Full contract and executable examples](jumping.md).
+`jump [id] height=<positive metric|unknown>` owns one downward vertical event with distinct J identity. Height is required; unknown stays null physical motion with a schematic warning and fails for complete measured endpoint profiles. Optional flow, phase and landing remain independent observations. A pool landing can include `landing_pool_ref`. Other jump fields are literal extensions and cannot establish rigging, inclination, distance or pool association. [Full contract and executable examples](jumping.md).
 
 ## Quoted Text, Escapes, and Token Boundaries
 
@@ -172,7 +172,7 @@ Source measurements use ordinary decimal notation with at most six fractional di
 | `stages`, `redirection`, `redirections` | Each contained measurement follows the same magnitude, precision, and positive-length rules |
 <!-- /vrl-table:numeric-ranges -->
 
-Except pool-only `depth` and the restricted jump scope, recognized numeric declarations follow these rules in metadata and on older elements. Jumps recognize only `height`, `flow`, `phase` and `landing`; all other fields are literal extensions. Pool `depth` accepts nonnegative metrics or exact `unknown`; elsewhere it stays literal extension text. Rappel `rope` and `height` also accept the exact `unknown` sentinel, as described below. Both redirection aliases are checked if both are supplied. Existing stage/height and redirection-position checks still apply. Empty numeric fields are invalid; omit an optional field when unknown. Negative zero in a parsed measurement or percentage is normalized to positive zero, so JSON preserves its numeric meaning.
+Except pool-only `depth` and the restricted jump scope, recognized numeric declarations follow these rules in metadata and on older elements. Jumps recognize only `height`, `flow`, `phase`, `landing` and `landing_pool_ref`; all other fields are literal extensions. Pool `depth` accepts nonnegative metrics or exact `unknown`; elsewhere it stays literal extension text. Rappel `rope` and `height` also accept the exact `unknown` sentinel, as described below. Both redirection aliases are checked if both are supplied. Existing stage/height and redirection-position checks still apply. Empty numeric fields are invalid; omit an optional field when unknown. Negative zero in a parsed measurement or percentage is normalized to positive zero, so JSON preserves its numeric meaning.
 
 Unrecognized metadata remains text. Use `rope_inventory="1x60m"` for an inventory description; `rope=60m` is a metric measurement. The example route now uses `rope_inventory` to preserve its original description without overloading a numeric field.
 
@@ -208,7 +208,7 @@ Successful compilation normalizes metric values to `{ value, unit: "m", meters }
 
 ### Stage and redirection lists
 
-`stages` requires at least two positive metric lengths separated by `+`. Both `redirection` and `redirections` accept one or more positive metric distances separated by commas, each with an optional `:side`. A missing side becomes `unknown`; an explicitly empty side is invalid. Redirection sides accept `left`, `right`, `center`, or `unknown`, with surrounding side whitespace trimmed and letters lowercased. Both aliases are validated independently when present together; the renderer continues to prefer `redirections` for display, so use one alias per feature.
+`stages` requires at least two positive metric lengths separated by `+`. Both `redirection` and `redirections` accept one or more positive metric distances separated by commas, each with an optional `:side`. A missing side becomes `unknown`; an explicitly empty side is invalid. A center redirection is labeled `4m center` in English or `4m centro` in Spanish for a 4 m distance. An unknown or omitted side displays `4m unknown` or `4m desconocido`. Redirection sides accept `left`, `right`, `center`, or `unknown`, with surrounding side whitespace trimmed and letters lowercased. Both aliases are validated independently when present together; the renderer continues to prefer `redirections` for display, so use one alias per feature.
 
 Leading, trailing, consecutive, and whitespace-only empty list entries are errors. For example, `10m++20m`, `10m+20m+`, and `,5m:left,,` are rejected instead of being repaired. Whitespace around complete entries is allowed; quote a list containing spaces, such as `stages="10m + 20m"`.
 
@@ -374,3 +374,5 @@ Optional `phase=approach|canyon|return` describes only its owning element. Omiss
 ## Explicit pool associations
 
 Optional swim-only `pool_ref` must exactly name a uniquely explicit pool ID in the same document. Forward/backward references are valid; omitted or automatically generated target IDs do not qualify. Missing/wrong-type targets and blank references block compilation. Other scopes retain literal extensions; source notes remain free text. No swimming, physical motion, navigation edge or measurement is inferred. See [complete semantics, diagnostics and model revision 7 migration](pool-references.md).
+
+Model revision 9 adds [landing pool references](pool-references.md#landing-pools). With `landing=pool`, a jump or rappel may supply `landing_pool_ref` naming an explicit pool. The swim-only `pool_ref` and independent movement measurements retain their existing meaning.

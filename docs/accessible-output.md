@@ -1,6 +1,6 @@
 # Accessible route descriptions and monochrome canyon rows
 
-VRL exposes complete ordered route facts as text, links that text to the SVG image, and offers monochrome soft-terrain rows. These are presentation features of this checkout for the next minor release; they do not change the DSL or persisted route model. The [fictional comparison gallery](assets/accessibility/index.html) uses the same two-rappel canyon in every mode.
+VRL exposes complete ordered route facts as text, links that text to the SVG image, and offers monochrome soft-terrain rows. These presentation features shipped in 0.3.0 without changing the DSL or persisted route model. The [fictional comparison gallery](assets/accessibility/index.html) uses the same two-rappel canyon in every mode.
 
 ## Readable monochrome output
 
@@ -33,6 +33,12 @@ Light monochrome uses dark ink on white paper. Dark monochrome uses light ink on
 The supported row widths are 320–2048 integer layout units. Default row body text is at least 14 units, headings 16, icon slots 24 and essential row strokes 2. The SVG's intrinsic minimum width prevents automatic text shrinkage: allow overflow or request a supported smaller layout. External images and caller CSS can still scale or override these dimensions. These criteria do not apply to a continuous profile squeezed into a narrow host.
 
 Tests calculate contrast independently from emitted default paints for light/dark color and monochrome rows: normal text must meet 4.5:1 and essential row strokes 3:1 against the canvas. These thresholds follow [WCAG text contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Decorative washes are excluded; redundant icons are accompanied by qualifying text. The checks cover these defaults and fixtures, not arbitrary themes, CSS, printers or accessibility conformance certification.
+
+Continuous and row diagrams label every declared station in the requested language. Only `station=left` and `station=right` add directional ticks. For example, `rappel R1 height=20m rope=30m station=unknown` prints an unknown position without a lateral mark. Omitting the field gives neither text nor ticks.
+
+The visible hazard title includes its identity and any supplied type across all symbol choices. In `hazard H1 type=siphon severity=critical note="Near second pool"`, both the critical severity and the location note accompany the siphon label.
+
+Start and exit notes remain beside the corresponding elevation and phase. For example, adding entrance and exit elevations to a route with `start note="Restricted access"` preserves that note in the visible diagram.
 
 ## One logical description, independent of appearance
 

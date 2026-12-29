@@ -152,7 +152,7 @@ Distancia total declarada: 1300m
     <text x="229" y="265" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#1479a6" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">V</text>
   </g>
 
-
+    <text x="257" y="271" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Poza P1</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="257" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Small pool below the first slide</text></g></g>
   </g><g class="vrl-node vrl-node-rappel" aria-label="Rapel R1">
     <g class="vrl-anchor-marks" aria-label="2 anclajes">
@@ -171,7 +171,7 @@ Distancia total declarada: 1300m
   </g><text x="657" y="402" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
     <rect x="678" y="390" width="28" height="14" rx="3" fill="#c77700"/>
     <text x="692" y="399" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">90%</text>
-  </g></g></g>
+  </g><text x="710" y="402" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="731" y="402" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Reunion: izquierda</text></g></g>
   </g><g class="vrl-node vrl-node-walk" aria-label="Caminata W2">
 
     <g class="vrl-symbol vrl-symbol-standard">
@@ -199,7 +199,7 @@ Distancia total declarada: 1300m
   </g><text x="768" y="650" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
     <rect x="789" y="638" width="28" height="14" rx="3" fill="#c77700"/>
     <text x="803" y="647" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">85%</text>
-  </g></g></g>
+  </g><text x="821" y="650" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="842" y="650" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Reunion: izquierda</text></g></g>
   </g><g class="vrl-node vrl-node-walk" aria-label="Caminata W3">
 
     <g class="vrl-symbol vrl-symbol-standard">
@@ -241,7 +241,7 @@ Distancia total declarada: 1300m
   </g><text x="854" y="935" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
     <rect x="875" y="923" width="28" height="14" rx="3" fill="#c77700"/>
     <text x="889" y="932" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">70%</text>
-  </g></g></g>
+  </g><text x="907" y="935" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="928" y="935" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Reunion: izquierda</text></g></g>
   </g><g class="vrl-node vrl-node-rappel" aria-label="Rapel R4">
     <g class="vrl-anchor-marks" aria-label="2 anclajes">
     <circle cx="600" cy="970" r="3" fill="#f6f8fa" stroke="#111111" stroke-width="1.4"/><circle cx="592" cy="970" r="3" fill="#f6f8fa" stroke="#111111" stroke-width="1.4"/>
@@ -259,7 +259,7 @@ Distancia total declarada: 1300m
   </g><text x="991" y="1003" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
     <rect x="1012" y="991" width="28" height="14" rx="3" fill="#c77700"/>
     <text x="1026" y="1000" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">90%</text>
-  </g></g></g>
+  </g><text x="1044" y="1003" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="1065" y="1003" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Reunion: izquierda</text></g></g>
   </g><g class="vrl-node vrl-node-walk" aria-label="Caminata W4">
 
     <g class="vrl-symbol vrl-symbol-standard">
@@ -303,7 +303,7 @@ Distancia total declarada: 1300m
   </g></g><g class="vrl-detail-row"><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
     <rect x="853" y="1260" width="28" height="14" rx="3" fill="#c77700"/>
     <text x="867" y="1269" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">90%</text>
-  </g></g></g>
+  </g><text x="885" y="1272" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="906" y="1272" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Reunion: izquierda</text></g></g>
   </g><g class="vrl-node vrl-node-exit" aria-label="Salida Old metal ladder">
 
     <g class="vrl-symbol vrl-symbol-standard">
@@ -321,7 +321,7 @@ Distancia total declarada: 1300m
       <path d="M 837 1335 L 829 1352 L 845 1352 Z" fill="#d53a2f" stroke="#b42318" stroke-width="1"/>
     </g>
     <path class="vrl-label-leader" d="M 849 1342 L 901 1365" fill="none" stroke="#303030" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
-
+    <text x="909" y="1369" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Peligro H1: agua activa</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="909" y="1387" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">severidad: </text><g class="vrl-level-badge vrl-level-badge-high vrl-detail-badge vrl-detail-badge-hazardSeverity">
     <rect x="971" y="1375" width="34" height="14" rx="3" fill="#b42318"/>
     <text x="988" y="1384" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">alto</text>
@@ -333,7 +333,7 @@ Distancia total declarada: 1300m
       <path d="M 837 1371 L 829 1388 L 845 1388 Z" fill="#d53a2f" stroke="#b42318" stroke-width="1"/>
     </g>
     <path class="vrl-label-leader" d="M 849 1378 L 901 1427" fill="none" stroke="#303030" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
-
+    <text x="909" y="1431" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Peligro H2: represa</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="909" y="1449" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">severidad: </text><g class="vrl-level-badge vrl-level-badge-critical vrl-detail-badge vrl-detail-badge-hazardSeverity">
     <rect x="971" y="1437" width="50" height="14" rx="3" fill="#b42318"/>
     <text x="996" y="1446" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">critico</text>

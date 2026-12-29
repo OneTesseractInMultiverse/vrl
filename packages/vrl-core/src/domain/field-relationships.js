@@ -13,6 +13,9 @@ import { stageTotalMatchesHeight } from "./stage-totals.js";
  * @returns {Array} The ordered records or values assembled above.
  */
 export function attributeRelationshipProblems(attributes, scope) {
+  if ((scope === "jump" || scope === "rappel") && Object.hasOwn(attributes, "landing_pool_ref") && attributes.landing !== "pool") {
+    return [{ kind: "landingPool", name: "landing_pool_ref", severity: "error" }];
+  }
   if (scope === "jump" || !hasAttributeValue(attributes, "height")) return [];
   if (scope === "rappel" && attributes.height === "unknown") {
     return [...ropeProblems(attributes, scope, null), ...unplaceableDetailProblems(attributes)];
