@@ -1,6 +1,6 @@
 # Framework and runtime compatibility
 
-VRL 0.4.0 requires Svelte `>=5.57.1` for both Svelte adapters. `@subvertic/vrl-sveltekit` also requires SvelteKit `>=3.1.1` and Node `>=22.17.0`. Applications upgrading from VRL 0.3.0 should update these peers together. The other six packages retain Node `>=20.0.0`, and the React adapter retains React `>=18.0.0`. Development tooling requires Node `>=25.0.0`. See the [SvelteKit 3 migration guide](https://svelte.dev/docs/kit/migrating-to-sveltekit-3).
+VRL 0.5.0 keeps the 0.4.0 minimums. It requires Svelte `>=5.57.1` for both Svelte adapters. `@subvertic/vrl-sveltekit` also requires SvelteKit `>=3.1.1` and Node `>=22.17.0`. Applications upgrading from VRL 0.3.0 should update these peers together. The other six packages retain Node `>=20.0.0`, and the React adapter retains React `>=18.0.0`. Development tooling requires Node `>=25.0.0`. See the [SvelteKit 3 migration guide](https://svelte.dev/docs/kit/migrating-to-sveltekit-3).
 
 The minimum profile tests the supported Node and framework floors. The build tools are pinned independently so that security updates can move Vite ahead of the current framework profile. The following fixed combinations run in CI and before publication. The minimum job first installs the six Node 20 packages, then switches to the minimum SvelteKit runtime for the full application. Node 20 is end of life. Use a maintained Node release for deployment. See the [Node release schedule](https://nodejs.org/en/about/previous-releases).
 

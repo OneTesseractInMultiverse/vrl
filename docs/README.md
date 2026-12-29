@@ -12,7 +12,7 @@ Explicit [jump entries](jumping.md) now retain measured or unknown vertical heig
 - [Language reference](language-reference.md) and [success/failure examples](language-examples.md): grammar, identity, known fields, extensions, limits and diagnostics.
 - [API reference](api-reference.md) and [public contracts](public-contracts.md): package entry points, TypeScript, supported extension points and migrations.
 
-- [Review and export](publication.md), [dated route evidence](route-evidence.md) and [field-use limits](research/experiments/007-publication-decision.md) cover the development controls after 0.4.0.
+- [Review and export](publication.md), [dated route evidence](route-evidence.md) and [field-use limits](research/experiments/007-publication-decision.md) describe the controls in VRL 0.5.0.
 
 ## Current capabilities
 
@@ -75,4 +75,4 @@ The package version identifies a distributed tarball. A tag pins a source revisi
 
 A diagram repair on the main branch remains a checkout change until it ships. For each release, compare the tagged export inventory with the published tarballs and record the first package version containing each repair in the [changelog](../CHANGELOG.md). Track previews separately from released functionality.
 
-Model revision 9 adds [landing pool references](pool-references.md#landing-pools). With `landing=pool`, a jump or rappel may supply `landing_pool_ref` naming an explicit pool. The swim-only `pool_ref` and independent movement measurements retain their existing meaning.
+VRL 0.5.0 keeps AST revision 3. Model revision 9 adds [landing pool references](pool-references.md#landing-pools). With `landing=pool`, a jump or rappel may supply `landing_pool_ref` naming an explicit pool. The swim-only `pool_ref` and independent movement measurements retain their existing meaning.

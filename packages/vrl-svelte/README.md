@@ -1,6 +1,6 @@
 # @subvertic/vrl-svelte
 
-Version 0.4.0 requires Svelte 5.57.1 or later and Node 20.0.0 or later.
+Version 0.5.0 requires Svelte 5.57.1 or later and Node 20.0.0 or later.
 
 See the [tested framework/runtime combinations](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/framework-compatibility.md) for packed-application SSR, hydration, updates and compatibility limits.
 
@@ -15,7 +15,9 @@ State creation delegates to the first-party `@subvertic/vrl-diagram` package. Ex
 This source README may include unreleased behavior. Check the [changelog](https://github.com/OneTesseractInMultiverse/vrl/blob/main/CHANGELOG.md) against your installed version.
 
 
-Explicit `jump` entries require a positive metric or `unknown` height. AST revision 3 / model revision 8 preserve downward movement, uncertainty and bilingual output; nonapplicable fields stay literal extensions. See the [jump guide](../../docs/jumping.md) for scope, failure and reader migration.
+Explicit `jump` entries require a positive metric or `unknown` height. See the [jump guide](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/jumping.md) for scope, failure and reader migration.
+
+VRL 0.5.0 keeps AST revision 3 and uses model revision 9. Jumps and rappels with `landing=pool` can name an explicit pool using `landing_pool_ref`. Check [existing extensions](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/pool-references.md#landing-pools) before recompiling. Swims still use `pool_ref`.
 
 ## Install
 
