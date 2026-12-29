@@ -67,3 +67,5 @@ The initial research cycle finishes only after a source-backed language/model co
 [Acquisition register](experiments/004-acquisition.md) records #163, the new blind commitments, preliminary case inventory and limits. Independent review is pending. Do not evaluate the reserved material during design.
 
 [Screen-reader trial](experiments/005-reader-trial.md) prepares #165 with two languages and four presentations. Human sessions, application updates and repairs remain pending.
+
+[Practitioner trial](experiments/006-practitioners.md) preregisters #166, including synthetic controls, rotation and separate accuracy thresholds. Recruitment, independent scoring, holdout evaluation and authoring measurements remain pending.
