@@ -6,6 +6,7 @@ This project follows Semantic Versioning once public releases begin.
 
 These changes follow the [0.4.0 tag](https://github.com/OneTesseractInMultiverse/vrl/tree/v0.4.0). They require a source checkout until the next package release.
 
+- Keep complete [row sections and warnings](docs/publication.md#printing-a-reviewed-row-edition) together when printing reviewed HTML on A4 or Letter. Oversized editions print as labeled text.
 - Preserve station sides, hazard types, endpoint notes, crowded stages, redirections, pool details and declared flow. Mark estimated row elevations and reject mixed model and layout revisions.
 - Distinguish partial height totals. [Model revision 9](docs/pool-references.md#landing-pools) lets jumps and rappels identify the pool at their landing. The swim field remains separate.
 - Add [publication review and saved editions](docs/publication.md) and a separate [evidence companion](docs/route-evidence.md). Review decisions bind to the source. Exports retain warnings and suppress editions when disclosure is denied.

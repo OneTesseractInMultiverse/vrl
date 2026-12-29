@@ -19,9 +19,24 @@ import { resolveSvgIdentifiers } from "./svg-identifiers.js";
  * @throws {RangeError} Constraints or completed scene height exceed the documented resource policy.
  */
 export function computeRowScene(model, geometry, options) {
+  const scene = projectRows(model, geometry, options, geometry.width);
+  validateRowExtent(scene.viewBox, geometry.width);
+  return scene;
+}
+
+/**
+ * Lay out the same canonical traversal at a presentation width without changing source geometry.
+ * @responsibility coordinator
+ * @param {object} model - Normalized route paired with the supplied layout.
+ * @param {object} geometry - Original layout retaining its own width, points and signed deltas.
+ * @param {object} options - Validated row settings, including the requested language and symbols.
+ * @param {number} width - Document width in drawing units for either continuous scrolling or paper.
+ * @returns {object} Fitted rows and legend for the destination's extent policy.
+ */
+function projectRows(model, geometry, options, width) {
   const traversal = validateRowPolicy(model, geometry);
   const language = resolveRenderLanguage(options), words = rowVocabulary(language);
-  const { route, layout, description, publication } = preparePublication(model, geometry, traversal, language, options);
+  const { route, layout, description, publication } = preparePublication(model, { ...geometry, width }, traversal, language, options);
   const sections = rowSections(route, traversal);
   const nodes = new Map();
   for (const node of layout.nodes) nodes.set(node.elementIndex, node);
@@ -42,7 +57,6 @@ export function computeRowScene(model, geometry, options) {
   if (legend !== null) envelopes.push(legend.bounds);
   const complete = unionBounds(envelopes);
   const viewBox = fitSceneBounds(complete, layout.width, 0);
-  validateRowExtent(viewBox, layout.width);
   return { publication, flow: "rows", style: "soft-terrain", title: description.title, description: description.text,
     language, identifiers: resolveSvgIdentifiers(options.idPrefix), header, rows, legend,
     traversal, physicalPoints: layout.points, bounds: complete, viewBox };
@@ -116,4 +130,44 @@ function prepareRowLegend(language, symbols, width, top) {
   const records = [rowFact(words.legend, null, true), rowFact(words.key)];
   if (symbols === "annotations" || symbols === "minimal") for (const [id, label] of annotationLegendEntries(language)) records.push(rowFact(label, null, false, id));
   return placeRowText(records, 24, top, width - 48, symbols !== "minimal");
+}
+
+// At 96 CSS pixels per inch, both A4 and Letter allow at least 702 × 965 px
+// inside 12 mm margins. Reserve 133 px for repeating notices and spacing.
+const PAPER_WIDTH = 640;
+const BLOCK_HEIGHT = 832;
+
+/**
+ * Reflow the route for portrait paper and keep source ownership intact across page breaks.
+ * @responsibility coordinator
+ * @param {object} model - Normalized route for the reviewed edition.
+ * @param {object} geometry - Matching, unmodified screen geometry supplied by the compiler.
+ * @param {object} options - Validated presentation options shared with the screen version.
+ * @returns {object[]|null} Complete bounded frames or null if a whole block cannot fit.
+ */
+export function prepareRowPrintFrames(model, geometry, options) {
+  const scene = projectRows(model, geometry, options, PAPER_WIDTH);
+  const parts = [scene.header, ...scene.rows];
+  if (scene.legend !== null) parts.push(scene.legend);
+  const frames = [];
+  for (const [index, part] of parts.entries()) {
+    const frame = paperFrame(part, index, scene.identifiers.arrow);
+    if (frame.height > BLOCK_HEIGHT) return null;
+    frames.push(frame);
+  }
+  return frames;
+}
+
+/**
+ * Enclose a complete header, section or legend with four units of vertical clearance on each side.
+ * @responsibility computation
+ * @param {object} part - Positioned text block or complete row with both continuation halves.
+ * @param {number} index - Zero-based order within the paper document.
+ * @param {string} arrow - Validated marker ID for the separate screen diagram.
+ * @returns {object} Fixed-width frame with a unique paper marker and its original positioned content.
+ */
+function paperFrame(part, index, arrow) {
+  const y = Math.floor(part.bounds.minY) - 4;
+  return { width: PAPER_WIDTH, y, height: Math.ceil(part.bounds.maxY) + 4 - y,
+    marker: arrow + "-print-" + index, part };
 }

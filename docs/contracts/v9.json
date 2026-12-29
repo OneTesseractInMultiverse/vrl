@@ -123,6 +123,7 @@
         "renderRappelStageMarkers",
         "renderRedirectionMarkers",
         "renderRouteSegments",
+        "renderRowPrintBlocks",
         "renderSegmentLabels",
         "renderStageBoundary",
         "renderStationTick",

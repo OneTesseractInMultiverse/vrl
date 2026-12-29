@@ -9,3 +9,11 @@ const exported = createRoutePublication(source, review, {diagram:{language:"es"}
 const accessible: string | undefined = exported.artifact?.text;
 // @ts-expect-error A withheld document cannot be assumed available.
 const unchecked: string = exported.artifact.html;
+
+import { renderRowPrintBlocks } from "@subvertic/vrl-render-svg";
+const compiled = compileRoute(source);
+if (compiled.ok) {
+  const blocks: string[] | null = renderRowPrintBlocks(compiled.model, compiled.layout, {style:"soft-terrain",flow:"rows"});
+  // @ts-expect-error A continuous diagram has no independently printable row groups.
+  renderRowPrintBlocks(compiled.model, compiled.layout, {style:"soft-terrain",flow:"continuous"});
+}

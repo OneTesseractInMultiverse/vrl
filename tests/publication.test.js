@@ -235,3 +235,107 @@ test("a narrow export wraps wide revision characters without splitting or droppi
   const stamp = root.getElementsByTagName("g")[0];
   assert.deepEqual([root.getAttribute("width"), stamp.textContent.includes(revision), stamp.childNodes.length > 4],["320",true,true]);
 });
+
+const paperSettings = {style:"soft-terrain", flow:"rows", layout:{width:320}};
+const paperRoute = "route Guide\nstart\nrappel R1 height=10m rope=unknown station=left\npool Deep depth=3m\nexit";
+const paperEdition = createRoutePublication(paperRoute, approval(paperRoute), {diagram:paperSettings});
+test("paper edition provides separately printable sections in source order", /**
+ * Observe the public HTML independently from the interactive drawing.
+ * @responsibility coordinator
+ * @returns {void} Fails when the publisher still offers only one indivisible sheet.
+ */ () => {
+  const paper = paperEdition.artifact.html.split("</figure>")[1];
+  const owners = [];
+  for (const match of paper.matchAll(/class="vrl-row" data-section="(\d+)"/g)) owners.push(match[1]);
+  assert.deepEqual(owners, ["1","2","3","4"]);
+});
+
+import { renderRowPrintBlocks } from "@subvertic/vrl-render-svg";
+
+const compiledPaper = compileRoute(paperRoute, paperSettings);
+test("print fragments keep unique arrow references even with a maximum-length namespace", /**
+ * Check actual local SVG references and ownership without relying on other sheets for definitions.
+ * @responsibility coordinator
+ * @returns {void} Fails on a missing local marker, duplicate marker, or lost route section.
+ */ () => {
+  const prefix = "X".repeat(64);
+  const blocks = renderRowPrintBlocks(compiledPaper.model, compiledPaper.layout, {...paperSettings, idPrefix:prefix});
+  const ids = new Set();
+  let uses = 0;
+  for (const svg of blocks) {
+    const xml = new DOMParser().parseFromString(svg,"image/svg+xml");
+    for (const marker of xml.getElementsByTagName("marker")) ids.add(marker.getAttribute("id"));
+    for (const path of xml.getElementsByTagName("path")) {
+      const ref = path.getAttribute("marker-end");
+      if (ref && xml.getElementById(ref.slice(5,-1))) uses++;
+    }
+  }
+  assert.deepEqual([blocks.length, ids.size, uses > 0], [6,4,true]);
+});
+
+test("paper projection reflows independently from screen width and honors legend omission", /**
+ * Preserve the original 320-unit layout and reproduce identical paper blocks without a legend.
+ * @responsibility coordinator
+ * @returns {void} Fails on an extra legend or mutation of the caller's layout.
+ */ () => {
+  const options = {...paperSettings, legend:false};
+  const wide = compileRoute(paperRoute,{layout:{width:1024}});
+  const first = renderRowPrintBlocks(compiledPaper.model, compiledPaper.layout, options);
+  const second = renderRowPrintBlocks(wide.model, wide.layout, options);
+  assert.deepEqual([compiledPaper.layout.width, first.length, first], [320,5,second]);
+});
+
+test("paper projection cannot treat a continuous diagram as portrait sections", /**
+ * Reject an implicit mode change at the advanced SVG boundary.
+ * @responsibility coordinator
+ * @returns {void} Fails on accepting non-row options.
+ */ () => {
+  assert.throws(renderRowPrintBlocks.bind(null,compiledPaper.model,compiledPaper.layout,{}),TypeError);
+});
+
+test("print publication rejects geometry from a previous source revision", /**
+ * Match the authorized facts before attempting print reflow.
+ * @responsibility coordinator
+ * @returns {void} Fails if changing an owner can reuse the prior physical geometry.
+ */ () => {
+  const next = compileRoute(paperRoute.replace("Deep","South"), paperSettings);
+  assert.throws(renderRowPrintBlocks.bind(null,next.model,compiledPaper.layout,paperSettings),RangeError);
+});
+
+test("oversized technical note switches the entire printout to the complete labeled companion", /**
+ * Keep declarations on either side of an unprintable owner and reveal no partial schematic.
+ * @responsibility coordinator
+ * @returns {void} Fails if print silently omits facts, slices a drawing or substitutes a blank page.
+ */ () => {
+  const note = "rock ".repeat(390) + "end-marker";
+  const source = 'route Long\nstart\nrappel R1 height=5m rope=unknown note="' + note + '"\nexit note="finish"';
+  const doc = createRoutePublication(source,approval(source),{diagram:paperSettings}).artifact.html;
+  const [screen, paper] = doc.split("</figure>");
+  assert.deepEqual([screen.includes("vrl-row"), paper.includes("<svg"), paper.includes("Text only."),
+    paper.includes("VRL_ROPE_LENGTH_UNKNOWN"), paper.includes(note), paper.includes("finish")],
+    [true,false,true,true,true,true]);
+});
+
+test("a long notice panel keeps every warning in a text-only copy", /**
+ * Prevent a repeated warning panel from consuming the printable height.
+ * @responsibility coordinator
+ * @returns {void} Fails if any warning or owner is lost from the bounded alternative.
+ */ () => {
+  const source = "route Long\nstart\n" + "rappel height=2m rope=unknown\n".repeat(9) + "exit";
+  const output = createRoutePublication(source,approval(source),{diagram:{...paperSettings,language:"es"}});
+  const paper = output.artifact.html.split("</figure>")[1];
+  assert.deepEqual([paper.includes("Solo texto."), paper.includes("<svg"), paper.split("VRL_ROPE_LENGTH_UNKNOWN").length-1],
+    [true,false,9]);
+});
+
+test("an oversized review identifier remains escaped in the body when the stamp cannot repeat it", /**
+ * Stop the reduced fallback banner itself from overflowing on a hostile revision string.
+ * @responsibility coordinator
+ * @returns {void} Fails if the original stamp is lost or markup can enter the print template.
+ */ () => {
+  const revision = "I".repeat(700) + "<untrusted>";
+  const result = createRoutePublication(sample, approval(sample,{revision}),{diagram:paperSettings});
+  const [header,body] = result.artifact.html.split("</figure>")[1].split("</thead>");
+  assert.deepEqual([header.includes("Text only."),header.includes("IIII"),body.includes("IIII&lt;untrusted&gt;"),body.includes("<untrusted>")],
+    [true,false,true,false]);
+});

@@ -1,10 +1,9 @@
 # Experiment 008 · Offline paper and phone · #164
 
-**Defer standalone A4 and Letter publication.** A long row diagram
-can cross a page break inside a technical record. Keep the full companion
-text with the image. Readers still need an actual paper and phone trial after
-grouping the owners, repeating revision and warning context on each sheet,
-and retesting the breaks.
+**The digital regression now passes.** The original long image split
+technical records and legend lines. The [row print layout](../../publication.md#printing-a-reviewed-row-edition)
+kept the seven sections intact across eight Chromium PDF exports.
+Standalone field use remains deferred pending actual paper, phone and reader trials.
 
 ## Case and controls
 
@@ -37,7 +36,7 @@ suppressed SVG background rectangles and the row wash. The 320-unit drawing
 was 4,138 units high in English and 4,066 in Spanish. Each edition was printed
 with Chromium's print media to portrait A4 and US Letter at scale 1, 12 mm
 margins, background printing off and no browser headers or footers. This is
-eight PDFs per run. The documents remained in memory. Poppler `pdftotext`
+eight PDFs per run. The test reads the documents in memory. Poppler `pdftotext`
 26.09.0 retained page breaks while extracting text. Page numbers below are
 one-based.
 
@@ -86,14 +85,49 @@ used `pdftocairo` 26.09.0 and exposed the Spanish legend cut. Paper size and
 locale change the breaks. Keeping both pool pairs intact in this case does
 not establish safe pagination for other routes.
 
+## Retest with separate paper sections
+
+On 29 December 2026 we repeated the same case against the source following
+`50011fd`. A 320-unit presentation left 920 units of height for the English
+R1 section alone. A Letter page with the stated margins has about 965 CSS
+pixels of usable height. A repeated warning band plus R1 exceeded that
+budget. We retained the screen geometry, laid out the paper copy at 640 CSS
+pixels and gave every section a separate SVG viewport. The English R1 record
+then needed 824 units plus eight units of clearance. The screen diagram and
+the right edge of its warning text still measured 320 and 285 pixels.
+
+The next table records local observations, not fixed page numbers required
+by the tests. Color and monochrome matched for each combination.
+
+| Paper | Language | Sheets | R1 with H1 | R2 | Norte and walk | Sur, exit and legend |
+| --- | --- | ---: | ---: | ---: | --- | ---: |
+| A4 | English | 6 | 3 | 4 | 5 | 6 |
+| A4 | Spanish | 6 | 3 | 4 | 5 | 6 |
+| Letter | English | 7 | 3 | 4 | 5 and 6 | 7 |
+| Letter | Spanish | 6 | 3 | 4 | 5 | 6 |
+
+Each sheet began with the review scope, dated evidence, failed refresh
+and R2 warning. The diagram began with section 1 on sheet 2. The incoming
+and outgoing continuation labels stayed on their respective sections.
+Each section and the complete legend occurred once in order. A raster
+inspection of English Letter sheet 3 and the final Spanish monochrome A4
+sheet confirmed that R1 and its hazard were together and that the station
+legend line remained intact.
+
+A separate Letter trial placed a 1,200-word synthetic note on a rappel.
+The labeled text-only fallback retained every word, the final text marker,
+the exit and the unknown rope warning. The test also checks the repeated
+warning on each page. A deliberately damaged export with a removed warning
+code and missing Sur depth failed even though the full route description
+remained available. Additional controls split an owner and the legend and
+removed a warning from one sheet. Tests check those specific failures.
+
 ## Reproduction
 
-Use the repository's supported Node version, installed workspace dependencies
-and either the minimum or current packed consumer. The normal browser checks
-need the same pinned Chromium as the other export tests. They require no PDF
-reader or new package. The optional per-page receipt additionally requires
-`pdftotext` on PATH, provided by `poppler-utils` on Ubuntu or `poppler` on
-macOS. Standard CI does not assume that utility exists.
+Use the minimum or current packed consumer, its pinned Chromium and Poppler
+`pdftotext` on PATH. The CI and release consumer jobs install `poppler-utils`
+on Ubuntu. The equivalent macOS package is `poppler`. The tool runs only in
+tests. Set `VRL_PRINT_RECEIPT=1` to include page text in the test output.
 
 ```sh
 node scripts/prepare-consumers.mjs minimum
@@ -105,9 +139,8 @@ VRL_PRINT_RECEIPT=1 node --test .consumers/minimum/print.test.mjs
 The receipt logs browser version, language, ink treatment, paper size, a
 viewport tuple and each page's extracted text. The tuple measures available
 figure width, scroll width, inner drawing width and height, and rightmost
-stamp text in CSS pixels. The default test checks viewport facts and
-multi-page PDF generation. The optional receipt separately checks words and
-paired links in the PDF text layer. Inspect page boundaries independently.
+stamp text in CSS pixels. The default test checks the viewport and the actual per-page text, including
+paired links, warning bands, ordered records and the legend. Inspect page boundaries independently.
 Text extraction cannot prove ink visibility, absence of glyph clipping or
 that readers can follow a split route.
 

@@ -1,4 +1,4 @@
-import { joinSvgDocument } from "./svg-output.js";
+import { collectSvgChunks, joinSvgDocument } from "./svg-output.js";
 import { svgAttribute, svgPaint } from "./attributes.js";
 import { escapeXml } from "./xml.js";
 import { serializeAnnotationIcon } from "./icon-serializer.js";
@@ -26,7 +26,7 @@ function* rowChunks(scene, theme) {
   const v = scene.viewBox;
   yield `<svg xmlns="http://www.w3.org/2000/svg" role="img" lang="${svgAttribute(scene.language)}" xml:lang="${svgAttribute(scene.language)}" aria-labelledby="${svgAttribute(scene.identifiers.title)}" aria-describedby="${svgAttribute(scene.identifiers.description)}" viewBox="${svgAttribute(v.x)} ${svgAttribute(v.y)} ${svgAttribute(v.width)} ${svgAttribute(v.height)}" width="${svgAttribute(v.width)}" height="${svgAttribute(v.height)}" style="max-width: none; min-width: ${svgAttribute(v.width)}px; height: auto;" data-vrl-flow="rows">
 <title id="${svgAttribute(scene.identifiers.title)}">${escapeXml(scene.title)}</title><desc id="${svgAttribute(scene.identifiers.description)}">${escapeXml(scene.description)}</desc>
-<defs><marker id="${svgAttribute(scene.identifiers.arrow)}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L7,3 z" fill="${svgPaint(theme.routeLine)}"/></marker></defs>
+${arrowDefinition(scene.identifiers.arrow, theme)}
 <rect x="${svgAttribute(v.x)}" y="${svgAttribute(v.y)}" width="${svgAttribute(v.width)}" height="${svgAttribute(v.height)}" fill="${svgPaint(theme.background)}"/>
 ${serializeRowText(scene.header, theme)}`;
   for (const row of scene.rows) yield serializeRow(row, scene.identifiers.arrow, theme);
@@ -73,4 +73,41 @@ function serializeRowText(block, theme) {
   for (const line of block.lines) markup += `<text x="${svgAttribute(line.x)}" y="${svgAttribute(line.y)}" font-family="ui-monospace, monospace" font-size="${svgAttribute(line.fontSize)}" font-weight="${line.heading ? "700" : "400"}" fill="${svgPaint(theme.text)}" xml:space="preserve"${line.elementIndex === null ? "" : ` data-element="${svgAttribute(line.elementIndex)}"`}>${escapeXml(line.text)}</text>`;
   for (const icon of block.icons) markup += serializeAnnotationIcon(icon, theme.text);
   return markup;
+}
+
+/**
+ * Encode a marker local to the drawing that references it, including print-only fragments.
+ * @responsibility computation
+ * @param {string} arrow - Validated document-scoped marker ID.
+ * @param {object} theme - Validated row paint tokens.
+ * @returns {string} Self-contained arrow definition.
+ */
+function arrowDefinition(arrow, theme) {
+  return `<defs><marker id="${svgAttribute(arrow)}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L7,3 z" fill="${svgPaint(theme.routeLine)}"/></marker></defs>`;
+}
+
+/**
+ * Serialize paper blocks under a single aggregate SVG budget.
+ * @responsibility coordinator
+ * @param {object[]} frames - Bounded drawing frames in header, route and legend order.
+ * @param {object} theme - Validated diagram paints.
+ * @returns {string[]} Independently printable SVGs with no cross-document references.
+ */
+export function serializeRowPrintBlocks(frames, theme) {
+  return collectSvgChunks(printChunks(frames, theme));
+}
+
+/**
+ * Keep complete row groups in individual SVG viewports without reinterpreting any source facts.
+ * @responsibility computation
+ * @param {object[]} frames - Owner-preserving viewports in paper order.
+ * @param {object} theme - Resolved paper paint tokens.
+ * @returns {IterableIterator<string>} One printable SVG per frame.
+ */
+function* printChunks(frames, theme) {
+  for (const { width, height, y, marker, part } of frames) {
+    const body = part.lines ? serializeRowText(part, theme) : arrowDefinition(marker, theme) + serializeRow(part, marker, theme);
+    yield `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 ${y} ${width} ${height}">
+<rect y="${y}" width="${width}" height="${height}" fill="${svgPaint(theme.background)}"/>${body}</svg>`;
+  }
 }

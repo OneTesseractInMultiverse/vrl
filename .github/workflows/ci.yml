@@ -58,4 +58,6 @@ jobs:
       - run: node scripts/prepare-consumers.mjs ${{ matrix.profile }}
       - name: Install locked browser and system libraries
         run: node .consumers/${{ matrix.profile }}/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Install PDF text extraction for pagination checks
+        run: sudo apt-get install -y --no-install-recommends poppler-utils
       - run: node scripts/check-consumers.mjs ${{ matrix.profile }}

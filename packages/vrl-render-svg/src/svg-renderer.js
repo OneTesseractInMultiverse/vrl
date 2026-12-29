@@ -1,5 +1,7 @@
 import { monochromeTheme } from "./monochrome.js";
-import { serializeRowScene } from "./row-serializer.js";
+import { prepareRowPrintFrames } from "./row-scene.js";
+import { requireTechnicalDrawingBudget } from "./technical-drawing-budget.js";
+import { serializeRowScene, serializeRowPrintBlocks } from "./row-serializer.js";
 import { resolveSvgIdentifiers } from "./svg-identifiers.js";
 import { computeTopoScene } from "./topo-scene.js";
 import { prepareNodes, prepareNode, labelLeaderPath, prepareAnchorMarks, symbolPlacement } from "./node-scene.js";
@@ -13,7 +15,7 @@ import { nodeLabelPlacement, detailLineRows, terrainProfilePath } from "./presen
 import * as svg from "./svg-serializer.js";
 import { resolveTheme } from "./theme.js";
 import { assertXmlCharacters } from "./xml.js";
-import { validateRenderOptions } from "./render-options.js";
+import { validateRenderLayout, validateRenderOptions } from "./render-options.js";
 
 export {
   resolveRenderLanguage,
@@ -54,8 +56,7 @@ export {
  */
 export function renderTopoSvg(route, layout, options = {}) {
   validateRenderOptions(options);
-  const colors = resolveTheme(options.theme, options.themeTokens);
-  const theme = options.monochrome === true ? monochromeTheme(colors, options.theme) : colors;
+  const theme = renderTheme(options);
   const scene = computeTopoScene(route, layout, options);
   return scene.flow === "rows" ? serializeRowScene(scene, theme) : svg.serializeTopoScene(scene, theme);
 }
@@ -419,4 +420,34 @@ export function renderDetailLine(detail, x, y, theme, language = "en", maxWidth 
  */
 export function renderLevelBadge(value, x, y, language = "en", category = "level", theme = resolveTheme()) {
   return svg.serializeBadge(prepareLevelBadge(value, x, y, language, category), theme);
+}
+
+/**
+ * Prepare a bounded portrait print companion using the same validated traversal and row semantics.
+ * @responsibility coordinator
+ * @param {object} route - Normalized route for the supplied layout revision.
+ * @param {object} layout - Original geometry including canonical points and traversal segments.
+ * @param {object} options - Row renderer settings shared with the scrolling diagram.
+ * @returns {string[]|null} Independent SVG blocks or null when a whole section cannot fit the paper profile.
+ * @throws {TypeError|RangeError} Invalid settings, mismatched layout, unsupported input or excessive serialized output.
+ */
+export function renderRowPrintBlocks(route, layout, options) {
+  validateRenderOptions(options);
+  if (options.flow !== "rows") throw new TypeError("Print blocks require row flow.");
+  validateRenderLayout(layout);
+  requireTechnicalDrawingBudget(layout.segments);
+  const theme = renderTheme(options);
+  const frames = prepareRowPrintFrames(route, layout, options);
+  return frames === null ? null : serializeRowPrintBlocks(frames, theme);
+}
+
+/**
+ * Resolve and validate the same color or monochrome palette for both display media.
+ * @responsibility coordinator
+ * @param {object} options - Validated presentation with optional theme overrides.
+ * @returns {object} Owned paint tokens for all serialized layers.
+ */
+function renderTheme(options) {
+  const colors = resolveTheme(options.theme, options.themeTokens);
+  return options.monochrome === true ? monochromeTheme(colors, options.theme) : colors;
 }

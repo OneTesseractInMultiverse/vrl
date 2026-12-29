@@ -11,6 +11,8 @@ Explicit `jump` entries require a positive metric or `unknown` height. AST revis
 
 For source checkouts after 0.4.0, [`createRoutePublication`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md) produces a reviewed HTML document and plain text. Always check for a null artifact. The ordinary diagram state remains a draft.
 
+For a reviewed paper copy, use the [row print profile](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md#printing-a-reviewed-row-edition) and print the complete HTML. The print layout repeats the review and warnings and falls back to text when a section cannot fit.
+
 ## Install
 
 ```sh
