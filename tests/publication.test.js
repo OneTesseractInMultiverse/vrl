@@ -222,3 +222,16 @@ for (const [language, expected] of [["en", /Evidence e1 · unchecked.*Refresh fa
     assert.match(parsed.getElementsByTagName("g")[0].textContent, expected);
   });
 }
+test("a narrow export wraps wide revision characters without splitting or dropping them", /**
+ * Protect narrow and international editions from a fixed desktop-width stamp.
+ * @responsibility coordinator
+ * @returns {void} Fails on an enlarged viewport or any character lost during wrapping.
+ */ () => {
+  const revision = "山🧗".repeat(26);
+  const diagram = {flow:"rows", style:"soft-terrain", layout:{width:320}};
+  const output = createRoutePublication(sample,approval(sample,{revision}),{diagram}).artifact.html;
+  const image = output.slice(output.indexOf("<svg"),output.indexOf("</figure>"));
+  const root = new DOMParser().parseFromString(image,"image/svg+xml").documentElement;
+  const stamp = root.getElementsByTagName("g")[0];
+  assert.deepEqual([root.getAttribute("width"), stamp.textContent.includes(revision), stamp.childNodes.length > 4],["320",true,true]);
+});

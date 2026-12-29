@@ -2,6 +2,31 @@ import { escapeXml } from "@subvertic/vrl-render-svg";
 import { publicationNotices } from "./publication-text.js";
 
 /**
+ * Wrap the visible notice within the actual drawing width without splitting surrogate pairs.
+ * @responsibility computation
+ * @param {string} line - One unescaped notice or reviewer-supplied revision.
+ * @param {number} width - Outer drawing width in CSS pixels, at least 320.
+ * @returns {string[]} Ordered fragments retaining the complete text including spaces.
+ */
+function noticeRows(line, width) {
+  const rows = [];
+  const available = width - 32;
+  let row = "", used = 0;
+  for (const character of line) {
+    const advance = character.codePointAt(0) > 0x024f ? 18 : 10;
+    if (used + advance > available) {
+      rows.push(row);
+      row = "";
+      used = 0;
+    }
+    row += character;
+    used += advance;
+  }
+  rows.push(row);
+  return rows;
+}
+
+/**
  * Reserve a separate header above the trusted diagram so warnings survive image extraction.
  * @responsibility computation
  * @param {string} svg - Complete built-in continuous or row SVG with explicit dimensions.
@@ -11,12 +36,11 @@ import { publicationNotices } from "./publication-text.js";
  */
 function stampedImage(svg, notices, description) {
   const [,w,h] = / width="([\d.]+)" height="([\d.]+)"/.exec(svg);
-  const width = Math.max(1000, Number(w));
+  const width = Math.max(320, Number(w));
   const rows = [];
   for (const line of notices) {
-    const characters = Array.from(line);
-    for (let index = 0; index < characters.length; index += 54) {
-      rows.push(`<text x="16" y="${24 + rows.length * 23}">${escapeXml(characters.slice(index, index + 54).join(""))}</text>`);
+    for (const part of noticeRows(line, width)) {
+      rows.push(`<text x="16" y="${24 + rows.length * 23}">${escapeXml(part)}</text>`);
     }
   }
   const offset = rows.length * 23 + 15;
@@ -44,8 +68,10 @@ export function publicationDocument(decision, elements, description, svg, eviden
   const text = [description.title, ...notices, description.text, evidence.text].join("\n").trimEnd();
   const title = escapeXml(description.title);
   const image = stampedImage(svg, notices, description);
-  const html = `<!doctype html><html lang="${description.language}"><meta charset="utf-8"><title>${title}</title>
-<style>pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}figure{overflow:auto;margin:0}</style>
+  const html = `<!doctype html><html lang="${description.language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
+<style>pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}figure{overflow:auto;margin:0}
+@media screen and (max-width:360px){body{margin:0}h1,pre{margin-inline:8px}}
+@media print{figure{overflow:visible}pre{orphans:3;widows:3}}</style>
 <main><h1>${title}</h1><pre>${escapeXml(text)}</pre><figure>${image}</figure></main></html>`;
   return {html, text};
 }
