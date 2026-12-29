@@ -16,7 +16,7 @@ jobs:
         node: ["25.0.0", "26.10.0"]
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: "npm"
@@ -39,7 +39,7 @@ jobs:
             node: "26.10.0"
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -51,7 +51,7 @@ jobs:
           npm --prefix .consumers/node20 test
       - name: Select the SvelteKit minimum runtime
         if: matrix.profile == 'minimum'
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: "22.17.0"
           package-manager-cache: false
