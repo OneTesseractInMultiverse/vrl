@@ -42,3 +42,11 @@ Each record keeps a unique ID, source, literal single-line wording, observation 
 Use `public`, `private` or `operator` for the intended audience. This context alone confers no authorization. Every timestamp needs calendar date, seconds and `Z` or a numeric UTC offset. Optional fractional seconds have three digits. Use ordinary JSON values. Each string accepts up to 4,096 UTF-16 units and must be nonblank and single-line. A companion accepts at most 1,024 sources and 1,024 records. Applications must also bound file size before decoding.
 
 `TypeError` signals malformed values. `RangeError` signals unsupported version, invalid compilation, capacity failure or unresolved binding, including generated-only references. Keep review inputs with the source revision, rebuild explicit references after edits, and never use arbitrary deserialized records in place of a compiler result.
+
+## Water and forecasts
+
+Use a `water` detail for one point and observation time. Supply `location`, `method`, an explicit `reviewBy` instant and at least one of `depthMeters` (nonnegative numeric meters or `"unknown"`) and `flow` (`dry`, `low`, `medium`, `high` or `unknown`). A missing depth, unknown depth, 0 m reading and dry report have distinct meanings. A report with unknown time remains unchecked. The review interval starts at observation and ends immediately before the deadline. Preserve disagreements at different positions and dates.
+
+A `forecast` detail instead has `issuedAt`, `location`, `from` and `until`, with `observedAt: null` on the record. The forecast wording and source identify the prediction. The interval includes the start and excludes the end. Unissued forecasts stay future. Time status describes only that record. A static pool dimension, historic reading or forecast cannot establish current access or suitability for any maneuver.
+
+Use the observation and forecast distinctions in [the federation prevention bulletin](https://www.ffme.fr/wp-content/uploads/2026/10/261030_LETTRE-PREVENTION-SECURITE_OCT-2026.pdf#page=19) and [Zion’s flash flood guidance](https://www.nps.gov/zion/planyourvisit/flash-flood.htm) as research examples. Verify local guidance at the time of publication.

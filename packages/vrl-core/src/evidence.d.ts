@@ -19,7 +19,17 @@ export interface EvidenceSource {
   readonly retrievedAt: EvidenceInstant;
   readonly reuse: string;
 }
-export type EvidenceDetail = { readonly kind: "report" };
+export type WaterObservation = Readonly<{
+  kind: "water"; location: string; method: string; reviewBy: EvidenceInstant;
+  depthMeters?: number | "unknown"; flow?: "dry" | "low" | "medium" | "high" | "unknown";
+}>;
+export type WaterForecast = Readonly<{
+  kind: "forecast"; location: string; issuedAt: EvidenceInstant; from: EvidenceInstant; until: EvidenceInstant;
+}>;
+export type EvidenceDetail = { readonly kind: "report" } | WaterObservation | WaterForecast;
+export type AssessedDetail = { readonly kind: "report" }
+  | (WaterObservation & { readonly status: "unchecked" | "future" | "stale" | "within-review-period" })
+  | (WaterForecast & { readonly status: "future" | "applicable" | "expired" });
 export interface EvidenceRecord {
   readonly id: string;
   readonly sourceId: string;
@@ -38,7 +48,8 @@ export interface EvidenceSnapshot {
   readonly sources: readonly EvidenceSource[];
   readonly records: readonly EvidenceRecord[];
 }
-export interface AssessedRecord extends Omit<EvidenceRecord, "sourceId"> {
+export interface AssessedRecord extends Omit<EvidenceRecord, "sourceId" | "detail"> {
+  readonly detail: AssessedDetail;
   readonly source: EvidenceSource;
 }
 export interface EvidenceAssessment extends EvidenceContext {

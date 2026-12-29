@@ -70,3 +70,38 @@ export function uniqueId(used, id) {
   if (used.has(id)) throw new RangeError("Duplicate evidence identifier: " + id);
   return text(id, "id");
 }
+
+/**
+ * Compare a supplied observation with its review deadline. Boundaries are inclusive at observation and exclusive at review.
+ * @responsibility computation
+ * @param {string|null} observedAt - Actual observation instant or explicit unknown.
+ * @param {string} reviewBy - Publisher-supplied freshness deadline with offset.
+ * @param {number} now - Explicit evaluation time in milliseconds.
+ * @returns {string} Status for display, independent from the truth of the statement.
+ * @throws {RangeError} Deadline fails to follow a known observation.
+ */
+export function freshness(observedAt, reviewBy, now) {
+  const end = instant(reviewBy, "reviewBy");
+  if (observedAt === null) return "unchecked";
+  const start = instant(observedAt, "observedAt");
+  if (end <= start) throw new RangeError("Review deadline must follow observation.");
+  if (now < start) return "future";
+  return now >= end ? "stale" : "within-review-period";
+}
+
+/**
+ * Evaluate a half-open time window. A later withdrawal or independent closure needs separate evaluation.
+ * @responsibility computation
+ * @param {string} from - First applicable instant with explicit offset.
+ * @param {string} until - First instant after the window, also with offset.
+ * @param {number} now - Caller-supplied time in milliseconds.
+ * @returns {string} Temporal relation to this window.
+ * @throws {RangeError} Empty or backwards interval.
+ */
+export function period(from, until, now) {
+  const start = instant(from, "from");
+  const end = instant(until, "until");
+  if (end <= start) throw new RangeError("Invalid evidence period.");
+  if (now < start) return "future";
+  return now >= end ? "expired" : "applicable";
+}

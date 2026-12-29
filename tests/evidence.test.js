@@ -105,3 +105,85 @@ for (const [scenario, patch, options, compiled, error] of [
     assert.throws(assess.bind(null, patch, options, compiled), error);
   });
 }
+
+const water = { kind: "water", location: "Outlet", method: "staff", depthMeters: 0, reviewBy: "2026-12-30T00:00:00Z" };
+const observation = { ...record, observedAt: "2026-12-27T12:00:00Z", detail: water };
+const forecast = {
+  kind: "forecast", location: "Upper basin", issuedAt: "2026-12-26T12:00:00Z",
+  from: "2026-12-27T00:00:00Z", until: "2026-12-29T00:00:00Z"
+};
+
+/**
+ * Resolve one typed observation or forecast with controlled time and source fields.
+ * @responsibility coordinator
+ * @param {Object} detail - Kind-specific fields for the claim.
+ * @param {Object} [changes] - Overrides for owner, confidence or observation time.
+ * @param {Object} [options] - Context fields including evaluation instant.
+ * @returns {Object} Assessed detail for the sole claim.
+ */
+function evaluate(detail, changes = {}, options = {}) {
+  return assess({ records: [{ ...record, detail, ...changes }] }, options).records[0].detail;
+}
+
+test("depth is scoped to each point, including zero meters and disputed observations", /**
+ * Confirm both claims survive without altering route geometry or the original pool measurement.
+ * @responsibility coordinator
+ * @returns {void} Checks the paired depths and static claim.
+ */ () => {
+  const second = { ...observation, id: "inlet", detail: { ...water, depthMeters: 1.5, location: "Inlet" } };
+  const { records } = assess({ records: [observation, second] });
+  assert.deepEqual([records[0].detail.depthMeters, records[1].detail.depthMeters, records[1].detail.location, result.model.elements[1].attributes.depth], [0, 1.5, "Inlet", "unknown"]);
+});
+
+test("dry can be reported without asserting a depth", /**
+ * Keep the qualitative flow distinct from measured zero.
+ * @responsibility coordinator
+ * @returns {void} Checks absence rather than a numeric fallback.
+ */ () => {
+  const { depthMeters, ...point } = water;
+  assert.deepEqual(evaluate({ ...point, flow: "dry" }), { ...point, flow: "dry", status: "unchecked" });
+});
+
+test("an explicitly unknown observed depth stays unknown", /**
+ * Retain an explicit statement of uncertainty.
+ * @responsibility coordinator
+ * @returns {void} Checks the sentinel.
+ */ () => {
+  assert.equal(evaluate({ ...water, depthMeters: "unknown" }).depthMeters, "unknown");
+});
+
+for (const [meaning, detail, fields, at, status] of [
+  ["dated observation", water, observation, context.at, "within-review-period"],
+  ["stale at review deadline", water, observation, water.reviewBy, "stale"],
+  ["future observation", water, observation, forecast.from, "future"],
+  ["forecast before issue", forecast, {}, "2026-01-01T00:00:00Z", "future"],
+  ["forecast before start", forecast, {}, forecast.issuedAt, "future"],
+  ["forecast starts", forecast, {}, forecast.from, "applicable"],
+  ["forecast ends", forecast, {}, forecast.until, "expired"]
+]) {
+  test("water status for " + meaning, /**
+   * Verify the supplied temporal boundary without consulting a clock.
+   * @responsibility coordinator
+   * @returns {void} Checks one time-dependent result.
+   */ () => {
+    assert.equal(evaluate(detail, fields, { at }).status, status);
+  });
+}
+
+for (const [scenario, detail, fields, failure] of [
+  ["empty observation", { kind: "water", reviewBy: water.reviewBy, method: "staff", location: "Inlet" }, {}, /Missing water/],
+  ["negative depth", { ...water, depthMeters: -1 }, {}, /observed depth/],
+  ["nonfinite depth", { ...water, depthMeters: Infinity }, {}, /observed depth/],
+  ["deadline before observation", water, { observedAt: water.reviewBy }, /deadline/],
+  ["empty forecast", { ...forecast, from: forecast.until }, {}, /period/],
+  ["late issue date", { ...forecast, issuedAt: forecast.until }, {}, /chronology/],
+  ["observation date on forecast", forecast, { observedAt: context.at }, /chronology/]
+]) {
+  test("reject " + scenario, /**
+   * Separate invalid times and magnitudes from explicit uncertainty.
+   * @responsibility coordinator
+   * @returns {void} Verifies the owning failure.
+   */ () => {
+    assert.throws(evaluate.bind(null, detail, fields), failure);
+  });
+}

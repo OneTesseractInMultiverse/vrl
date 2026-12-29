@@ -1,5 +1,20 @@
+import { waterForecast, waterObservation } from "./water.js";
 import { bindScope } from "./binding.js";
 import { choice, instant, text } from "./fields.js";
+
+/**
+ * Dispatch the claim to its kind-specific rules before exposing any details.
+ * @responsibility coordinator
+ * @param {Object} record - Evidence claim from the adapter.
+ * @param {Object} binding - Validated route and time context.
+ * @returns {Object} Kind-specific value with normalized assessment fields.
+ */
+function assessDetail(record, binding) {
+  const { detail, observedAt } = record;
+  if (detail.kind === "water") return waterObservation(detail, observedAt, binding.now);
+  if (detail.kind === "forecast") return waterForecast(detail, observedAt, binding.now);
+  return { kind: choice(detail.kind, ["report"], "detail.kind") };
+}
 
 /**
  * Validate and snapshot a documentary statement without treating it as a verified physical claim.
@@ -20,6 +35,6 @@ export function assessRecord(record, sources, binding) {
     observedAt: record.observedAt,
     confidence: choice(record.confidence, ["reported", "observed", "inferred", "unknown"], "confidence"),
     conflict: choice(record.conflict, ["unreviewed", "disputed", "undisputed"], "conflict"),
-    detail: Object.freeze({ kind: choice(record.detail.kind, ["report"], "detail.kind") })
+    detail: Object.freeze(assessDetail(record, binding))
   });
 }
