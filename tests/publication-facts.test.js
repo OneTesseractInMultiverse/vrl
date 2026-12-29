@@ -254,3 +254,68 @@ test("distinct pool label retains the literal reference ID", /**
   result.model.elements[0].label = "Upper";
   assert.ok(labels(documentFor(renderTopoSvg(result.model, result.layout))).includes("Pool Upper [P1]"));
 });
+
+const elevations = "metadata entrance_elevation=100m exit_elevation=80m\nstart\nwalk distance=15m\nrappel height=10m rope=20m\nswim distance=12m\nexit";
+const profile = compileRoute(`route Synthetic\n${elevations}`);
+const rows = { style: "soft-terrain", flow: "rows", legend: false };
+test("interpolation produces the estimation warning", /**
+ * Check the specific warning rather than relying on layout success.
+ * @responsibility coordinator
+ * @returns {void} Completes once the compiler reports underdetermination.
+ */ () => {
+  assert.equal(profile.diagnostics[0].code, "VRL_GEOMETRY_ELEVATIONS_ESTIMATED");
+});
+test("annotation and owner share unrounded estimates while technical motion stays exact", /**
+ * Exercise provenance on endpoints, intermediate anchors and their annotations.
+ * @responsibility coordinator
+ * @returns {void} Completes after comparing the known signed change and all sources.
+ */ () => {
+  const { layout } = compileRoute(`route Synthetic\n${elevations.replace("rappel", "hazard type=siphon\nrappel")}`);
+  const sources = [];
+  for (const node of layout.nodes) sources.push(node.elevationSource);
+  assert.deepEqual([sources, layout.nodes[2].elevationMeters, layout.segments[2].verticalDeltaMeters],
+    [["declared", "estimated", "estimated", "estimated", "estimated", "declared"], 96.84210526315789, -10]);
+});
+for (const [language, qualifier] of [["en", "Estimated elevation"], ["es", "Elevacion estimada"]]) {
+  test(`intermediate elevations carry local qualifiers in ${language}`, /**
+   * Require one explicitly estimated, rounded value at each intermediate owner.
+   * @responsibility coordinator
+   * @returns {void} Completes after matching visible labels in reading order.
+   */ () => {
+    const values = [];
+    for (const text of labels(diagram(elevations, { ...rows, language }))) if (/elev(ation|acion)( estimada)?:/i.test(text)) values.push(text);
+    assert.deepEqual(values, [`${qualifier}: 97m`, `${qualifier}: 92m`, `${qualifier}: 82m`]);
+  });
+  test(`descriptions omit interpolated elevations in ${language}`, /**
+   * Prevent both rounded and full-precision estimates from leaking into ordered text.
+   * @responsibility coordinator
+   * @returns {void} Completes after independently checking the accessible description.
+   */ () => {
+    const doc = diagram(elevations, { ...rows, language });
+    assert.doesNotMatch(doc.getElementsByTagName("desc")[0].textContent, /\b(96|97|92|82)\b/);
+  });
+}
+test("exact zero stays visible without an estimate qualifier", /**
+ * Reconcile an exact ten-metre descent ending at zero.
+ * @responsibility coordinator
+ * @returns {void} Completes after checking the exit-side movement elevation.
+ */ () => {
+  const body = elevations.replace("100m", "10m").replace("80m", "0m");
+  assert.ok(labels(diagram(body, rows)).includes("Elevation: 0m"));
+});
+test("one endpoint supplies no intermediate elevations", /**
+ * Prevent schematic coordinates from being interpreted as elevations.
+ * @responsibility coordinator
+ * @returns {void} Completes once an incomplete profile yields no derived data.
+ */ () => {
+  const result = compileRoute(`route Synthetic\n${elevations.replace(" exit_elevation=80m", "")}`);
+  assert.equal(result.layout.nodes[1].elevationSource, undefined);
+});
+test("inconsistent technical motion supplies no estimated workaround", /**
+ * Check that a technical-only mismatch still blocks publication.
+ * @responsibility coordinator
+ * @returns {void} Completes after comparing the blocking diagnostic.
+ */ () => {
+  const result = compileRoute("route Synthetic\nmetadata entrance_elevation=100m exit_elevation=80m\nrappel height=10m rope=20m");
+  assert.equal(result.diagnostics[0].code, "VRL_GEOMETRY_ELEVATIONS_INCONSISTENT");
+});

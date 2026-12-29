@@ -1,5 +1,6 @@
 import {
   elevationResidual,
+  hasElevationResidual,
   isAnnotation,
   routeElevationProfile,
   routeTraversal,
@@ -133,6 +134,7 @@ function elevationPoints(route, traversal, deltas, options, profile) {
   const pixelsPerMeter = options.pixelsPerMeter ?? 5.5;
   let x = options.spineX ?? 96;
   let elevation = profile.entranceMeters;
+  const estimated = hasElevationResidual(route);
   const points = traversal.points.map(/**
    * Accumulate horizontal position and physical elevation from owned segment deltas, pinning the final point to
    * the declared exit elevation.
@@ -147,7 +149,9 @@ function elevationPoints(route, traversal, deltas, options, profile) {
       // Consistency has been checked; avoid accumulated roundoff at the boundary.
       if (index === traversal.points.length - 1) elevation = profile.exitMeters;
     }
-    return { ...point, x: Math.round(x), elevationMeters: elevation, direction: traversal.segments[index - 1]?.direction ?? null };
+    const elevationSource = index === 0 || index === traversal.points.length - 1
+      ? "declared" : estimated ? "estimated" : "derived";
+    return { ...point, x: Math.round(x), elevationMeters: elevation, elevationSource, direction: traversal.segments[index - 1]?.direction ?? null };
   });
   const highest = points.reduce(/**
    * Apply Math.max to the supplied arguments; retain the callee's return and failure behavior.
@@ -261,7 +265,7 @@ function positionAnnotations(route, annotations, points, options) {
     return {
       elementIndex, id: element.id, element, anchorPointIndex: pointIndex,
       x: anchor.x - 32, y: anchor.y + offset * 36,
-      ...(anchor.elevationMeters === undefined ? {} : { elevationMeters: anchor.elevationMeters })
+      ...(anchor.elevationMeters === undefined ? {} : { elevationMeters: anchor.elevationMeters, elevationSource: anchor.elevationSource })
     };
   });
 }

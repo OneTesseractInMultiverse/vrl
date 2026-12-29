@@ -174,6 +174,7 @@ export interface Position { x: number; y: number }
 export interface LayoutPoint extends Position, TraversalPoint {
   id: string | null; element: ElementView | null;
   elevationMeters?: number; direction?: Direction | null;
+  elevationSource?: "declared" | "derived" | "estimated";
 }
 export interface LayoutNode extends LayoutPoint {
   elementIndex: number; id: string; element: ElementView; anchorPointIndex?: number | null;
