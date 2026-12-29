@@ -8,8 +8,7 @@ The implementation parses a compact VRL document, validates measurements and dom
 
 VRL is MIT licensed. Pedro Guzmán is the initial author and maintainer, and the project is structured to grow into an international community-maintained open source project.
 
-These docs describe this checkout, including unreleased changes. Check [CHANGELOG.md](CHANGELOG.md) and the README bundled with your installed package before adopting a new option. A merged PR or updated manifest does not establish npm publication.
-
+**VRL 0.5.0** adds [landing pool references](docs/pool-references.md#landing-pools), [dated evidence](docs/route-evidence.md) and [reviewed HTML and print exports](docs/publication.md). See the [migration notes](CHANGELOG.md) for model revision 9. These docs track the checkout. Check the README bundled with your installed package for version-specific behavior.
 
 Explicit [jump entries](docs/jumping.md) now retain measured or unknown vertical height, scoped observations, signed descent and bilingual output. Existing prose and pool features never infer jumps; compatibility and executable examples are documented.
 

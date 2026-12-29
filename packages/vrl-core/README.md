@@ -9,9 +9,11 @@ This package parses compact VRL source, validates route semantics, normalizes ro
 This source README may include unreleased behavior. Check the [changelog](https://github.com/OneTesseractInMultiverse/vrl/blob/main/CHANGELOG.md) against your installed version. The quick start uses a fictional canyon fixture.
 
 
-Explicit `jump` entries require a positive metric or `unknown` height. AST revision 3 / model revision 8 preserve downward movement, uncertainty and bilingual output; nonapplicable fields stay literal extensions. See the [jump guide](../../docs/jumping.md) for scope, failure and reader migration.
+Explicit `jump` entries require a positive metric or `unknown` height. See the [jump guide](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/jumping.md) for scope, failure and reader migration.
 
-The development APIs after 0.4.0 include [`reviewRoutePublication`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md), [`assessRouteEvidence` and `prepareEvidenceEdition`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/route-evidence.md). The host supplies immutable revision identifiers, times and disclosure decisions.
+VRL 0.5.0 keeps AST revision 3 and uses model revision 9. Jumps and rappels with `landing=pool` can name an explicit pool using `landing_pool_ref`. Check [existing extensions](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/pool-references.md#landing-pools) before recompiling. Swims still use `pool_ref`.
+
+Version 0.5.0 adds [`reviewRoutePublication`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md), [`assessRouteEvidence` and `prepareEvidenceEdition`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/route-evidence.md). The host supplies immutable revision identifiers, times and disclosure decisions.
 
 ## Install
 

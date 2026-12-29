@@ -2,9 +2,13 @@
 
 This project follows Semantic Versioning once public releases begin.
 
-## Unreleased
+## 0.5.0 - 2026-12-29
 
-These changes follow the [0.4.0 tag](https://github.com/OneTesseractInMultiverse/vrl/tree/v0.4.0). They require a source checkout until the next package release.
+Upgrade the seven `@subvertic/vrl-*` packages together. This release keeps the Node and framework requirements of 0.4.0. The AST stays at revision 3 and the normalized model advances to revision 9.
+
+**Migration from 0.4.0.** Check any `landing_pool_ref` extensions on jumps and rappels before recompiling. Keep the key only for an explicit pool ID with `landing=pool`. Rename unrelated text to `landing_note` and keep `pool_ref` for swims. Upgrade saved-model readers and regenerate the model and layout together from the same source.
+
+**Publication limits.** The [review and print workflow](docs/publication.md) supports document preparation. Physical print and independent reader trials remain open. See the [publication decision](docs/research/experiments/007-publication-decision.md) before distributing an edition.
 
 - Keep complete [row sections and warnings](docs/publication.md#printing-a-reviewed-row-edition) together when printing reviewed HTML on A4 or Letter. Oversized editions print as labeled text.
 - Preserve station sides, hazard types, endpoint notes, crowded stages, redirections, pool details and declared flow. Mark estimated row elevations and reject mixed model and layout revisions.

@@ -7,9 +7,11 @@ Framework-neutral diagram state for Vertical Route Language. This package coordi
 This source README may include unreleased behavior. Check the [changelog](https://github.com/OneTesseractInMultiverse/vrl/blob/main/CHANGELOG.md) against your installed version.
 
 
-Explicit `jump` entries require a positive metric or `unknown` height. AST revision 3 / model revision 8 preserve downward movement, uncertainty and bilingual output; nonapplicable fields stay literal extensions. See the [jump guide](../../docs/jumping.md) for scope, failure and reader migration.
+Explicit `jump` entries require a positive metric or `unknown` height. See the [jump guide](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/jumping.md) for scope, failure and reader migration.
 
-For source checkouts after 0.4.0, [`createRoutePublication`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md) produces a reviewed HTML document and plain text. Always check for a null artifact. The ordinary diagram state remains a draft.
+VRL 0.5.0 keeps AST revision 3 and uses model revision 9. Jumps and rappels with `landing=pool` can name an explicit pool using `landing_pool_ref`. Check [existing extensions](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/pool-references.md#landing-pools) before recompiling. Swims still use `pool_ref`.
+
+In version 0.5.0, [`createRoutePublication`](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md) produces a reviewed HTML document and plain text. Always check for a null artifact. The ordinary diagram state remains a draft.
 
 For a reviewed paper copy, use the [row print profile](https://github.com/OneTesseractInMultiverse/vrl/blob/main/docs/publication.md#printing-a-reviewed-row-edition) and print the complete HTML. The print layout repeats the review and warnings and falls back to text when a section cannot fit.
 

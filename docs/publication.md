@@ -35,7 +35,7 @@ Use one redirection list per owner. When both singular and plural spellings are 
 
 ## Saving a reviewed document
 
-The advanced `createRoutePublication` export in `@subvertic/vrl-diagram` is available in the development tree after 0.4.0. Store the approved source separately from the editable document. Even a one-character edit requires fresh review. Do not generate approval by copying the current input when the reader presses Export.
+The advanced `createRoutePublication` export in `@subvertic/vrl-diagram` is available from VRL 0.5.0. Store the approved source separately from the editable document. Even a one-character edit requires fresh review. Do not generate approval by copying the current input when the reader presses Export.
 
 ```js
 import { createRoutePublication } from "@subvertic/vrl-diagram";
@@ -57,8 +57,8 @@ For a dated edition, pass `evidence: { snapshot, context, policy }` alongside `d
 
 ## Printing a reviewed row edition
 
-Available in the development tree after 0.4.0. Using the approved `current`
-and `review` from the example above, request row flow and print the complete
+In VRL 0.5.0, use the approved `current`
+and `review` from the example above to request row flow and print the complete
 HTML document. Keep all evidence and disclosure settings with the request.
 
 ```js
