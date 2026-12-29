@@ -19,6 +19,9 @@ import { elementAttribute } from "./route-data.js";
 
 export function detailRecordsForElement(element, node = null, language = "en", style = "classic", standalone = false) {
   const records = elementSpecificDetails(element, node, language, style);
+  if (["start", "exit", "hazard", "note"].includes(element.type) && element.attributes.flow !== undefined) {
+    records.push(levelDetail("flow", element.attributes.flow, diagramText(language).flow, language));
+  }
   if (standalone && element.type === "hazard" && elementAttribute(element, "note") == null) {
     const kind = elementAttribute(element, "type");
     if (kind) records.push(plainDetail(localizeDetailValue(kind, language)));
@@ -55,7 +58,8 @@ function elementSpecificDetails(element, node, language, style) {
   if (element.type === "downclimb" || element.type === "climb") {
     return compactDetails([
       plainDetail(formatMeasurement(attributes.height)), levelDetail("exposure", attributes.exposure, text.exposure, language),
-      landingDetail(attributes.landing, language), inclinationDetail(attributes.inclination), styleNote(element, style)
+      landingDetail(attributes.landing, language), levelDetail("flow", attributes.flow, text.flow, language),
+      inclinationDetail(attributes.inclination), styleNote(element, style)
     ]);
   }
   if (element.type === "jump") {
@@ -70,9 +74,14 @@ function elementSpecificDetails(element, node, language, style) {
   if (element.type === "pool" && attributes.depth !== undefined) {
     return compactDetails([plainDetail(formatElementDetail(element, language)), levelDetail("flow", attributes.flow, text.flow, language)]);
   }
-  if (element.type === "pool" && style === "soft-terrain") {
-    return compactDetails([plainDetail(attributes.type === undefined || attributes.type === "unknown"
-      ? softTerrainText(language).poolUnknown : localizeDetailValue(attributes.type, language)),
+  if (element.type === "pool") {
+    const words = softTerrainText(language);
+    const type = attributes.type === undefined ? null : plainDetail(`${words.poolType}: ${localizeDetailValue(attributes.type, language)}`);
+    return compactDetails([plainDetail(words.depthOmitted), type, levelDetail("flow", attributes.flow, text.flow, language),
+      plainDetail(elementAttribute(element, "note") ?? "")]);
+  }
+  if (element.type === "walk") {
+    return compactDetails([plainDetail(formatElementDetail(element, language)),
       levelDetail("flow", attributes.flow, text.flow, language), styleNote(element, style)]);
   }
   if (element.type === "hazard") {
@@ -81,7 +90,7 @@ function elementSpecificDetails(element, node, language, style) {
       plainDetail(elementAttribute(element, "note") ?? "")
     ]);
   }
-  return compactDetails([plainDetail(formatElementDetail(element, language)), element.type === "walk" ? styleNote(element, style) : null]);
+  return compactDetails([plainDetail(formatElementDetail(element, language))]);
 }
 
 /**

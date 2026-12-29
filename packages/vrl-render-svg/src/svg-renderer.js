@@ -155,26 +155,28 @@ export function renderInfoBox(route, layout, theme, language = "en", prepared = 
 }
 
 /**
- * Prepare water segments drawing records and delegate their SVG serialization; preserve the compatibility
- * helper's defaults and propagate validation failures.
+ * Draw the classic pool symbol independently of reported depth or flow.
  * @responsibility coordinator
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Object} theme - Resolved theme record mapping semantic token names to supported paint strings.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {Object} layout - Ordered nodes with normalized element types and positions in SVG units.
+ * @param {Object} theme - Water stroke paint for each pool.
+ * @returns {string} One open SVG path per pool, empty for a route without pools.
+ * @throws {TypeError} A path coordinate is nonnumeric or the water paint is unsupported.
+ * @throws {RangeError} A pool path coordinate is nonfinite.
  */
 export function renderWaterSegments(layout, theme) {
   return svg.serializeWaterSegments(prepareWaterSegments(layout), theme);
 }
 
 /**
- * Prepare route segments drawing records and delegate their SVG serialization; preserve the compatibility
- * helper's defaults and propagate validation failures.
+ * Serialize classic connections and technical movements in traversal order using the caller's marker namespace.
  * @responsibility coordinator
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Object} theme - Resolved theme record mapping semantic token names to supported paint strings.
- * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
- * @param {string} idPrefix - Caller-owned unique SVG namespace; defaults retain standalone-document compatibility.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {Object} layout - Compiler layout including canonical segments with positioned endpoints in SVG units.
+ * @param {Object} theme - Resolved paints for paths and marks.
+ * @param {string} [language] - Redirection label language, English by default.
+ * @param {string} [idPrefix] - Prefix shared with the host SVG's marker definitions, defaulting to vrl.
+ * @returns {string} SVG fragments without enclosing definitions, empty for an empty segment list.
+ * @throws {TypeError} Segments are missing, the prefix is nonstring or a path coordinate or paint has an invalid type.
+ * @throws {RangeError} The prefix violates the SVG namespace policy or a rendered coordinate is nonfinite.
  */
 export function renderRouteSegments(layout, theme, language = "en", idPrefix) {
   return svg.serializeRouteSegments(prepareRouteSegments(layout, language), theme, resolveSvgIdentifiers(idPrefix));
@@ -253,55 +255,59 @@ export function renderStageBoundary(geometry, ratio, theme) {
 }
 
 /**
- * Prepare redirection markers drawing records and delegate their SVG serialization; preserve the compatibility
- * helper's defaults and propagate validation failures.
+ * Draw labeled redirection diamonds on a straight technical path, preserving an explicitly unknown side.
  * @responsibility coordinator
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @param {Object} theme - Resolved theme record mapping semantic token names to supported paint strings.
- * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {Object} geometry - Positioned technical slope in SVG drawing units.
+ * @param {Object} element - Technical owner with metric redirections in declaration order.
+ * @param {Object} theme - Panel, route line and text paints for the markers.
+ * @param {string} [language] - Visible and accessible label language, English by default.
+ * @returns {string} SVG anchor groups in declaration order, empty without redirections.
+ * @throws {TypeError} A path coordinate is nonnumeric or a marker paint is unsupported.
+ * @throws {RangeError} A marker coordinate is nonfinite.
  */
 export function renderRedirectionMarkers(geometry, element, theme, language = "en") {
   return svg.serializeRedirections(redirectionPlacements(geometry, element, language), theme);
 }
 
 /**
- * Prepare segment labels drawing records and delegate their SVG serialization; preserve the compatibility
- * helper's defaults and propagate validation failures.
+ * Render each declared traverse above the span ending at its destination.
  * @responsibility coordinator
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Object} theme - Resolved theme record mapping semantic token names to supported paint strings.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {Object} layout - Ordered nodes with normalized traverse measurements and positions in SVG units.
+ * @param {Object} theme - Text and panel paints used for visible labels.
+ * @returns {string} Escaped SVG text elements, empty without a declared traverse after the first node.
+ * @throws {TypeError} A paint used by a rendered label is unsupported.
+ * @throws {RangeError} A rendered label coordinate is nonfinite.
  */
 export function renderSegmentLabels(layout, theme) {
   return svg.serializeSegmentLabels(prepareSegmentLabels(layout), theme);
 }
 
 /**
- * Prepare station ticks drawing records and delegate their SVG serialization; preserve the compatibility
- * helper's defaults and propagate validation failures.
+ * Render ticks in route order for technical movements whose stations explicitly declare left or right.
  * @responsibility coordinator
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Object} theme - Resolved theme record mapping semantic token names to supported paint strings.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {Object} layout - Caller-owned nodes with normalized attributes and positions in SVG units.
+ * @param {Object} theme - Panel paint for clearance and route line paint for each pair of strokes.
+ * @returns {string} SVG groups for lateral stations, empty when no station declares a side.
+ * @throws {TypeError} A paint used by a rendered station is unsupported.
+ * @throws {RangeError} A rendered stroke coordinate is nonfinite.
  */
 export function renderStationTicks(layout, theme) {
   return prepareStationTicks(layout).map(/**
-   * Apply svg.serializeStationTick to the supplied arguments; retain the callee's return and failure behavior.
-   * @responsibility computation
-   * @param {unknown} item - Current prepared record or test case.
-   * @returns {unknown} The result returned by svg.serializeStationTick.
+   * Paint the clearance behind a lateral station before its foreground strokes.
+   * @responsibility coordinator
+   * @param {Array} item - Two positioned strokes in SVG units for one lateral station.
+   * @returns {string} Both SVG groups for this station. Paint and coordinate errors propagate.
    */ (item) => svg.serializeStationTick(item, theme)).join("");
 }
 
 /**
- * Prepare station tick drawing records and delegate their SVG serialization; preserve the compatibility
- * helper's defaults and propagate validation failures.
+ * Draw a station for a caller-selected node. Use renderStationTicks to filter by movement type.
  * @responsibility coordinator
- * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
- * @param {Object} theme - Resolved theme record mapping semantic token names to supported paint strings.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {Object} node - Position in SVG units and normalized station declaration.
+ * @param {Object} theme - Panel and route line paints, used only for lateral stations.
+ * @returns {string} Clearance and foreground for left or right. Center, floor, support types, unknown and omission yield empty text.
+ * @throws {TypeError} A paint used by a rendered station is unsupported.
+ * @throws {RangeError} A rendered stroke coordinate is nonfinite.
  */
 export function renderStationTick(node, theme) {
   const lines = stationTickPlacement(node);

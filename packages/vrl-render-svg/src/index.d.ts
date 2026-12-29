@@ -265,10 +265,10 @@ export function inclinationPercent(element?: ElementView | null): number;
  */
 export function legendSymbolRows(language?: string, symbology?: string): SymbolEntry[][];
 /**
- * Recognize rappel, downclimb and climb elements as technical directional motion.
+ * Identify technical movements eligible for a direction arrow, independent of height or station position.
  * @responsibility computation
- * @param {ElementView} element - Owning route element with its type, identity and declared attributes.
- * @returns {boolean} The result of the documented comparison or calculation.
+ * @param {ElementView} element - Normalized movement or annotation with a canonical element type.
+ * @returns {boolean} True for a rappel, downclimb, climb or jump only.
  */
 export function needsSegmentArrow(element: ElementView): boolean;
 /**
@@ -288,32 +288,32 @@ export function nextLabelTitleY(placement: LabelPlacement, detailRowCount: numbe
  */
 export function nodeLabelPlacement(node: ElementPosition, minimumTitleY?: number | null): LabelPlacement;
 /**
- * Read a typed numeric height in meters, returning zero for compatible inputs without one.
+ * Read the height used for schematic placement without supplying a measurement to the route.
  * @responsibility computation
- * @param {ElementView | null} [element] - Owning route element with its type, identity and declared attributes.
- * @returns {number} The height.meters value selected or validated above. The literal 0 for this branch.
+ * @param {ElementView | null} [element] - Optional owner of a normalized height.
+ * @returns {number} Declared meters, or the drawing fallback zero for absent, unknown or untyped heights.
  */
 export function rappelHeightMeters(element?: ElementView | null): number;
 /**
- * Return supplied typed stages or an empty list when absent.
+ * Select the declared lengths for proportional stage placement.
  * @responsibility computation
- * @param {ElementView} element - Owning route element with its type, identity and declared attributes.
- * @returns {Measurement[]} The selected result, including the documented absent-value fallback.
+ * @param {ElementView} element - Owner of the normalized stage measurements.
+ * @returns {Measurement[]} Borrowed list in declaration order. A missing or non-array declaration yields an empty list.
  */
 export function rappelStagesForElement(element: ElementView): Measurement[];
 /**
- * Divide a declared redirection distance by rappel height, using midpoint placement when the compatible input has no height.
+ * Locate a redirection relative to its owner's height before the drawing interpolator clamps progress.
  * @responsibility computation
- * @param {Redirection} redirection - Typed metric distance and side for one declared redirection.
- * @param {ElementView} element - Owning route element with its type, identity and declared attributes.
- * @returns {number} The selected result, including the documented absent-value fallback.
+ * @param {Redirection} redirection - Declared distance in meters and reported side. Only distance affects progress.
+ * @param {ElementView} element - Owner of the corresponding metric height.
+ * @returns {number} Distance divided by height. Missing, unknown or zero height uses 0.5 for schematic placement.
  */
 export function redirectionRatio(redirection: Redirection, element: ElementView): number;
 /**
- * Select the plural or legacy singular typed redirection list without inventing entries.
+ * Choose the plural redirections list even when empty, falling back to the legacy singular list.
  * @responsibility computation
- * @param {ElementView} element - Owning route element with its type, identity and declared attributes.
- * @returns {Redirection[]} The element.attributes.redirections value selected or validated above. The element.attributes.redirection value selected or validated above. The ordered records or values assembled above.
+ * @param {ElementView} element - Owner of the normalized redirection declarations.
+ * @returns {Redirection[]} Borrowed array in declaration order, or an empty list when neither field is an array.
  */
 export function redirectionsForElement(element: ElementView): Redirection[];
 /**
@@ -497,47 +497,57 @@ export function renderNodes(layout: RenderLayout, theme: Theme, symbology?: stri
  */
 export function renderRappelStageMarkers(geometry: LadderGeometry, element: ElementView, theme: Theme): string;
 /**
- * Prepare redirection markers drawing records and delegate their SVG serialization; preserve the compatibility helper's defaults and propagate validation failures.
+ * Draw labeled redirection diamonds on a straight technical path, preserving an explicitly unknown side.
  * @responsibility coordinator
- * @param {LadderGeometry} geometry - Prepared technical coordinates in SVG drawing units.
- * @param {ElementView} element - Owning route element with its type, identity and declared attributes.
- * @param {Theme} theme - Resolved renderer color tokens; theme selection helpers instead accept the light/dark name.
- * @param {string} [language] - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {LadderGeometry} geometry - Positioned technical slope in SVG drawing units.
+ * @param {ElementView} element - Technical owner with metric redirections in declaration order.
+ * @param {Theme} theme - Panel, route line and text paints for the markers.
+ * @param {string} [language] - Visible and accessible label language, English by default.
+ * @returns {string} SVG anchor groups in declaration order, empty without redirections.
+ * @throws {TypeError} A path coordinate is nonnumeric or a marker paint is unsupported.
+ * @throws {RangeError} A marker coordinate is nonfinite.
  */
 export function renderRedirectionMarkers(geometry: LadderGeometry, element: ElementView, theme: Theme, language?: string): string;
 /**
- * Prepare route segments drawing records and delegate their SVG serialization; preserve the compatibility helper's defaults and propagate validation failures.
+ * Serialize classic connections and technical movements in traversal order using the caller's marker namespace.
  * @responsibility coordinator
- * @param {RenderLayout} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Theme} theme - Resolved renderer color tokens; theme selection helpers instead accept the light/dark name.
- * @param {string} [language] - Requested diagram language; supported dictionaries resolve through the localization policy; defaults to "en".
- * @param {string} [idPrefix] - Caller-owned unique SVG namespace; defaults retain standalone-document compatibility.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {RenderLayout} layout - Compiler layout including canonical segments with positioned endpoints in SVG units.
+ * @param {Theme} theme - Resolved paints for paths and marks.
+ * @param {string} [language] - Redirection label language, English by default.
+ * @param {string} [idPrefix] - Prefix shared with the host SVG's marker definitions, defaulting to vrl.
+ * @returns {string} SVG fragments without enclosing definitions, empty for an empty segment list.
+ * @throws {TypeError} Segments are missing, the prefix is nonstring or a path coordinate or paint has an invalid type.
+ * @throws {RangeError} The prefix violates the SVG namespace policy or a rendered coordinate is nonfinite.
  */
 export function renderRouteSegments(layout: RenderLayout, theme: Theme, language?: string, idPrefix?: string): string;
 /**
- * Prepare segment labels drawing records and delegate their SVG serialization; preserve the compatibility helper's defaults and propagate validation failures.
+ * Render each declared traverse above the span ending at its destination.
  * @responsibility coordinator
- * @param {RenderLayout} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Theme} theme - Resolved renderer color tokens; theme selection helpers instead accept the light/dark name.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {RenderLayout} layout - Ordered nodes with normalized traverse measurements and positions in SVG units.
+ * @param {Theme} theme - Text and panel paints used for visible labels.
+ * @returns {string} Escaped SVG text elements, empty without a declared traverse after the first node.
+ * @throws {TypeError} A paint used by a rendered label is unsupported.
+ * @throws {RangeError} A rendered label coordinate is nonfinite.
  */
 export function renderSegmentLabels(layout: RenderLayout, theme: Theme): string;
 /**
- * Prepare station tick drawing records and delegate their SVG serialization; preserve the compatibility helper's defaults and propagate validation failures.
+ * Draw a station for a caller-selected node. Use renderStationTicks to filter by movement type.
  * @responsibility coordinator
- * @param {ElementPosition} node - Current positioned node, or syntax node when inspecting source code.
- * @param {Theme} theme - Resolved renderer color tokens; theme selection helpers instead accept the light/dark name.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {ElementPosition} node - Position in SVG units and normalized station declaration.
+ * @param {Theme} theme - Panel and route line paints, used only for lateral stations.
+ * @returns {string} Clearance and foreground for left or right. Center, floor, support types, unknown and omission yield empty text.
+ * @throws {TypeError} A paint used by a rendered station is unsupported.
+ * @throws {RangeError} A rendered stroke coordinate is nonfinite.
  */
 export function renderStationTick(node: ElementPosition, theme: Theme): string;
 /**
- * Prepare station ticks drawing records and delegate their SVG serialization; preserve the compatibility helper's defaults and propagate validation failures.
+ * Render ticks in route order for technical movements whose stations explicitly declare left or right.
  * @responsibility coordinator
- * @param {RenderLayout} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Theme} theme - Resolved renderer color tokens; theme selection helpers instead accept the light/dark name.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {RenderLayout} layout - Caller-owned nodes with normalized attributes and positions in SVG units.
+ * @param {Theme} theme - Panel paint for clearance and route line paint for each pair of strokes.
+ * @returns {string} SVG groups for lateral stations, empty when no station declares a side.
+ * @throws {TypeError} A paint used by a rendered station is unsupported.
+ * @throws {RangeError} A rendered stroke coordinate is nonfinite.
  */
 export function renderStationTicks(layout: RenderLayout, theme: Theme): string;
 /**
@@ -571,11 +581,13 @@ export function renderSymbolMarker(node: Position, element: ElementView, color: 
  */
 export function renderTerrainProfile(layout: RenderLayout, theme: Theme): string;
 /**
- * Prepare water segments drawing records and delegate their SVG serialization; preserve the compatibility helper's defaults and propagate validation failures.
+ * Draw the classic pool symbol independently of reported depth or flow.
  * @responsibility coordinator
- * @param {RenderLayout} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {Theme} theme - Resolved renderer color tokens; theme selection helpers instead accept the light/dark name.
- * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
+ * @param {RenderLayout} layout - Ordered nodes with normalized element types and positions in SVG units.
+ * @param {Theme} theme - Water stroke paint for each pool.
+ * @returns {string} One open SVG path per pool, empty for a route without pools.
+ * @throws {TypeError} A path coordinate is nonnumeric or the water paint is unsupported.
+ * @throws {RangeError} A pool path coordinate is nonfinite.
  */
 export function renderWaterSegments(layout: RenderLayout, theme: Theme): string;
 /**
@@ -594,19 +606,19 @@ export function resolveLevelValue(value: unknown, language?: string): "dry" | "l
  */
 export function resolveRenderLanguage(options?: RenderOptions): "en" | "es";
 /**
- * Format the destination element's declared traverse measurement as connection text.
+ * Format the traverse belonging to the destination of a connection.
  * @responsibility computation
- * @param {Position} previous - Previous positioned node or element in the compatibility helper.
- * @param {ElementPosition} node - Current positioned node, or syntax node when inspecting source code.
- * @returns {string} The traverse value selected or validated above.
+ * @param {Position} previous - Predecessor retained for compatibility. Its attributes do not contribute text.
+ * @param {ElementPosition} node - Positioned destination with its normalized traverse measurement.
+ * @returns {string} Distance in meters followed by m, empty when traverse is undeclared.
  */
 export function segmentLabel(previous: Position, node: ElementPosition): string;
 /**
- * Place a segment label just above the rounded midpoint of two nodes.
+ * Locate traverse text just above a connection's midpoint.
  * @responsibility computation
- * @param {Position} previous - Previous positioned node or element in the compatibility helper.
- * @param {Position} node - Current positioned node, or syntax node when inspecting source code.
- * @returns {Position} A record containing x, y.
+ * @param {Position} previous - Connection start in SVG drawing units.
+ * @param {Position} node - Connection end in the same coordinate space.
+ * @returns {Position} Rounded midpoint shifted up seven drawing units.
  */
 export function segmentLabelPosition(previous: Position, node: Position): Position;
 /**

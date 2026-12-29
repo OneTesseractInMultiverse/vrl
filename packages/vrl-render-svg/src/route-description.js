@@ -64,7 +64,7 @@ function describeElement(element, elementIndex, technical, pointIndex, language)
     facts.push(`${words.fields.direction}: ${words.swim}`, `${words.swimDistance}: ${descriptionValue(attributes.distance, language)}`);
     delete attributes.distance;
   }
-  if (element.type === "pool" && attributes.depth === undefined) facts.push(`${words.fields.depth}: ${words.unknown}`);
+  if (element.type === "pool" && attributes.depth === undefined) facts.push(`${words.fields.depth}: ${words.notRecorded}`);
   if (pointIndex !== undefined) facts.push(pointIndex === null ? words.unattached : `${words.boundary}: ${pointIndex + 1}`);
   for (const fact of describeFields(attributes, element.extensions, language)) facts.push(fact);
   const title = `${elementLabel(element.type, language)} ${element.id}${element.label == null || element.label === element.id ? "" : ` (${element.label})`}`;

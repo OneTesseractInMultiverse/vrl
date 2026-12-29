@@ -10,7 +10,7 @@ test("the neutral diagram package exposes its state factory and warning projecti
  * @responsibility coordinator
  * @returns {void} Completes the documented operation; no return value is consumed.
  */ () => {
-  assert.deepEqual(Object.keys(diagram), ["createDiagramState", "diagramWarningText"]);
+  assert.deepEqual(Object.keys(diagram), ["createDiagramState", "createRoutePublication", "diagramWarningText"]);
 });
 
 test("the neutral package depends on core and SVG without framework dependencies", /**

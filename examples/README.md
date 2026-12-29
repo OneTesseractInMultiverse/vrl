@@ -13,6 +13,10 @@ The legacy fixture declares a 200 m endpoint difference while its technical elem
 
 Explicit [jump entries](../docs/jumping.md) now retain measured or unknown vertical height, scoped observations, signed descent and bilingual output. Existing prose and pool features never infer jumps; compatibility and executable examples are documented.
 
+## Publication limits
+
+Use these synthetic files to test software. Preserve unknowns, corrections and warnings when comparing formats. Never republish a fixture as route information. The [publication assessment](../docs/research/experiments/007-publication-decision.md) distinguishes a reviewed working document from a field guide and records which trials are pending.
+
 ## Run and review
 
 After `npm ci` with the repository development runtime:

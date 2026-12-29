@@ -5,13 +5,14 @@ import { invalidNumberPath } from "../domain/numeric-policy.js";
 import { validateBoundaries } from "./validate-boundaries.js";
 
 /**
- * Check numeric leaves and boundaries, then classify missing technical heights and endpoint consistency before
- * layout; return warnings or blocking geometry diagnostics.
+ * Stop at invalid numbers or boundary errors before examining technical heights.
+ * Only compare endpoint elevations when every technical height is known.
  * @responsibility coordinator
- * @param {Object} route - Normalized route view containing elements and optional metadata/traversal required by this operation.
- * @param {Object} sourceMap - Parser-owned source ranges; may be absent for programmatic input.
- * @param {number} maximum - Maximum diagnostic records requested, including the first excess record during compilation.
- * @returns {Array} Ordered numeric/boundary/geometry diagnostics; absent heights may be warnings without endpoint constraints.
+ * @param {Object} route - Normalized elements, optional endpoint elevations in meters and optional precomputed traversal.
+ * @param {Object|undefined} sourceMap - Parser ranges keyed by original element position, absent for programmatic input.
+ * @param {number} maximum - Positive diagnostic budget, unbounded by default.
+ * @returns {Array} Ordered geometry diagnostics. Unknown heights block a complete elevation profile but allow schematic output.
+ * @throws {RangeError} A derived elevation value exceeds the supported numeric range.
  */
 export function validateGeometry(route, sourceMap, maximum = Infinity) {
   const invalid = invalidNumberPath(route, "Route");
@@ -23,23 +24,23 @@ export function validateGeometry(route, sourceMap, maximum = Infinity) {
   const traversal = routeTraversal(route);
   const profile = routeElevationProfile(route);
   const missing = traversal.segments.filter(/**
-   * Evaluate the selection condition segment.kind === "technical" && segment.verticalDeltaMeters === null.
+   * Find technical movements with no measured vertical change. A connection never requires a height.
    * @responsibility computation
-   * @param {Object} segment - Canonical or positioned route segment retaining its technical owner and direction.
-   * @returns {unknown} The result of the documented comparison or calculation.
+   * @param {Object} segment - Traversal step with a signed change in meters or null for unmeasured motion.
+   * @returns {boolean} True for missing or explicitly unknown technical heights, distinct from a numeric zero.
    */ (segment) => segment.kind === "technical" && segment.verticalDeltaMeters === null);
   const diagnostics = missing.slice(0, maximum).map(/**
-   * Locate and classify one unmeasured technical height against the optional complete elevation profile.
+   * Locate each unmeasured movement at its original declaration, even when traversal skipped annotations.
    * @responsibility computation
-   * @param {Object} segment - Canonical or positioned route segment retaining its technical owner and direction.
-   * @returns {Object} Located warning for schematic output, or blocking error for a complete measured profile.
+   * @param {Object} segment - Technical step retaining the source element index.
+   * @returns {Object} Warning for schematic output or blocking error when both endpoint elevations were supplied.
    */ (segment) => unmeasuredHeightDiagnostic(route.elements[segment.elementIndex], sourceMap?.elements?.[segment.elementIndex], profile));
   if (profile === null || missing.length > 0 || !hasElevationResidual(route)) return diagnostics;
   const hasConnections = traversal.segments.some(/**
-   * Evaluate the selection condition segment.kind === "connection".
+   * Determine whether a schematic connection can absorb residual elevation without altering a technical height.
    * @responsibility computation
-   * @param {Object} segment - Canonical or positioned route segment retaining its technical owner and direction.
-   * @returns {boolean} The result of the documented comparison or calculation.
+   * @param {Object} segment - Traversal step considered after all technical heights are known.
+   * @returns {boolean} True for a connection that permits an estimate. A technical movement must retain its signed change.
    */ (segment) => segment.kind === "connection");
   return [...diagnostics, codedDiagnostic(
     hasConnections ? "VRL_GEOMETRY_ELEVATIONS_ESTIMATED" : "VRL_GEOMETRY_ELEVATIONS_INCONSISTENT", "geometry", hasConnections ? "warning" : "error",
@@ -52,12 +53,12 @@ export function validateGeometry(route, sourceMap, maximum = Infinity) {
 }
 
 /**
- * Preserve absent-height diagnostics while locating explicit uncertainty on its authored value.
+ * Distinguish an explicit unknown height from an omitted field and locate the diagnostic accordingly.
  * @responsibility computation
- * @param {Object} element - Normalized owner of a technical segment with null vertical delta.
- * @param {Object|undefined} source - Optional parser source map for this element, including attribute spans.
- * @param {Object|null} profile - Complete endpoint profile, or null when schematic output is permitted.
- * @returns {Object} Geometry diagnostic; complete endpoint profiles require known technical heights.
+ * @param {Object} element - Normalized owner of an unmeasured technical step.
+ * @param {Object|undefined} source - Parser ranges for the declaration and its fields when available.
+ * @param {Object|null} profile - Measured endpoint pair in meters or null if either endpoint is missing.
+ * @returns {Object} Diagnostic at the unknown value or owning declaration. Only a complete profile raises an error.
  */
 function unmeasuredHeightDiagnostic(element, source, profile) {
   const explicit = element.attributes.height === "unknown";

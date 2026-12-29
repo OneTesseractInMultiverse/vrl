@@ -22,6 +22,24 @@ The jump cases add measured and unknown downward movement, reached-boundary anno
 
 Fixtures, independent expectations and the original renderer/icon revision are pinned in [catalog.json](../tests/fixtures/visual/catalog.json). The current renderer, fixture and generated baseline revision is the enclosing commit. `visual:build` never revises the expected facts/fingerprints. `visual:check` and tests reject drift; CI does not accept new baselines automatically. Review baseline diffs separately from generation using the [acceptance procedure](visual-specification.md#reproduce-and-accept-a-baseline-change).
 
+## Controlled publication comparisons
+
+`integration/consumer/publication.test.mjs` runs in both packed consumer
+profiles. The fixture changes one fact at a time in a 320-unit layout. Its
+pairs cover non-lateral stations, center versus unknown redirection, hazard
+type, pool ID and entry note. A separate left/right control measures actual
+stroke direction. The expected owner words come from the synthetic case.
+The tests read visible SVG text within its node or row separately from
+Chromium's accessibility tree. They cover English and Spanish, classic,
+soft terrain, rows, monochrome, icons and annotations.
+
+A second case measures actual browser label rectangles for the three stages
+1 m, 2 m, 47 m with redirections 1 m left and 2 m right. It verifies the owner,
+label order, intersection and clipping independently of layout calculations.
+[Mutation witnesses](testing.md#selected-mutation-probes) exercise failures
+even when XML remains well formed. Neither browser geometry nor accessibility
+tree observations substitute for reader trials or physical print review.
+
 ## Browser and raster tolerances
 
 Both packed consumer profiles run `export.test.mjs` against a real, owned loopback production server with external requests blocked. Each of the twenty-one standalone SVGs must load successfully, expose resolvable local title/description and marker references, keep text visible and inside its actual SVG rectangle, and avoid overlapping row text. The browser-layout tolerance is **0.75 CSS pixels** for extents and overlapping rectangles. Default row fonts must remain at least **14 CSS pixels** at intrinsic size. These checks do not infer physical measurements from pixels and do not replace the independent domain/fact tests.

@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 2,
+  "preparedOn": "2026-12-29",
+  "scope": "Development fragments only. Agency accounts, no field verification.",
+  "publisher": "U.S. National Park Service",
+  "terms": "https://www.nps.gov/aboutus/disclaimer.htm",
+  "reserved": [
+    {
+      "id": "R01",
+      "commitment": "c0846e6f96824bdf55240a229f2bb16d91c54180de898031ac90856c1b1e764e"
+    },
+    {
+      "id": "R02",
+      "commitment": "1b146912488b0ce42d3e1b7a0e6ccec9da7342329160b67e016f52d168947093"
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.nps.gov/zion/planyourvisit/upload/Keyhole-Erosion-Handout.pdf",
+      "sha256": "dc3a1bc855a8f71a89b6bed28ac6c73a362b0ff377f37d5db44470aecc1019d2",
+      "pin": "pdf-bytes",
+      "publishedOn": null,
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S2",
+      "url": "https://www.nps.gov/zion/learn/news/zion-narrows-top-down-access-restrictions.htm",
+      "sha256": "943d88da8657d5b79e9474834b908667b9e91779c03f51c053b65a6534de947e",
+      "pin": "article",
+      "publishedOn": "2018-09-25",
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S3",
+      "url": "https://www.nps.gov/zion/learn/news/zion-national-park-again-issuing-narrows-permits.htm",
+      "sha256": "52388a0cb81b35e59d4ba164b30b83157c0589671d808c70eafae3c060b27e65",
+      "pin": "article",
+      "publishedOn": "2018-09-28",
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S4",
+      "url": "https://www.nps.gov/zion/learn/news/upload/Zion_Wilderness_Guide_2021web.pdf",
+      "sha256": "a0bd0672632d6153c5b13c9563e5ee47916ba4ab870852c2e947194192ddfd8f",
+      "pin": "pdf-bytes",
+      "publishedOn": null,
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S5",
+      "url": "https://www.nps.gov/zion/learn/news/zion-national-park-raises-use-limits-in-spry-canyon.htm",
+      "sha256": "e7b69a4b6e7b0dab2e48180176d9a3cd05f7b406e2733755d86da887d2e6277c",
+      "pin": "article",
+      "publishedOn": "2009-01-07",
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S6",
+      "url": "https://www.nps.gov/zion/learn/news/two-canyoneers-rescued-and-one-fatality-at-the-exit-of-heaps-canyon-in-zion-national-park.htm",
+      "sha256": "e2fb8f7015b5aa777fe7e89778a18535f9d79110be0451c332d4854aaabdb50e",
+      "pin": "excerpt",
+      "publishedOn": "2021-11-29",
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S7",
+      "url": "https://www.nps.gov/places/cathedral-wash-at-lees-ferry.htm",
+      "sha256": "7f95566719ba3ea278edcdd5244329cbd92abe58d013e138fe2a08ce6f4b4cbb",
+      "pin": "article",
+      "publishedOn": null,
+      "reuse": "agency-facts-only"
+    },
+    {
+      "id": "S8",
+      "url": "https://www.nps.gov/bibe/planyourvisit/desert_hikes.htm",
+      "sha256": "305a0532a15947b3bc454235d95cb1bf0756ebed12ccd96e4c577df8d0411056",
+      "pin": "article",
+      "publishedOn": null,
+      "reuse": "agency-facts-only"
+    }
+  ],
+  "cases": [
+    {
+      "id": "D01",
+      "subject": "Keyhole",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D01a",
+          "source": "S1",
+          "locator": "p. 1, access history",
+          "predicate": "historical approaches",
+          "value": "Two approach descriptions. Both mention a pine at the initial rappel. One approach is reported eroded.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "Is a single physical station meant? Neither side nor present condition is confirmed.",
+      "review": "pending"
+    },
+    {
+      "id": "D02",
+      "subject": "Zion Narrows",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D02a",
+          "source": "S2",
+          "locator": "first paragraph, top-down",
+          "predicate": "permit issuance",
+          "value": "Stopped",
+          "evidenceClass": "reported",
+          "observedOn": null
+        },
+        {
+          "id": "D02b",
+          "source": "S3",
+          "locator": "first paragraph, top-down",
+          "predicate": "permit issuance",
+          "value": "Resumed",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "The two notices describe changes on separate dates. No current conclusion.",
+      "review": "pending"
+    },
+    {
+      "id": "D03",
+      "subject": "Left Fork",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D03a",
+          "source": "S4",
+          "locator": "p. 2, top-down and bottom-up",
+          "predicate": "journey variants",
+          "value": "Two trip descriptions. The top-down variant includes swimming through multiple deep pools.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "How many distinct pools? Neither measured depths nor one-to-one swim bindings supplied.",
+      "review": "pending"
+    },
+    {
+      "id": "D04",
+      "subject": "Pine Creek",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D04a",
+          "source": "S4",
+          "locator": "p. 3, Pine Creek",
+          "predicate": "landing area",
+          "value": "A ledge was concealed in a pool.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "Does this still describe the same pool? No measured depth or current hazard assessment.",
+      "review": "pending"
+    },
+    {
+      "id": "D05",
+      "subject": "Englestead",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D05a",
+          "source": "S4",
+          "locator": "p. 3, Englestead",
+          "predicate": "first rappel length",
+          "value": "approximately 300 feet",
+          "evidenceClass": "estimated",
+          "observedOn": null
+        }
+      ],
+      "question": "Is the vertical component known? Keep approximation and units. Neither verified height nor rope requirement.",
+      "review": "pending"
+    },
+    {
+      "id": "D06",
+      "subject": "Spry",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D06a",
+          "source": "S5",
+          "locator": "exit erosion paragraph",
+          "predicate": "exit disruption",
+          "value": "The authority described exit erosion and redirected traffic.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "Did conditions later change? Current access unknown.",
+      "review": "pending"
+    },
+    {
+      "id": "D07",
+      "subject": "Heaps",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D07a",
+          "source": "S6",
+          "locator": "exit sequence, excerpt only",
+          "predicate": "stage relationship",
+          "value": "An intermediate ledge separates two described rappel stages at the exit.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "Do these stages represent one physical obstacle? Station coordinates and suitability unresolved.",
+      "review": "pending"
+    },
+    {
+      "id": "D08",
+      "subject": "Cathedral Wash",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D08a",
+          "source": "S7",
+          "locator": "opening terrain description",
+          "predicate": "water qualifier",
+          "value": "A mostly dry wash with ledges.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "What varies by season? Mostly dry cannot be upgraded to dry at an observation date.",
+      "review": "pending"
+    },
+    {
+      "id": "D09",
+      "subject": "Upper Burro Mesa Trail",
+      "kind": "documentary",
+      "facts": [
+        {
+          "id": "D09a",
+          "source": "S8",
+          "locator": "named desert hike",
+          "predicate": "dry wash segment",
+          "value": "A dry wash approach ends at the top of a drop.",
+          "evidenceClass": "reported",
+          "observedOn": null
+        }
+      ],
+      "question": "No descent is established by this account. Is any technical continuation separately documented?",
+      "review": "pending"
+    }
+  ]
+}

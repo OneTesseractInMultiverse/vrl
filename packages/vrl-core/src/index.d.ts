@@ -373,11 +373,12 @@ export function summarizeRouteMeasurements(elements: readonly ElementView[], met
  */
 export function createTraversal(elements: ElementView[]): Traversal;
 /**
- * Check numeric leaves and boundaries, then classify missing technical heights and endpoint consistency before layout; return warnings or blocking geometry diagnostics.
+ * Check numbers and boundary order before classifying missing heights and reconciling measured elevations.
  * @responsibility coordinator
- * @param {RouteView} route - Normalized route or compatible route view used by this operation.
- * @param {SourceMap} [sourceMap] - Parser-owned source ranges; may be absent for programmatic input.
- * @returns {Diagnostic[]} Ordered numeric/boundary/geometry diagnostics; absent heights may be warnings without endpoint constraints.
+ * @param {RouteView} route - Normalized route with metric attributes and optional precomputed traversal.
+ * @param {SourceMap} [sourceMap] - Parser ranges tied to declaration order, optional for programmatic input.
+ * @returns {Diagnostic[]} Ordered diagnostics. Missing and explicitly unknown technical heights warn for schematic routes and block a complete endpoint profile.
+ * @throws {RangeError} A derived elevation value exceeds the supported numeric range.
  */
 export function validateGeometry(route: RouteView, sourceMap?: SourceMap): Diagnostic[];
 /**

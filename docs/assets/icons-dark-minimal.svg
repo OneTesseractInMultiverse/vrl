@@ -3,7 +3,7 @@
   <desc id="dark-minimal-description">Schematic route, not to scale. Read elements in order. Rope lengths are supplied declarations, not equipment requirements.
 1. Start S1 (Entry).
 2. Rappel R1. Movement: descent. Vertical change: -18m. Anchor type: bolts. Anchor count: 2. Physical height: 18m. Declared rope: 40m. Station: right.
-3. Pool P1. Measured pool depth: unknown. Type: unknown.
+3. Pool P1. Measured pool depth: not recorded. Type: unknown.
 4. Walk W1. Walking distance: 120m.
 5. Rappel R2. Movement: descent. Vertical change: -12m. Anchor type: tree. Anchor count: unknown. Physical height: 12m. Declared rope: 30m.
 6. Hazard H1. Annotation at route boundary: 6. Note: Slippery landing. Type: slippery.
@@ -78,7 +78,7 @@
   </g>
 
     <text x="336" y="246" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#eef2f5" stroke="#1f252b" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Pool P1</text>
-    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="336" y="264" font-family="system-ui, sans-serif" font-size="10" fill="#a8b3bd" stroke="#1f252b" stroke-width="3" stroke-linejoin="round" paint-order="stroke">pool depth unknown</text></g></g>
+    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="336" y="264" font-family="system-ui, sans-serif" font-size="10" fill="#a8b3bd" stroke="#1f252b" stroke-width="3" stroke-linejoin="round" paint-order="stroke">pool depth: not recorded</text></g><g class="vrl-detail-row"><text x="336" y="278" font-family="system-ui, sans-serif" font-size="10" fill="#a8b3bd" stroke="#1f252b" stroke-width="3" stroke-linejoin="round" paint-order="stroke">pool type: unknown</text></g></g>
   </g><g class="vrl-node vrl-node-walk" aria-label="Walk W1">
 
     <g class="vrl-symbol vrl-symbol-standard">

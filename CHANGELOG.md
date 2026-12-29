@@ -2,7 +2,19 @@
 
 This project follows Semantic Versioning once public releases begin.
 
-## 0.4.0 - 2026-12-02
+## Unreleased
+
+These changes follow the [0.4.0 tag](https://github.com/OneTesseractInMultiverse/vrl/tree/v0.4.0). They require a source checkout until the next package release.
+
+- Preserve station sides, hazard types, endpoint notes, crowded stages, redirections, pool details and declared flow. Mark estimated row elevations and reject mixed model and layout revisions.
+- Distinguish partial height totals. [Model revision 9](docs/pool-references.md#landing-pools) lets jumps and rappels identify the pool at their landing. The swim field remains separate.
+- Add [publication review and saved editions](docs/publication.md) and a separate [evidence companion](docs/route-evidence.md). Review decisions bind to the source. Exports retain warnings and suppress editions when disclosure is denied.
+- Update the minimum development fixture to Vite 8.4.4. Upgrade workspace development tools while retaining separate minimum and current consumer tests.
+- Document [research decisions](docs/research/experiments/007-publication-decision.md) and limits. Experiments on alternative routes and techniques leave the grammar unchanged.
+
+## 0.4.0 - 2026-12-29
+
+All seven packages were [published with provenance](https://github.com/OneTesseractInMultiverse/vrl/actions/runs/52576525689) from the source tagged on December 2. This release uses model revision 8.
 
 - **Breaking for Svelte applications.** Both adapters require Svelte 5.57.1 or later. The SvelteKit adapter also requires SvelteKit 3.1.1 and Node 22.17.0 or later. Applications using TypeScript can obtain component props with `ComponentProps<typeof VrlDiagram>`.
 - Update the workspace and packed application dependencies to patched versions. A separate strict-install profile exercises the six packages that support Node 20. See the [compatibility matrix](docs/framework-compatibility.md).

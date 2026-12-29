@@ -3026,13 +3026,13 @@ test("formatTopoDetail keeps plain downclimb details without landings", /**
   assert.equal(svg.formatTopoDetail({ type: "downclimb", attributes: { height: { meters: 4 }, exposure: "medium" } }), "4m / exposure: medium");
 });
 
-test("formatTopoDetail falls back for non-descents", /**
- * Verify formatTopoDetail falls back for non-descents; arrange the scenario and make its single direct
+test("formatTopoDetail distinguishes the pool category from unrecorded depth", /**
+ * Verify formatTopoDetail distinguishes the pool category from unrecorded depth; arrange the scenario and make its single direct
  * assertion. Assertion and setup failures propagate to the test runner.
  * @responsibility coordinator
  * @returns {void} Completes the documented operation; no return value is consumed.
  */ () => {
-  assert.equal(svg.formatTopoDetail(validCompiled().model.elements[3]), "deep");
+  assert.equal(svg.formatTopoDetail(validCompiled().model.elements[3]), "pool depth: not recorded / pool type: deep");
 });
 
 test("formatTopoDetail formats climb details", /**

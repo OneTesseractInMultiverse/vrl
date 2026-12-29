@@ -136,3 +136,102 @@ for (const key of ["redirection","redirections"]) {
     assert.deepEqual([reviewRoutePublication(result, approval(source, {purpose:"fragment"})).accepted, a.distance.meters, a.side, b.distance.meters, b.side], [true,2,"left",7,"right"]);
   });
 }
+
+import { createRoutePublication } from "@subvertic/vrl-diagram";
+import { createPublicationWithPorts } from "../packages/vrl-diagram/src/application/create-publication.js";
+import { DOMParser } from "@xmldom/xmldom";
+
+const conflict = "route Example\nstart\nrappel R1 height=10m rope=20m stages=10m+15m\nexit";
+const uncertain = "route Example\nstart\nrappel R1 height=unknown rope=unknown\nexit";
+const estimated = "route Ridge\nmetadata entrance_elevation=100m exit_elevation=80m\nstart\nwalk distance=15m\nrappel height=10m rope=20m\nswim distance=12m\nexit";
+const proof = {preview:true, diagram:{language:"es", style:"soft-terrain", flow:"rows"}};
+const draft = createRoutePublication(conflict, approval(conflict,{audience:"private"}), proof);
+const html = draft.artifact.html;
+const detached = new DOMParser().parseFromString(html.slice(html.indexOf("<svg"),html.indexOf("</figure>")), "image/svg+xml");
+const evidence = {
+  snapshot:{version:1, routeRevision:"edition-1", evidenceRevision:"e1", sources:[], records:[]},
+  context:{routeRevision:"edition-1", at:"2026-12-28T00:00:00Z", audience:"public", activity:"canyoning",
+    publisher:"Demo <test>", contact:"Guide", reviewedAt:null, reviewBy:"2026-12-27T00:00:00Z"},
+  policy:{approvedSource:sample, routeRevision:"edition-1", evidenceRevision:"e1", visibility:"public"}
+};
+
+for (const [name, actual, pattern] of [
+  ["detached visible preview",detached.getElementsByTagName("g")[0].textContent,/VISTA PREVIA SIN RESOLVER.*R1 · línea 3 · La suma de los tramos/],
+  ["accessible image description",detached.getElementsByTagName("desc")[0].textContent,/R1 · línea 3 .*VRL_STAGE_TOTAL_MISMATCH/],
+  ["plain text preview",draft.artifact.text,/SIN RESOLVER[\s\S]*VRL_STAGE_TOTAL_MISMATCH/],
+  ["estimated profile", createRoutePublication(estimated,approval(estimated)).artifact.text,/route .*Estimated elevations/],
+  ["Spanish estimate",createRoutePublication(estimated,approval(estimated),proof).artifact.text,/ruta .*Cotas estimadas/],
+  ["reviewed unknowns",createRoutePublication(uncertain,approval(uncertain)).artifact.text,/R1 .*Rope length unknown.*\nR1 .*Height unknown/],
+  ["reviewed clean route",createRoutePublication(sample,approval(sample)).artifact.text,/Route review · edition-1 · public · complete/],
+  ["changed source in private preview",createRoutePublication(sample,approval(conflict,{audience:"private"}),{preview:true}).artifact.text,/UNRESOLVED PREVIEW[\s\S]*VRL_PUBLICATION_REVISION/],
+  ["owner on field issue",createRoutePublication("route Test\nwalk W1 distanxe=1m",approval(sample,{audience:"private"}),proof).artifact.text,/W1 · VRL_PUBLICATION_FIELD/],
+  ["escaped supplement",createRoutePublication(sample,approval(sample),{evidence}).artifact.html,/Demo &lt;test&gt;/],
+  ["escaped stamp",createRoutePublication(sample,approval(sample,{revision:"<script>"})).artifact.html,/&lt;script&gt;/]
+]) {
+  test("reviewed export retains " + name, /**
+   * Locate the required fact in one independently consumed channel.
+   * @responsibility coordinator
+   * @returns {void} Fails when a visible stamp, warning or owner disappears.
+   */ () => {
+    assert.match(actual,pattern);
+  });
+}
+for (const [name, source, options] of [
+  ["invalid document","invalid",{}], ["public preview",conflict,proof], ["changed source",sample,{}]
+]) {
+  test("no document adapter runs for " + name, /**
+   * Omit all rendering ports so an attempted call fails before the assertion.
+   * @responsibility coordinator
+   * @returns {void} Fails on any emitted artifact or rendering attempt.
+   */ () => {
+    const result = createPublicationWithPorts(source,approval(conflict),options,{compile:compileRoute,review:reviewRoutePublication});
+    assert.equal(result.artifact,null);
+  });
+}
+for (const source of [sample,"invalid"]) {
+  test("withheld source reveals no diagnostics or artifact " + source, /**
+   * Exercise disclosure before returning any diagnostic detail to the reader.
+   * @responsibility coordinator
+   * @returns {void} Fails if a restricted identifier or source can be recovered.
+   */ () => {
+    const hidden = {...evidence,policy:{...evidence.policy,channels:{identifiers:"withheld"}}};
+    assert.deepEqual(createRoutePublication(source,approval(source),{evidence:hidden}),{decision:null,artifact:null});
+  });
+}
+for (const change of [{audience:"private"},{routeRevision:"r2"}]) {
+  test("reject evidence substitutions " + JSON.stringify(change), /**
+   * Keep evidence attached to the independent edition approval.
+   * @responsibility coordinator
+   * @returns {void} Fails on mismatched scope accepted silently.
+   */ () => {
+    const altered = {...evidence,context:{...evidence.context,...change}};
+    assert.throws(createRoutePublication.bind(null,sample,approval(sample),{evidence:altered}),RangeError);
+  });
+}
+for (const [language, expected] of [["en", /Evidence e1 · unchecked.*Refresh failed/], ["es", /Evidencia e1 · sin revisar.*Falló la actualización/]]) {
+  test("detached image preserves failed refresh in " + language, /**
+   * Keep evidence status independent from route approval even after image extraction.
+   * @responsibility coordinator
+   * @returns {void} Fails if the visible warning is present only in the surrounding document.
+   */ () => {
+    const input = {...evidence,context:{...evidence.context,refreshFailed:true}};
+    const output = createRoutePublication(sample,approval(sample),{diagram:{language},evidence:input});
+    const document = output.artifact.html;
+    const svg = document.slice(document.indexOf("<svg"),document.indexOf("</figure>"));
+    const parsed = new DOMParser().parseFromString(svg,"image/svg+xml");
+    assert.match(parsed.getElementsByTagName("g")[0].textContent, expected);
+  });
+}
+test("a narrow export wraps wide revision characters without splitting or dropping them", /**
+ * Protect narrow and international editions from a fixed desktop-width stamp.
+ * @responsibility coordinator
+ * @returns {void} Fails on an enlarged viewport or any character lost during wrapping.
+ */ () => {
+  const revision = "山🧗".repeat(26);
+  const diagram = {flow:"rows", style:"soft-terrain", layout:{width:320}};
+  const output = createRoutePublication(sample,approval(sample,{revision}),{diagram}).artifact.html;
+  const image = output.slice(output.indexOf("<svg"),output.indexOf("</figure>"));
+  const root = new DOMParser().parseFromString(image,"image/svg+xml").documentElement;
+  const stamp = root.getElementsByTagName("g")[0];
+  assert.deepEqual([root.getAttribute("width"), stamp.textContent.includes(revision), stamp.childNodes.length > 4],["320",true,true]);
+});

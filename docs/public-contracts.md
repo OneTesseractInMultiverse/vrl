@@ -1,6 +1,6 @@
 # Public API and compatibility contracts
 
-VRL publishes ESM JavaScript with bundled TypeScript declarations for all seven packages. No compilation step or third-party runtime dependency is added to core, SVG rendering, or the shared diagram package. React uses a structural `createElement` port; Svelte component declarations refer to the existing Svelte peer. Development checks use TypeScript 7, React 18 types, and Svelte 5 types. Use `ComponentProps<typeof VrlDiagram>` for the exported Svelte component.
+VRL publishes ESM JavaScript with bundled TypeScript declarations for all seven packages. No compilation step or third-party runtime dependency is added to core, SVG rendering, or the shared diagram package. React uses a structural `createElement` port; Svelte component declarations refer to the existing Svelte peer. Development checks use TypeScript 7, React 19 types, and Svelte 5 types. Use `ComponentProps<typeof VrlDiagram>` for the exported Svelte component.
 
 ## Recommended rendering path
 
@@ -58,7 +58,7 @@ const result = compileRoute('route Canyon\nrappel R1 height=18m rope=40m anchor=
 if (!result.ok) throw new Error("Invalid route");
 const options: RenderOptions = { style: "soft-terrain", theme: "light", idPrefix: "canyon-overview" };
 const svg = renderTopoSvg(result.model, result.layout, options);
-if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth unknown")) throw new Error("Missing declared facts");
+if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth: not recorded")) throw new Error("Missing declared facts");
 ```
 
 ## Stability classes
@@ -69,7 +69,7 @@ if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth unknown")) 
 | --- | --- | --- |
 | Core | `compileRoute`, `parseVrl`, `validateRoute`, `normalizeRoute`, `computeVerticalLayout`, `exportRouteJson`, diagnostic construction/formatting/blocking checks | Versioned [evidence assessment](route-evidence.md), compiler composition/overrides, individual element/token helpers, traversal and geometry helpers, numerical guards |
 | SVG | `renderTopoSvg`, `describeRoute`, `renderRouteText`, `resolveTheme`, `LIGHT_THEME`, `DARK_THEME`, `escapeXml` | `computeTopoScene`, presentation calculations, localization/symbol tables, individual SVG fragments and prepared drawing overrides |
-| Diagram | `createDiagramState`, `diagramWarningText` | None |
+| Diagram | `createDiagramState`, `diagramWarningText` | [`createRoutePublication`](publication.md) |
 | React | Both state and component factories | None |
 | Svelte | State/markup factories and `VrlDiagram.svelte` | None |
 | SvelteKit | State/load factories and `VrlDiagram.svelte` | None |

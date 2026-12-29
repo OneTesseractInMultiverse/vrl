@@ -32,11 +32,16 @@ Decisions include evidence and limits, alternatives, the affected model/grammar/
 
 | ID / issue | Status | Available evidence | Next stopping condition |
 | --- | --- | --- | --- |
+| Paper and phone / [#164](https://github.com/OneTesseractInMultiverse/vrl/issues/164) | Partial, standalone print deferred | [Eight offline Chromium trials](experiments/008-paper-and-phone.md) found split technical records | Repeat on a printer and phone after pagination keeps owners and warnings together |
 | Corpus / [#33](https://github.com/OneTesseractInMultiverse/vrl/issues/33) | Initial foundation established; growth queued | One pinned published-document fragment, independent-of-DSL inventory, one synthetic visual pilot and reserved holdout | Independent review, additional permitted source cases and unresolved meanings recorded before claiming generality |
 | Representation fidelity / [#34](https://github.com/OneTesseractInMultiverse/vrl/issues/34) | Investigating | Davis source and predeclared protocol; current parser/domain contracts | Publish per-fact conversion outcomes and deliberate failure results, then choose a bounded next step |
 | Visual comprehension / [#34](https://github.com/OneTesseractInMultiverse/vrl/issues/34) | Awaiting practitioner input | Optional implementation, synthetic semantic/export checks and maintainer preference | Run matched reader tasks and report errors/order/familiarity; no comprehension claim before then |
 
 The initial 8–12-case corpus is exploratory, not statistically representative. One case can expose a defect or import limitation; it cannot establish the best model. Independent/practitioner review remains pending and has no fabricated participants, timings or results.
+
+## Bounded canyon comparisons
+
+[Experiment 002](experiments/002-canyon-records.md) records completed synthetic comparisons and counterexamples for #145 onward. Each section records its decision separately. Production adoption and human evaluation remain independent.
 
 ## Delivery handoff and completion
 
@@ -57,3 +62,13 @@ The initial research cycle finishes only after a source-backed language/model co
 ## Evidence maintenance
 
 [The technical guidance and access register](evidence-register.md) records the review responsibilities, edition history, correction procedure and four controlled counterexamples for [#161](https://github.com/OneTesseractInMultiverse/vrl/issues/161). This is an ongoing maintenance record. The source-backed reader studies remain independent.
+
+[Experiment 003](experiments/003-davis-unknowns.md) records the completed bounded Davis comparison for #162. Explicit unknowns improve measurement fidelity. The provisional transcription remains unsuitable for publication.
+
+[Acquisition register](experiments/004-acquisition.md) records #163, the new blind commitments, preliminary case inventory and limits. Independent review is pending. Do not evaluate the reserved material during design.
+
+[Screen-reader trial](experiments/005-reader-trial.md) prepares #165 with two languages and four presentations. Human sessions, application updates and repairs remain pending.
+
+[Practitioner trial](experiments/006-practitioners.md) preregisters #166, including synthetic controls, rotation and separate accuracy thresholds. Recruitment, independent scoring, holdout evaluation and authoring measurements remain pending.
+
+[Standalone decision](experiments/007-publication-decision.md) records the interim #167 outcome, versioned software evidence and pending trials. Every standalone use remains deferred.

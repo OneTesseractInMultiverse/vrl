@@ -73,3 +73,7 @@ Follow-up work: independent source review; additional source permissions and cas
 The [pool-depth engineering decision](../pool-depth.md#evidence-and-research-boundary) adopts a bounded optional metric/unknown field using synthetic fidelity and failure checks. It adds no measured claim to the source-backed corpus, category threshold or practitioner result. Spatial coverage, dates, conflicting depths and swimming remain research questions.
 
 The [explicit-swimming decision](../swimming.md#evidence-alternatives-and-limits) adopts a distinct optional-distance itinerary element using federation vocabulary and synthetic fidelity/failure evidence. It adds no real-canyon measurement or practitioner result. Aquatic source cases and typed feature association remain research work.
+
+## Acquisition follow-up
+
+The [December 2026 acquisition register](experiments/004-acquisition.md) adds nine fragments queued for independent review and two private blind reservations. They have no fidelity scores. The original revision 1 inventory and protocol remain frozen.

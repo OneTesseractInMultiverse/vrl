@@ -16,7 +16,7 @@ Descenso total declarado: 200m
 Distancia total declarada: 1300m
 1. Inicio S1 (Quebrada Pilas entrance).
 2. Caminata W1. Distancia a pie: 80m. Nota: Short creek walk after the hanging bridge; first slide can be bypassed on the right.
-3. Poza P1. Profundidad medida de poza: desconocido. Nota: Small pool below the first slide. Tipo: poco profunda.
+3. Poza P1. Profundidad medida de poza: sin registrar. Nota: Small pool below the first slide. Tipo: poco profunda.
 4. Rapel R1. Movimiento: descenso. Cambio vertical: -25.2m. Tipo de anclaje: parabolts. Cantidad de anclajes: 2. Flujo: medio. Altura fisica: 28m. Inclinacion (100% = vertical): 90%. Llegada: poza. Nota: Salto del Tepescuintle. Cuerda declarada: 60m. Forma tecnica: ladder. Reunion: izquierda.
 5. Caminata W2. Distancia a pie: 80m. Nota: Progress to twin falls at the Quebrada Gata confluence.
 6. Rapel R2. Movimiento: descenso. Cambio vertical: -23.8m. Tipo de anclaje: arbol. Cantidad de anclajes: 1. Flujo: medio. Altura fisica: 28m. Inclinacion (100% = vertical): 85%. Llegada: poza. Nota: Natural tree anchor above the left side. Cuerda declarada: 60m. Forma tecnica: ladder. Reunion: izquierda.
@@ -153,7 +153,7 @@ Distancia total declarada: 1300m
   </g>
 
     <text x="257" y="271" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Poza P1</text>
-    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="257" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Small pool below the first slide</text></g></g>
+    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="257" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">profundidad de poza: sin registrar</text><text x="451" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="472" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">tipo de poza: poco profunda</text><text x="627" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="648" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Small pool below the first slide</text></g></g>
   </g><g class="vrl-node vrl-node-rappel" aria-label="Rapel R1">
     <g class="vrl-anchor-marks" aria-label="2 anclajes">
     <circle cx="266" cy="369" r="3" fill="#f6f8fa" stroke="#111111" stroke-width="1.4"/><circle cx="258" cy="369" r="3" fill="#f6f8fa" stroke="#111111" stroke-width="1.4"/>
@@ -222,9 +222,12 @@ Distancia total declarada: 1300m
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="586" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">3m</text><text x="601" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="622" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">exposicion: </text><g class="vrl-level-badge vrl-level-badge-medium vrl-detail-badge vrl-detail-badge-exposure">
     <rect x="689" y="855" width="39" height="14" rx="3" fill="#5865d6"/>
     <text x="709" y="864" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">medio</text>
-  </g><text x="732" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="753" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">llegada: poza</text><text x="830" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
-    <rect x="851" y="855" width="28" height="14" rx="3" fill="#c77700"/>
-    <text x="865" y="864" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">60%</text>
+  </g><text x="732" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="753" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">llegada: poza</text><text x="830" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="851" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">flujo: </text><g class="vrl-level-badge vrl-level-badge-medium vrl-detail-badge vrl-detail-badge-flow">
+    <rect x="890" y="855" width="39" height="14" rx="3" fill="#1479a6"/>
+    <text x="910" y="864" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">medio</text>
+  </g><text x="933" y="867" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
+    <rect x="954" y="855" width="28" height="14" rx="3" fill="#c77700"/>
+    <text x="968" y="864" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">60%</text>
   </g></g></g>
   </g><g class="vrl-node vrl-node-rappel" aria-label="Rapel R3">
 
@@ -282,9 +285,12 @@ Distancia total declarada: 1300m
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="803" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">4m</text><text x="818" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="839" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">exposicion: </text><g class="vrl-level-badge vrl-level-badge-medium vrl-detail-badge vrl-detail-badge-exposure">
     <rect x="906" y="1178" width="39" height="14" rx="3" fill="#5865d6"/>
     <text x="926" y="1187" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">medio</text>
-  </g><text x="949" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="970" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">llegada: poza</text><text x="1047" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
-    <rect x="1068" y="1178" width="28" height="14" rx="3" fill="#c77700"/>
-    <text x="1082" y="1187" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">55%</text>
+  </g><text x="949" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="970" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">llegada: poza</text><text x="1047" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="1" stroke-linejoin="round" paint-order="stroke"> / </text><text x="1068" y="1190" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">flujo: </text><g class="vrl-level-badge vrl-level-badge-medium vrl-detail-badge vrl-detail-badge-flow">
+    <rect x="1107" y="1178" width="39" height="14" rx="3" fill="#1479a6"/>
+    <text x="1127" y="1187" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">medio</text>
+  </g></g><g class="vrl-detail-row"><g class="vrl-level-badge vrl-level-badge-inclination vrl-detail-badge vrl-detail-badge-inclination">
+    <rect x="803" y="1192" width="28" height="14" rx="3" fill="#c77700"/>
+    <text x="817" y="1201" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#111111">55%</text>
   </g></g></g>
   </g><g class="vrl-node vrl-node-rappel" aria-label="Rapel R5">
     <g class="vrl-anchor-marks" aria-label="2 anclajes">

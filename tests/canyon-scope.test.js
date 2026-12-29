@@ -7,7 +7,7 @@ import { documentFor } from "./helpers/svg-bounds.js";
 
 const cases = [
   { name: "canyon-dry", technical: [["R1", "down", -12], ["D1", "down", -3]], notes: [], facts: ["Declared rope: 30m", "Anchor count: 2", "Walking distance: 25m"] },
-  { name: "canyon-aquatic-notes", technical: [["R1", "down", -10]], notes: ["Jump and slide alternatives are mentioned; choice, dimensions and applicability are unmodeled."], facts: ["Measured pool depth: unknown", "Swimming described; traversal distance and measured pool depth unknown.", "Fictional water observation; date and current conditions unknown."] },
+  { name: "canyon-aquatic-notes", technical: [["R1", "down", -10]], notes: ["Jump and slide alternatives are mentioned; choice, dimensions and applicability are unmodeled."], facts: ["Measured pool depth: not recorded", "Swimming described; traversal distance and measured pool depth unknown.", "Fictional water observation; date and current conditions unknown."] },
   { name: "canyon-approach-return", technical: [["R1", "down", -8]], notes: ["Approach begins; phase boundaries are descriptive only.", "Canyon entry. Escape candidate near R1; destination and connection are unresolved.", "Return begins; no alternative or escape edge is implied."], facts: ["Walking distance: 100m", "Walking distance: 50m", "Declared rope: 20m"] }
 ];
 for (const fixture of cases) {

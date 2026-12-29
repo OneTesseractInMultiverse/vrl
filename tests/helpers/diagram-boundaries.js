@@ -1,5 +1,7 @@
 const ALLOWED = {
-  "vrl-diagram/src/index.js": ["./composition/diagram-state.js", "./application/diagram-warnings.js"],
+  "vrl-diagram/src/index.js": ["./composition/diagram-state.js", "./application/diagram-warnings.js", "./composition/publication.js"],
+  "vrl-diagram/src/composition/publication.js": ["../application/create-publication.js", "../adapters/publication-markup.js", "@subvertic/vrl-core", "@subvertic/vrl-render-svg"],
+  "vrl-diagram/src/adapters/publication-markup.js": ["./publication-text.js", "@subvertic/vrl-render-svg"],
   "vrl-diagram/src/application/create-diagram-state.js": ["./diagram-state.js"],
   "vrl-diagram/src/application/diagram-state.js": ["@subvertic/vrl-core"],
   "vrl-diagram/src/application/diagram-warnings.js": ["./diagram-state.js"],
@@ -25,7 +27,7 @@ export function diagramDependencyViolations(file, source) {
   for (const [statement, specifier] of source.matchAll(/\b(?:import|export)\s+(?:[^;]*?\sfrom\s*)?["']([^"']+)["']/g)) {
     if (!(ALLOWED[file] ?? []).includes(specifier)) violations.push(`${file} -> ${specifier}`);
     else if (file === "vrl-diagram/src/application/diagram-state.js" && !/^import\s*\{\s*formatDiagnostic\s*\}\s*from/.test(statement)) violations.push(`${file}: only domain diagnostic formatting may be imported`);
-    else if (file === "vrl-svelte/src/index.js" && specifier === "@subvertic/vrl-render-svg" && !/^import\s*\{\s*escapeXml\s*\}\s*from/.test(statement)) violations.push(`${file}: only wrapper encoding may be imported`);
+    else if (["vrl-svelte/src/index.js", "vrl-diagram/src/adapters/publication-markup.js"].includes(file) && specifier === "@subvertic/vrl-render-svg" && !/^import\s*\{\s*escapeXml\s*\}\s*from/.test(statement)) violations.push(`${file}: only wrapper encoding may be imported`);
   }
   return violations;
 }
