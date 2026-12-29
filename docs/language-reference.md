@@ -208,7 +208,7 @@ Successful compilation normalizes metric values to `{ value, unit: "m", meters }
 
 ### Stage and redirection lists
 
-`stages` requires at least two positive metric lengths separated by `+`. Both `redirection` and `redirections` accept one or more positive metric distances separated by commas, each with an optional `:side`. A missing side becomes `unknown`; an explicitly empty side is invalid. Redirection sides accept `left`, `right`, `center`, or `unknown`, with surrounding side whitespace trimmed and letters lowercased. Both aliases are validated independently when present together; the renderer continues to prefer `redirections` for display, so use one alias per feature.
+`stages` requires at least two positive metric lengths separated by `+`. Both `redirection` and `redirections` accept one or more positive metric distances separated by commas, each with an optional `:side`. A missing side becomes `unknown`; an explicitly empty side is invalid. A center redirection is labeled `4m center` in English or `4m centro` in Spanish for a 4 m distance. An unknown or omitted side displays `4m unknown` or `4m desconocido`. Redirection sides accept `left`, `right`, `center`, or `unknown`, with surrounding side whitespace trimmed and letters lowercased. Both aliases are validated independently when present together; the renderer continues to prefer `redirections` for display, so use one alias per feature.
 
 Leading, trailing, consecutive, and whitespace-only empty list entries are errors. For example, `10m++20m`, `10m+20m+`, and `,5m:left,,` are rejected instead of being repaired. Whitespace around complete entries is allowed; quote a list containing spaces, such as `stages="10m + 20m"`.
 

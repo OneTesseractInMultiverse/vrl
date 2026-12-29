@@ -202,3 +202,28 @@ test("dense annotation list keeps owner and order in Spanish", /**
   }
   assert.deepEqual([...lines.values()], [["Etapa 1", "1m"], ["Etapa 2", "2m"], ["Etapa 3", "47m"], ["Desviador 1", "1m izq"], ["Desviador 2", "2m der"], ["R1"]]);
 });
+
+for (const view of modes) for (const [side, en, es] of [["center", "center", "centro"], ["unknown", "unknown", "desconocido"], ["", "unknown", "desconocido"]]) {
+  for (const [language, word] of [["en", en], ["es", es]]) {
+    const body = `rappel R1 height=20m rope=30m redirection=4m${side ? ":" + side : ""}`;
+    const name = `${side || "omitted"} ${language} ${JSON.stringify(view)}`;
+    test(`redirection text preserves ${name}`, /**
+     * Compare the visible localized distance and position without checking hidden descriptions.
+     * @responsibility coordinator
+     * @returns {void} Completes after finding one visible distance with the expected side.
+     */ () => {
+      assert.equal(labels(diagram(body, { ...view, language })).join(" ").split(`4m ${word}`).length - 1, 1);
+    });
+    if (!view.flow) test(`redirection marker name preserves ${name}`, /**
+     * Verify the accessible marker name independently from the overall description.
+     * @responsibility coordinator
+     * @returns {void} Completes when the marker names the declared position.
+     */ () => {
+      const names = [];
+      for (const node of diagram(body, { ...view, language }).getElementsByTagName("g")) {
+        if (node.getAttribute("class") === "vrl-redirection-anchor") names.push(node.getAttribute("aria-label"));
+      }
+      assert.deepEqual(names, [`${language === "es" ? "Anclaje de desvio" : "Redirection anchor"} 4m ${word}`]);
+    });
+  }
+}
