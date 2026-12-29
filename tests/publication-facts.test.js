@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compileRoute } from "@subvertic/vrl-core";
-import { renderTopoSvg, renderStationTick, resolveTheme, formatTopoDetail } from "@subvertic/vrl-render-svg";
+import { computeTopoScene, describeRoute, renderRouteText, renderTopoSvg, renderStationTick, resolveTheme, formatTopoDetail } from "@subvertic/vrl-render-svg";
 import { documentFor, emittedBounds, clippedPrimitives } from "./helpers/svg-bounds.js";
 
 const continuous = [{}, { style: "soft-terrain" }];
@@ -392,4 +392,85 @@ test("detached node positions must match the physical projection", /**
    * @responsibility coordinator
    * @returns {string} Returns output only if the mismatch goes undetected.
    */ () => renderTopoSvg(oldDocument.model, layout), /coordinates or elevations disagree/);
+});
+
+const inventoryRoute = compileRoute('route Synthetic\nrappel R1 height=10m rope=unknown station=right note="Take care"\nhazard H1 type=siphon severity=critical note="Second pool"\npool P1 depth=unknown');
+test("stable owner order and explicit uncertainty survive the inventory", /**
+ * Check independent expected semantics before inspecting any localized diagram or text.
+ * @responsibility coordinator
+ * @returns {void} Completes after checking order, ownership, origin, unit and certainty.
+ */ () => {
+  const { model, layout } = inventoryRoute;
+  const { facts } = computeTopoScene(model, layout).publication;
+  const results = [];
+  for (const item of facts) {
+    if (["identity", "station", "type", "rope", "depth", "boundary", "delta", "anchor_count"].includes(item.field)) {
+      results.push([item.ownerId, item.elementIndex, item.field, item.value, item.origin, item.certainty, item.unit]);
+    }
+  }
+  assert.deepEqual(results, [
+    ["R1", 0, "identity", null, "identity", "recorded", null],
+    ["R1", 0, "anchor_count", null, "omission", "omitted", "count"],
+    ["R1", 0, "rope", "unknown", "declaration", "unknown", "m"],
+    ["R1", 0, "station", "right", "declaration", "recorded", null],
+    ["R1", 0, "delta", -10, "traversal", "derived", "m"],
+    ["H1", 1, "identity", null, "identity", "recorded", null],
+    ["H1", 1, "type", "siphon", "extension", "recorded", null],
+    ["H1", 1, "boundary", 1, "traversal", "derived", null],
+    ["P1", 2, "identity", null, "identity", "recorded", null],
+    ["P1", 2, "depth", "unknown", "declaration", "unknown", "m"]
+  ]);
+});
+test("a compact guide reports its unsupported facts with a keyed supplement", /**
+ * Require a literal multiline extension, an omitted classic note and a missing anchor type to remain recoverable.
+ * @responsibility coordinator
+ * @returns {void} Completes after checking typed omissions and owner-keyed plain text.
+ */ () => {
+  const { model, layout } = structuredClone(inventoryRoute);
+  model.elements[0].extensions.survey = "Upper line\nLower line";
+  const { needsSupplement, supplement } = computeTopoScene(model, layout).publication;
+  const keys = [];
+  for (const fact of needsSupplement) keys.push(`${fact.ownerId}.${fact.field}`);
+  assert.deepEqual([keys, supplement.includes('Additional field "survey": Upper line\nLower line'), supplement.includes("1. Rappel R1.")],
+    [["R1.anchor", "R1.anchor_count", "R1.note", "R1.survey", "R1.direction", "R1.delta", "H1.boundary"], true, true]);
+});
+test("an annotation-only document preserves order and absence of a reached boundary", /**
+ * Verify that notes and hazards do not acquire a fictional movement or owner.
+ * @responsibility coordinator
+ * @returns {void} Completes after checking both standalone annotations in source order.
+ */ () => {
+  const { model, layout } = compileRoute('route Synthetic\nnote text="First"\nhazard H1 type=siphon');
+  const result = [];
+  for (const fact of computeTopoScene(model, layout, rows).publication.facts) {
+    if (fact.field === "boundary") result.push([fact.ownerId, fact.value]);
+  }
+  assert.deepEqual(result, [["N1", null], ["H1", null]]);
+});
+for (const options of modes) {
+  test(`visible inventory carries distinct owners in ${JSON.stringify(options)}`, /**
+   * Compare diagram content with independent expectations, excluding accessible metadata.
+   * @responsibility coordinator
+   * @returns {void} Completes after the ordered visible route matches the authored facts.
+   */ () => {
+    const { model, layout } = inventoryRoute;
+    const visible = labels(documentFor(renderTopoSvg(model, layout, { ...options, legend: false }))).join(" ");
+    // Continuous terrain paints the physical point first when the hazard shares its elevation.
+    assert.match(visible, options.flow === "rows"
+      ? /R1.*rope: unknown.*Station: right.*H1: siphon.*Second pool.*P1.*depth: unknown/i
+      : /R1.*rope: unknown.*Station: right.*P1.*depth: unknown.*H1: siphon.*Second pool/i);
+  });
+}
+test("plain text preserves ordered independent owner expectations", /**
+ * Validate orientation, uncertainty and hazard kind without using any projected facts as the oracle.
+ * @responsibility coordinator
+ * @returns {void} Completes once the localized text retains all required values.
+ */ () => {
+  assert.match(describeRoute(inventoryRoute.model).text, /Rappel R1.*Declared rope: unknown.*Station: right[\s\S]*Hazard H1.*Type: siphon[\s\S]*Pool P1.*depth: unknown/);
+});
+test("adjacent HTML preserves ordered independent owner expectations", /**
+ * Keep the visible alternate list useful without relying on the SVG description.
+ * @responsibility coordinator
+ * @returns {void} Completes after checking element titles and the corresponding literal fields.
+ */ () => {
+  assert.match(renderRouteText(inventoryRoute.model), /Rappel R1.*Station: right.*Hazard H1.*Type: siphon.*Pool P1.*depth: unknown/);
 });

@@ -1,4 +1,4 @@
-import type { ElementType, LayoutSegment, Traversal, LayoutNode, LayoutPoint, Position } from "@subvertic/vrl-core";
+import type { Measurement, Inclination, Redirection, ElementType, LayoutSegment, Traversal, LayoutNode, LayoutPoint, Position } from "@subvertic/vrl-core";
 import type { Theme, SymbolPresentation } from "./index.js";
 
 /** Advanced presentation contracts, revision 1; these are not route data interchange schemas. */
@@ -66,7 +66,22 @@ export interface Legend extends Rectangle {
 }
 export interface SoftTerrain { contourPoints: Position[]; contour: string; fill: string; bounds: Bounds }
 export interface SoftPool { ownerId: string; dry: boolean; basin: string; surface: string | null; bounds: Bounds }
+/** Source owner and field, in route order. Null owner/index denotes route metadata. */
+export interface PublicationFact {
+  ownerId: string | null; ownerType: ElementType | "route"; elementIndex: number | null;
+  field: string; origin: "identity" | "declaration" | "extension" | "omission" | "traversal";
+  value: string | number | Measurement | Inclination | Measurement[] | Redirection[] | null;
+  certainty: "recorded" | "derived" | "unknown" | "omitted"; unit: "m" | "%" | "count" | null;
+}
+export interface PublicationReport {
+  facts: PublicationFact[];
+  /** Facts without a guaranteed visible representation. Supply the ordered text when nonempty. */
+  needsSupplement: PublicationFact[];
+  /** Full plain text keyed by ordinal and owner, safe to insert as text content only. */
+  supplement: string;
+}
 export interface TopoScene {
+  publication: PublicationReport;
   style: "classic" | "soft-terrain"; terrain: SoftTerrain | null; pools: SoftPool[];
   identifiers: { arrow: string; title: string; description: string; text: string };
   language: "en" | "es"; title: string; description: string;
@@ -93,6 +108,7 @@ export interface RowSection {
   bounds: Bounds;
 }
 export interface RowTopoScene {
+  publication: PublicationReport;
   flow: "rows"; style: "soft-terrain"; title: string; description: string; language: "en" | "es";
   identifiers: { arrow: string; title: string; description: string; text: string }; header: RowTextBlock; rows: RowSection[]; legend: RowTextBlock | null;
   traversal: Traversal; physicalPoints: LayoutPoint[]; bounds: Bounds; viewBox: Rectangle;

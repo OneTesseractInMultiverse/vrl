@@ -99,3 +99,34 @@ The print command creates ignored `.consumers/minimum/monochrome-print.pdf` from
 Domain rules remain in core. Renderer computation owns text/monochrome policy; SVG and HTML serializers only encode prepared facts. Framework adapters own wrapper composition. No third-party runtime dependencies, compiler ports, persisted model fields or DSL semantics are added.
 
 Explicit swimming produces a localized movement fact and swimming-distance fact, including unknown when absent. It is never labeled walking distance or measured pool depth. Flow and notes follow in stable field order. The same facts appear in SVG and HTML; see [swimming](swimming.md).
+
+## Publication facts and companion text
+
+For both flows `computeTopoScene(model, layout, options).publication` reports
+what a standalone drawing can carry. `facts` starts with metadata, then each
+owner in source order, its fields sorted by name and its canonical movement or
+annotation association. `ownerId` and zero-based `elementIndex` key an entry.
+Null owner and index denote metadata. Ordered measurements and redirections
+remain lists in authored order, including each side. `unit` records metres,
+percent or count where applicable. `origin` distinguishes identity, typed
+declarations, literal extensions, omissions and traversal. `certainty` separates
+recorded, derived, unknown and omitted values. An explicit unknown rope has
+`unit: "m"` and `certainty: "unknown"`, never a numeric zero.
+
+The minimum visible record includes supplied technical height, declared rope,
+station position, staged lengths and redirection sides, hazard kind and note,
+pool identity, depth when supplied and endpoint notes. Rows retain source
+order, section membership and signed vertical changes. Continuous diagrams
+follow physical order and paint the progression point before annotations on a
+tie. Read numbered text for the exact authored order and annotation boundary.
+
+`needsSupplement` lists owner-bound facts without a guaranteed standalone
+visual representation in that format. It deliberately includes omissions,
+literal extensions without a visual slot, and annotation associations even if
+their symbols appear close together. For instance, a classic rappel note or
+an unrecognized `survey` field requires the text. A nonempty list means the
+drawing is incomplete on its own. Always keep the complete numbered
+`supplement` beside the drawing in constrained exports. Use it as plain text
+or use `renderRouteText(model, options)` to attach escaped HTML. An SVG
+description alone is unavailable on paper. An empty list only describes
+format capability and makes no claim about route validity or field readiness.
