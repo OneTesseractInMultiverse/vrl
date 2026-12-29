@@ -10,12 +10,12 @@ import { choice, instant, text } from "./fields.js";
  * @param {Object} record - Evidence claim from the adapter.
  * @param {Object} binding - Validated route and time context.
  * @param {Map} earlier - Prior assessed records available for historical references.
- * @param {Object} source - Record origin for authority checks.
+ * @param {Map} sources - Authority and correction source references.
  * @returns {Object} Kind-specific value with normalized assessment fields.
  */
-function assessDetail(record, binding, earlier, source) {
+function assessDetail(record, binding, earlier, sources) {
   const { detail, observedAt } = record;
-  if (detail.kind === "notice") return noticeDetail(record, source, binding);
+  if (detail.kind === "notice") return noticeDetail(record, sources, binding);
   if (detail.kind === "hardware" || detail.kind === "condition") return stationDetail(record, earlier, binding.now);
   if (detail.kind === "water") return waterObservation(detail, observedAt, binding.now);
   if (detail.kind === "forecast") return waterForecast(detail, observedAt, binding.now);
@@ -42,6 +42,6 @@ export function assessRecord(record, sources, binding, earlier) {
     observedAt: record.observedAt,
     confidence: choice(record.confidence, ["reported", "observed", "inferred", "unknown"], "confidence"),
     conflict: choice(record.conflict, ["unreviewed", "disputed", "undisputed"], "conflict"),
-    detail: Object.freeze(assessDetail(record, binding, earlier, source))
+    detail: Object.freeze(assessDetail(record, binding, earlier, sources))
   });
 }

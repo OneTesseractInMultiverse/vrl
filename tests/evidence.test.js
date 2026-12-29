@@ -313,3 +313,123 @@ test("a permit cannot bind a missing bypass endpoint", /**
   const scope = { kind: "bypass", name: "Upper path", from: "W1", to: "Missing" };
   assert.throws(evaluate.bind(null, notice, { scope }), /Missing explicit evidence target: Missing/);
 });
+
+const update = { ...source, id: "update", revision: "3", retrievedAt: context.at };
+const parkSources = [source, update];
+const seasonal = {
+  ...order, scope: { kind: "segment", from: "W1", to: "R1" }, wording: "Seasonal rule",
+  detail: { ...notice, measure: "closure", from: "2026-05-15T00:00:00-06:00", until: "2026-10-01T00:00:00-06:00" }
+};
+const independent = {
+  ...seasonal, id: "two", sourceId: "update", wording: "Separate recovery closure",
+  detail: { ...notice, measure: "closure", until: null }
+};
+
+test("Jasper pattern keeps a second order after the seasonal restriction ends", /**
+ * Evaluate two independent fictional records at a fixed December instant.
+ * @responsibility coordinator
+ * @returns {void} Checks both temporal states without inferring reopening.
+ */ () => {
+  const { records } = assess({ sources: parkSources, records: [seasonal, independent] });
+  assert.deepEqual([records[0].detail.window, records[1].detail.window], ["expired", "applicable"]);
+});
+
+test("a suspension can coexist with an otherwise applicable permit window and low flow", /**
+ * Preserve a weather suspension inspired by CapeNature independently of observations.
+ * @responsibility coordinator
+ * @returns {void} Ensures the suspension remains visible.
+ */ () => {
+  const suspension = { ...order, id: "storm", detail: { ...notice, measure: "suspension" } };
+  const low = { ...observation, id: "low", detail: { ...water, flow: "low" } };
+  const { records } = assess({ records: [order, low, suspension] });
+  assert.deepEqual([records[0].detail.window, records[1].detail.flow, records[2].detail.measure], ["applicable", "low", "suspension"]);
+});
+
+test("river tracing windows in alternating years do not silently repeat", /**
+ * Compare a dated Taiwanese park scheduling pattern with an intervening omitted year.
+ * @responsibility coordinator
+ * @returns {void} Checks expired and future windows in the gap year.
+ */ () => {
+  const records = [];
+  for (const year of [2027, 2029]) records.push({
+    ...order, id: String(year),
+    detail: { ...notice, activity: "river tracing", from: year + "-07-01T00:00:00+08:00", until: year + "-11-01T00:00:00+08:00" }
+  });
+  const evaluated = assess({ records }, { at: "2028-08-01T12:00:00+08:00", activity: "river tracing" });
+  assert.deepEqual([evaluated.records[0].detail.window, evaluated.records[1].detail.window], ["expired", "future"]);
+});
+
+for (const [moment, expected] of [["2026-09-30T23:59:59-06:00", "applicable"], ["2026-10-01T06:00:00Z", "expired"]]) {
+  test("local midnight boundary at " + moment, /**
+   * Use offsets supplied by the authority instead of the machine locale.
+   * @responsibility coordinator
+   * @returns {void} Verifies an exact half-open temporal boundary.
+   */ () => {
+    assert.equal(evaluate(seasonal.detail, {}, { at: moment }).window, expected);
+  });
+}
+
+test("missing local authority offset fails deterministically", /**
+ * Reject an ambiguous local wall-clock timestamp.
+ * @responsibility coordinator
+ * @returns {void} Checks the required zone error.
+ */ () => {
+  assert.throws(evaluate.bind(null, { ...notice, from: "2026-12-01T00:00:00" }), /offset/);
+});
+
+test("an open-ended notice can still be future dated", /**
+ * Preserve pending effect without assuming an end date.
+ * @responsibility coordinator
+ * @returns {void} Checks the pending state.
+ */ () => {
+  assert.equal(evaluate(independent.detail, {}, { at: "2025-01-01T00:00:00Z" }).window, "future");
+});
+
+test("an expired review does not erase a disputed indefinite closure", /**
+ * Keep freshness independent from a reported interval and conflict status.
+ * @responsibility coordinator
+ * @returns {void} Checks all three dimensions for one record.
+ */ () => {
+  const { records } = assess({ sources: parkSources, records: [independent] }, { at: water.reviewBy });
+  assert.deepEqual([records[0].detail.window, records[0].detail.freshness, records[0].conflict], ["applicable", "stale", "disputed"]);
+});
+
+test("unknown verification date stays unchecked", /**
+ * Distinguish missing verification from an expired interval.
+ * @responsibility coordinator
+ * @returns {void} Checks the explicit state.
+ */ () => {
+  assert.equal(evaluate({ ...notice, checkedAt: null }).freshness, "unchecked");
+});
+
+for (const [reason, at, expected] of [
+  ["withdrawn", context.at, "withdrawn"], ["superseded", context.at, "superseded"],
+  ["withdrawn", "2026-12-29T06:00:00Z", "applicable"]
+]) {
+  test("a correction only changes its own record when " + reason + " at " + at, /**
+   * Bind the revised source without replacing an unrelated restriction.
+   * @responsibility coordinator
+   * @returns {void} Checks the affected notice and the unaffected one.
+   */ () => {
+    const first = { ...order, detail: { ...notice, correction: { reason, at, sourceId: "update" } } };
+    const { records } = assess({ sources: parkSources, records: [first, independent] });
+    assert.deepEqual([records[0].detail.window, records[0].detail.correction.source.revision, records[1].detail.window], [expected, "3", "applicable"]);
+  });
+}
+
+test("reject a withdrawal with missing provenance", /**
+ * Corrections require an identified source.
+ * @responsibility coordinator
+ * @returns {void} Verifies the binding failure.
+ */ () => {
+  const correction = { reason: "withdrawn", at: context.at, sourceId: "missing" };
+  assert.throws(evaluate.bind(null, { ...notice, correction }), /correction source/);
+});
+
+test("an empty collection contains no synthesized permission", /**
+ * Preserve the absence of evidence as such.
+ * @responsibility coordinator
+ * @returns {void} Verifies the entire empty assessment.
+ */ () => {
+  assert.deepEqual(assess({ records: [] }), { ...context, evidenceRevision: "e1", records: [] });
+});

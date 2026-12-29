@@ -38,12 +38,14 @@ export type AuthorityNotice = Readonly<{
   kind: "notice"; jurisdiction: string; contact: string; activity: string; audience: EvidenceAudience | "all";
   force: "mandatory" | "advisory"; measure: "permit" | "limit" | "closure" | "suspension";
   condition: string; exceptions: string | null; checkedAt: EvidenceInstant | null; reviewBy: EvidenceInstant;
-  from: EvidenceInstant; until: EvidenceInstant;
+  from: EvidenceInstant; until: EvidenceInstant | null;
+  correction?: Readonly<{ reason: "withdrawn" | "superseded"; at: EvidenceInstant; sourceId: string }>;
 }>;
-export type AssessedNotice = AuthorityNotice & Readonly<{
+export type AssessedNotice = Omit<AuthorityNotice, "correction"> & Readonly<{
+  correction?: Readonly<{ reason: "withdrawn" | "superseded"; at: EvidenceInstant; source: EvidenceSource }>;
   freshness: "unchecked" | "future" | "stale" | "within-review-period";
   scopeMatch: "other-context" | "unresolved" | "same-context";
-  window: "future" | "applicable" | "expired";
+  window: "future" | "applicable" | "expired" | "withdrawn" | "superseded";
 }>;
 export type EvidenceDetail = AuthorityNotice | { readonly kind: "report" } | WaterObservation | WaterForecast | StationHardware | StationCondition;
 export type AssessedDetail = { readonly kind: "report" }
