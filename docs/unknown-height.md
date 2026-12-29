@@ -1,6 +1,6 @@
 # Explicit unknown rappel height
 
-A documented rappel can have no supplied physical height. Use the exact `height=unknown` declaration to preserve that uncertainty. Model revision 3 supports this on rappels; missing height is still an error. This is unreleased behavior intended for the next minor release.
+A documented rappel can have no supplied physical height. Use the exact `height=unknown` declaration to preserve that uncertainty. Model revision 3 supports this on rappels; missing height is still an error. Explicit unknown heights shipped in 0.3.0.
 
 ```vrl example=unknown-rappel-height kind=document
 route "Synthetic unknown height"

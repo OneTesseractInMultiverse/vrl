@@ -1,6 +1,6 @@
 # Explicit unknown rappel rope
 
-A source can document a measured drop without supplying a rope declaration. Use the exact `rope=unknown` value on that rappel. It preserves the missing information instead of inventing a length. This is a model-revision-2 feature intended for the next minor release; it is not available merely because a branch or manifest has changed.
+A source can document a measured drop without supplying a rope declaration. Use the exact `rope=unknown` value on that rappel. It preserves the missing information instead of inventing a length. This model-revision-2 feature shipped in 0.3.0.
 
 ```vrl example=unknown-rappel-rope kind=document
 route "Synthetic unknown rope"
@@ -25,7 +25,7 @@ Classic and soft-terrain diagrams display explicit declared-rope/unknown text; n
 
 Normalized-model revision **2** introduced this rope contract; current revision **3** also permits explicit unknown rappel height. Rappel `attributes.rope` changes from `Measurement` to `Measurement | "unknown"` (`RopeDeclaration`). AST values remain strings; model property names, known measurement records, traversal, layout and legacy summary fields are unchanged. The source grammar gains one scoped value, and diagnostic code `VRL_ROPE_LENGTH_UNKNOWN` is additive. Fully measured revision-1 fixtures retain their exact JSON and remain renderable.
 
-Persist the current model revision (3) in an application-owned envelope for newly compiled models. Retain the source. Readers must handle the sentinel explicitly; do not drop it, cast it to a number or feed revision-2 unknown ropes to a revision-1 reader. TypeScript consumers must narrow before accessing `.meters`. This union extension requires the next minor release before 1.0 and cannot be published as a patch. See [the public contract and migration](public-contracts.md#explicit-unknown-rope-model-revision-2).
+Persist the [current normalized model revision](public-contracts.md) in an application-owned envelope for newly compiled models. Retain the source. Readers must handle the sentinel explicitly; do not drop it, cast it to a number or feed revision-2 unknown ropes to a revision-1 reader. TypeScript consumers must narrow before accessing `.meters`. Before 1.0, a new union member requires a minor version increment. See [the public contract and migration](public-contracts.md#explicit-unknown-rope-model-revision-2).
 
 ## Decision and evidence
 

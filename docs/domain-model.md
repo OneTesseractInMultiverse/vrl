@@ -131,7 +131,7 @@ These are the implemented aggregate names in the current model revision. Descrip
 
 For the shared fictional canyon, the two rappel heights are 18 m and 12 m, declared ropes are 40 m and 30 m, and the only walk distance is 120 m. Its summaries are therefore `highestRappelMeters: 18`, `requiredRopeMeters: 40` and `totalDistanceMeters: 120`. It has no declared endpoint elevations.
 
-The additive `summarizeRouteMeasurements` helper exposes explicit measurement names, observation counts and null unknowns without replacing these legacy fields. See [summary meaning and provenance](route-summary.md) for its full contract and distance-conflict warning. Consumers must use the contract shipped in their installed version; this addition is scheduled for the next minor release.
+The additive `summarizeRouteMeasurements` helper exposes explicit measurement names, observation counts and null unknowns without replacing these legacy fields. See [summary meaning and provenance](route-summary.md) for its full contract and distance-conflict warning. Consumers must use the contract shipped in their installed version. The helper first shipped in 0.3.0.
 
 [Swimming](swimming.md) is explicit `type: "swim"` with optional metric distance, introduced in AST revision 2 / model revision 5. It uses existing nontechnical progression points and annotations without inferring a pool relationship, measured elevation or walking aggregate. Exhaustive consumers must handle the new discriminator.
 

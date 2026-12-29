@@ -1,6 +1,6 @@
 # Explicit jumps in an ordered canyon itinerary
 
-`jump [id] height=<positive metric|unknown>` records a supplied downward jump separately from pools, swimming and rope descent. Height is the vertical difference between departure and arrival, not horizontal range, pool depth or an inferred trajectory. This unreleased addition is intended for the next minor release; it does not prescribe a maneuver.
+`jump [id] height=<positive metric|unknown>` records a supplied downward jump separately from pools, swimming and rope descent. Height is the vertical difference between departure and arrival, not horizontal range, pool depth or an inferred trajectory. The jump statement shipped in 0.3.0 and records supplied facts without prescribing a maneuver.
 
 ```vrl example=explicit-jumps kind=document
 route "Synthetic jumps"

@@ -1,6 +1,6 @@
 # Accessible route descriptions and monochrome canyon rows
 
-VRL exposes complete ordered route facts as text, links that text to the SVG image, and offers monochrome soft-terrain rows. These are presentation features of this checkout for the next minor release; they do not change the DSL or persisted route model. The [fictional comparison gallery](assets/accessibility/index.html) uses the same two-rappel canyon in every mode.
+VRL exposes complete ordered route facts as text, links that text to the SVG image, and offers monochrome soft-terrain rows. These presentation features shipped in 0.3.0 without changing the DSL or persisted route model. The [fictional comparison gallery](assets/accessibility/index.html) uses the same two-rappel canyon in every mode.
 
 ## Readable monochrome output
 

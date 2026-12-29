@@ -1,6 +1,6 @@
 # Multiple inline diagrams
 
-SVG IDs belong to the containing document, not to an individual `<svg>` element. With the legacy `vrl-arrow` ID, two inline diagrams share a marker target even when they have different themes. VRL supports a caller-controlled `idPrefix` to give each diagram occurrence its own definitions and references.
+The option and fragment arguments shipped in 0.3.0. SVG IDs belong to the containing document, not to an individual `<svg>` element. With the legacy `vrl-arrow` ID, two inline diagrams share a marker target even when they have different themes. VRL supports a caller-controlled `idPrefix` to give each diagram occurrence its own definitions and references.
 
 ## Namespace contract
 
@@ -43,6 +43,6 @@ Fragments reference `<prefix>-arrow` but do not emit a marker definition. The co
 
 `tests/svg-identifiers.test.js` verifies local reference resolution across themes, every technical arrow, determinism, unchanged route facts, ownership, limits and malformed input. It exercises the real framework SSR components, fragment helpers, supplied states, and asynchronous SvelteKit load results with one assertion per test. Packed production consumers verify two same-route diagrams together, local marker references and paint, stable IDs and retained outer diagram containers across hydration, and namespace updates that leave the adjacent diagram unchanged. The contract permits the framework to recreate inner SVG nodes during hydration. Tests also record the deliberate duplicate-prefix behavior; they do not claim automatic page-wide collision detection.
 
-The option and fragment arguments are additive for the next minor release. The default prefix remains `vrl`. Title/description IDs now share this namespace, with `text` reserved for the adjacent HTML alternative; accessible metadata bytes change intentionally. Pages with multiple inline diagrams must adopt unique prefixes to remove their collisions; a standalone SVG embedded as an image has its own document scope. See the [API reference](api-reference.md) and [framework compatibility matrix](framework-compatibility.md).
+The default prefix remains `vrl`. Title/description IDs now share this namespace, with `text` reserved for the adjacent HTML alternative; accessible metadata bytes change intentionally. Pages with multiple inline diagrams must adopt unique prefixes to remove their collisions; a standalone SVG embedded as an image has its own document scope. See the [API reference](api-reference.md) and [framework compatibility matrix](framework-compatibility.md).
 
 The SVG references `<prefix>-title` and `<prefix>-description` through `aria-labelledby` and `aria-describedby`. `renderRouteText` uses `<prefix>-text`. Duplicate prefixes collide for all of these IDs, even if no arrow is present. See [complete descriptions](accessible-output.md).

@@ -14,6 +14,10 @@ This minor release brings the seven canonical `@subvertic/vrl-*` packages to ver
 - Verify release tags from protected main before checking out package sources. Publishing uses a manual dispatch and a branch-restricted npm environment. Local publication uses npm’s interactive authentication.
 - Bound diagnostic feedback and aggregate technical drawing output. Continuous soft-terrain and annotation label placement queries a vertical index; existing fixtures retain their layout.
 
+- Add `summarizeRouteMeasurements` with explicit declared rope maximum, recorded-walk sum, observation counts, declared totals and nullable unknowns. Deprecate ambiguous legacy rope/distance names while preserving all revision 1 model-summary fields and JSON.
+- Warn when a declared total distance is below recorded walk distances, using exact source-decimal comparison. Preserve both quantities; invalid fields suppress the comparison, and missing/equal/larger totals do not trigger false warnings.
+- Document aggregate provenance, partial information, net elevation versus total descent, and the compatibility policy. Add correctness/failure, packed typing, saved JSON and executable documentation checks without runtime dependencies.
+
 - Add explicit jumps with measured/unknown vertical height, scoped observations, downward ownership and bilingual schematic output without ladder rungs.
 - Publish AST revision 3 / model revision 8 migration, executable jump examples and narrow visual/accessible regression evidence.
 
@@ -82,10 +86,6 @@ This minor release brings the seven canonical `@subvertic/vrl-*` packages to ver
 
 - Configure npm publication through verified release tags, complete workspace and framework-consumer gates, isolated OIDC publishing, and manual validation/resume operations. Correct package repository metadata for provenance.
 - Separate release planning/preparation from publication. Add rollback for caught preparation failures and integrity-checked recovery from partial publication, with explicit correctness/failure tests and bootstrap guidance.
-
-- Add `summarizeRouteMeasurements` with explicit declared rope maximum, recorded-walk sum, observation counts, declared totals and nullable unknowns. Deprecate ambiguous legacy rope/distance names while preserving all revision 1 model-summary fields and JSON.
-- Warn when a declared total distance is below recorded walk distances, using exact source-decimal comparison. Preserve both quantities; invalid fields suppress the comparison, and missing/equal/larger totals do not trigger false warnings.
-- Document aggregate provenance, partial information, net elevation versus total descent, and the next-minor compatibility policy. Add correctness/failure, packed typing, saved JSON and executable documentation checks without runtime dependencies.
 
 - Extract all tagged VRL fences in repository documentation and verify complete documents, explicit fragments and deliberate failures against reviewed model, diagnostic and physical-geometry expectations. Source fingerprints and inventory checks reject stale or missing examples.
 - Make normative budget, numeric-range, enum-context and ID-prefix tables executable checks against domain policies. Document failure examples, trust/compatibility boundaries and the explicit progression needed by the measured metadata fragment.

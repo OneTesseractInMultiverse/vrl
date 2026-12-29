@@ -1,6 +1,6 @@
 # Explicit swimming in an ordered canyon itinerary
 
-Use `swim` to record swimming explicitly, independently of a pool feature. A swimming entry has its own identity and optional supplied metric distance. A pool's depth or `type=swimmer` never creates a swim entry. This is an unreleased, bounded addition intended for the next minor release.
+Use `swim` to record swimming explicitly, independently of a pool feature. A swimming entry has its own identity and optional supplied metric distance. A pool's depth or `type=swimmer` never creates a swim entry. Explicit swimming shipped in 0.3.0.
 
 ```vrl example=explicit-swimming kind=document
 route "Synthetic aquatic itinerary"
