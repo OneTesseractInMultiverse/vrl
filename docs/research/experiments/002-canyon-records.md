@@ -64,3 +64,16 @@ The executable cases are newly authored synthetic examples under the repository 
 | `{id:"L",kind:"slide",label:"Toboggan",from:"A",to:"P",length:9,drop:null}` | “L is a slide from A to P. Path 9 m. Drop unknown.” |
 
 **Decision.** Keep length, positive vertical height and landing identity independent. Reject nonmetric units, a height exceeding measured path length and wrong or missing pool targets. Defer production grammar pending permitted field cases and comprehension tests. Existing notes, jumps and depth observations would remain unchanged. No inference about landing conditions is supported.
+
+## Independent traverses · #149
+
+The [UIAA overview](https://www.theuiaa.org/canyoning-handbook/) separates negotiating obstacles from other parts of progression. This comparison uses synthetic access and station points. A legacy `traverse=12m` field on a rappel stores one length. It identifies neither endpoint. A note naming an access trail T and two stations S1 and S2 preserves text but cannot reject an absent station.
+
+```text
+T ── X, 12 m, change unknown ──→ S1 ── Y, length unknown, −1 m ──→ S2
+                                                                   ↓ R
+```
+
+In ordered text, X crosses from T to S1 on the approach to R. It has a 12 m path and unknown elevation change. Y runs east from S1 to S2, descends 1 m and has unknown path length. Both can carry independently declared exposure and direction. Distances are positive path meters. Signed elevation change is arrival minus departure in meters. A declared zero elevation change is distinct from absence.
+
+**Decision.** Test explicit movement owners separately. Reject duplicate ordered pairs, duplicate IDs, unsupported units, missing locations and changes exceeding measured length. This bounded rule excludes repeated passages. The attribute control has identical movement and totals with and without that metric. Defer a new keyword until evidence warrants revising the element union, traversal, layout and accessible output. Preserve legacy attributes without automatic expansion.

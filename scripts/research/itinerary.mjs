@@ -205,3 +205,30 @@ export function slideMovement(input, features) {
   if (length !== null && drop !== null && drop > length) throw new RangeError("Drop exceeds path");
   return { id: input.id, kind: "slide", label: input.label, from: input.from, to: input.to, length, drop };
 }
+
+/**
+ * Normalize independent traverses along named points without reinterpreting existing attribute lengths.
+ * @responsibility computation
+ * @param {Object[]} records - Distinct authored traverses, each with path length and signed elevation change.
+ * @param {Object[]} points - Explicitly identified endpoints, including stations where applicable.
+ * @returns {Object[]} Ordered movement records retaining unknowns, declared direction and exposure.
+ * @throws {RangeError} An ID, endpoint, ordered pair or measurement violates the bounded candidate.
+ */
+export function traverseMovements(records, points) {
+  indexRecords(records);
+  const targets = indexRecords(points);
+  const used = new Set();
+  const result = [];
+  for (const record of records) {
+    const { id, from, to } = record;
+    if (!targets.has(from) || !targets.has(to) || from === to) throw new RangeError("Invalid traverse endpoints");
+    const pair = JSON.stringify([from, to]);
+    if (used.has(pair)) throw new RangeError("Duplicate movement");
+    used.add(pair);
+    const distance = metric(record.length);
+    const delta = metric(record.change, true);
+    if (distance !== null && delta !== null && Math.abs(delta) > distance) throw new RangeError("Change exceeds path");
+    result.push({ id, kind:"traverse", from, to, distance, delta, direction:record.direction ?? null, exposure:record.exposure ?? null });
+  }
+  return result;
+}

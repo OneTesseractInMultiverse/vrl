@@ -179,3 +179,44 @@ test("a prose slide never creates a second drop", /**
   const result = compileRoute("route Control\njump J height=4m\nnote Optional slide L");
   assert.equal(result.model.traversal.segments.length, 1);
 });
+
+import { traverseMovements } from "../scripts/research/itinerary.mjs";
+
+const accessPoints = [{ id:"T", kind:"trail" }, { id:"S1", kind:"station" }, { id:"S2", kind:"station" }];
+const access = { id:"X", from:"T", to:"S1", length:{ unit:"m", value:12 }, change:null, exposure:"high" };
+const between = { id:"Y", from:"S1", to:"S2", length:null, change:{ unit:"m", value:-1 }, direction:"east" };
+test("access and station traverses keep independent measured axes", /**
+ * Verify authored movement ownership including missing direction, distance or elevation change.
+ * @responsibility coordinator
+ * @returns {void} Completes on exact matching of the independently specified itinerary.
+ */ () => {
+  assert.deepEqual(traverseMovements([access, between], accessPoints), [
+    { id:"X", kind:"traverse", from:"T", to:"S1", distance:12, delta:null, direction:null, exposure:"high" },
+    { id:"Y", kind:"traverse", from:"S1", to:"S2", distance:null, delta:-1, direction:"east", exposure:null }
+  ]);
+});
+for (const [name, change, message] of [
+  ["duplicate movement", { ...access, id:"Other" }, "Duplicate movement"],
+  ["unresolved", { ...between, to:"Elsewhere" }, "Invalid traverse endpoints"],
+  ["unsupported units", { ...between, change:{ unit:"ft", value:2 } }, "Invalid metric"],
+  ["impossible change", { ...between, length:{ unit:"m", value:0.5 } }, "Change exceeds path"]
+]) {
+  test("independent traverse rejects " + name, /**
+   * Verify that distinct identifiers cannot mask duplicate, unresolved or inconsistent records.
+   * @responsibility coordinator
+   * @returns {void} Completes on the documented validation error.
+   */ () => {
+    assert.throws(traverseMovements.bind(null, [access, change], accessPoints), { name:"RangeError", message });
+  });
+}
+test("the existing traverse attribute does not create a new movement or walk total", /**
+ * Compare current normalized movement and totals with an equivalent control missing only the attribute.
+ * @responsibility coordinator
+ * @returns {void} Completes when the legacy metric remains attached to its rappel alone.
+ */ () => {
+  const source = "route Test\nrappel R height=4m rope=9m";
+  const plain = compileRoute(source).model;
+  const marked = compileRoute(source + " traverse=12m").model;
+  assert.deepEqual([marked.elements[0].attributes.traverse.meters, marked.summary, marked.traversal],
+    [12, plain.summary, plain.traversal]);
+});
