@@ -68,13 +68,31 @@ function detailLines(detail) {
 }
 
 /**
+ * Expose reference keys, affected hazard IDs and unresolved operator reviews without copying controlled contents.
+ * @responsibility computation
+ * @param {Object} operator - Authorized references and outstanding categories.
+ * @returns {string[]} Readable lines to accompany the operator's hazard list.
+ */
+function operatorLines(operator) {
+  const lines = ["", "Operator references. Confirm current documents in the controlled system."];
+  for (const category of operator.missing) lines.push("Missing reference: " + category);
+  for (const item of operator.references) {
+    lines.push(`${item.category} ${item.id} · ${item.revision} · ${item.locator ?? "missing"}`,
+      `hazards: ${item.hazardIds.join(", ") || "no linked IDs"} · route ${item.routeRevision} · evidence ${item.evidenceRevision} · review by ${item.reviewBy}`);
+    for (const warning of item.warnings) lines.push("Review: " + warning);
+  }
+  return lines;
+}
+
+/**
  * Build the complete plain-text evidence supplement. The host is responsible for escaping and pagination at its output boundary.
  * @responsibility coordinator
  * @param {Object} assessment - Evidence selected for this edition only.
  * @param {Object} stamp - Publication metadata and freshness.
+ * @param {Object|null} operator - Authorized operator links only, absent in other editions.
  * @returns {string} Ordered UTF-8-compatible text with no markup or external resources.
  */
-export function editionText(assessment, stamp) {
+export function editionText(assessment, stamp, operator) {
   const lines = [
     `${stamp.publisher} · ${assessment.activity} · ${assessment.audience} edition`,
     `Route revision: ${assessment.routeRevision} · evidence revision: ${assessment.evidenceRevision}`,
@@ -89,5 +107,6 @@ export function editionText(assessment, stamp) {
       `Observed: ${row.observedAt ?? "unknown"} · ${row.confidence} · ${row.conflict}`,
       ...detailLines(row.detail), "Source: " + citation(row.source));
   }
+  if (operator) lines.push(...operatorLines(operator));
   return lines.join("\n");
 }

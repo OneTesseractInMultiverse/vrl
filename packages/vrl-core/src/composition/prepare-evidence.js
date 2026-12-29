@@ -1,5 +1,6 @@
 import { assessRouteEvidence } from "../application/assess-evidence.js";
 import { editionPermitted, editionStamp } from "../domain/evidence/edition.js";
+import { operatorReview } from "../domain/evidence/operator.js";
 import { editionText } from "../adapters/evidence/edition-text.js";
 
 /**
@@ -16,8 +17,9 @@ export function prepareEvidenceEdition(result, snapshot, context, policy) {
   if (!editionPermitted(result, snapshot, context, policy)) return null;
   const assessment = assessRouteEvidence(result, snapshot, context);
   const stamp = editionStamp(context);
+  const operator = operatorReview(result, snapshot, assessment);
   return Object.freeze({
     routeRevision: assessment.routeRevision, evidenceRevision: assessment.evidenceRevision,
-    ...stamp, exportedAt: context.at, text: editionText(assessment, stamp)
+    ...stamp, operator, exportedAt: context.at, text: editionText(assessment, stamp, operator)
   });
 }

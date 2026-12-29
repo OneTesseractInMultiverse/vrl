@@ -16,3 +16,4 @@ const edition = prepareEvidenceEdition(result, snapshot, {
 // @ts-expect-error A withheld edition must be handled before release.
 edition.text;
 const printable: string | undefined = edition?.text;
+const missingDocument: string | undefined = edition?.operator?.missing[0];

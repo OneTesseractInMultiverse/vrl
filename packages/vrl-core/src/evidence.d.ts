@@ -62,6 +62,15 @@ export interface EvidenceRecord {
   readonly conflict: "unreviewed" | "disputed" | "undisputed";
   readonly detail: EvidenceDetail;
 }
+export type OperatorCategory = "briefing" | "procedure" | "emergency";
+export type OperatorDocument = Readonly<{
+  id: string; category: OperatorCategory; revision: string; locator: string | null;
+  routeRevision: string; evidenceRevision: string; reviewBy: EvidenceInstant; hazardIds: readonly string[];
+}>;
+export type OperatorReview = Readonly<{
+  missing: readonly OperatorCategory[];
+  references: readonly (OperatorDocument & { readonly warnings: readonly string[] })[];
+}>;
 /** Application input port. An adapter supplies one immutable snapshot for the selected route revision. */
 export interface EvidenceSnapshot {
   readonly version: 1;
@@ -69,6 +78,7 @@ export interface EvidenceSnapshot {
   readonly evidenceRevision: string;
   readonly sources: readonly EvidenceSource[];
   readonly records: readonly EvidenceRecord[];
+  readonly operatorDocuments?: readonly OperatorDocument[];
 }
 export interface AssessedRecord extends Omit<EvidenceRecord, "sourceId" | "detail"> {
   readonly detail: AssessedDetail;
@@ -95,5 +105,6 @@ export interface EvidencePolicy {
 export type EvidenceEdition = Readonly<{
   routeRevision: string; evidenceRevision: string; exportedAt: EvidenceInstant; publisher: string; contact: string;
   reviewedAt: EvidenceInstant | null; reviewBy: EvidenceInstant; refreshFailed: boolean;
+  operator: OperatorReview | null;
   reviewStatus: "unchecked" | "future" | "stale" | "within-review-period"; text: string;
 }>;

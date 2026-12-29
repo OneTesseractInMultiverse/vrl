@@ -542,3 +542,97 @@ test("a private reader can receive a reviewed restricted edition", /**
  */ () => {
   assert.match(publish({}, { audience: "private" }, { ...reviewed, visibility: "restricted" }).text, /private edition/);
 });
+
+const operatorSource = "route Operator\nhazard H1 type=siphon severity=high note=\"At inlet\"\nexit";
+const operatorRoute = compileRoute(operatorSource);
+const operatorDocuments = [];
+for (const category of ["briefing", "procedure", "emergency"]) {
+  operatorDocuments.push({
+    id: "internal-" + category, category, locator: "vault/" + category, revision: "v3",
+    routeRevision: "r1", evidenceRevision: "e1", reviewBy: water.reviewBy, hazardIds: ["H1"]
+  });
+}
+
+/**
+ * Exercise the operator channel with an independently reviewed source and controlled lookup references.
+ * @responsibility coordinator
+ * @param {Array|undefined} documents - Controlled reference metadata for the synthetic operator.
+ * @param {string} [audience] - Authorized edition type.
+ * @param {Object} [compiled] - Alternate route fixture for ownership checks.
+ * @returns {Object} Edition carrying only authorized references.
+ */
+function operatorEdition(documents, audience = "operator", compiled = operatorRoute) {
+  return prepareEvidenceEdition(compiled, { ...snapshot, records: [], operatorDocuments: documents },
+    { ...context, ...publication, audience }, { ...reviewed, approvedSource: compiled.ast.source });
+}
+
+test("reviewed operator references retain the controlled revision and explicit hazard link", /**
+ * Verify readable text from controlled metadata only.
+ * @responsibility coordinator
+ * @returns {void} Checks revision, location and link.
+ */ () => {
+  assert.match(operatorEdition(operatorDocuments).text, /briefing internal-briefing · v3 · vault\/briefing.*\nhazards: H1/);
+});
+
+for (const audience of ["public", "private"]) {
+  test("controlled references remain absent in the " + audience + " edition", /**
+   * Ensure the caller cannot expose the protected channel through a nonoperator audience.
+   * @responsibility coordinator
+   * @returns {void} Compares outputs with and without protected references.
+   */ () => {
+    assert.deepEqual(operatorEdition(operatorDocuments, audience), operatorEdition(undefined, audience));
+  });
+}
+
+test("an operator edition without references names all missing categories", /**
+ * Record missing references without asserting the presence of a plan.
+ * @responsibility coordinator
+ * @returns {void} Checks the missing list.
+ */ () => {
+  assert.deepEqual(operatorEdition(undefined).operator.missing, ["briefing", "procedure", "emergency"]);
+});
+
+for (const [scenario, changes, expected] of [
+  ["missing controlled link", { locator: null }, /link missing/],
+  ["new route", { routeRevision: "old" }, /route changed/],
+  ["revised hazard evidence", { evidenceRevision: "old" }, /evidence changed, review linked hazards/],
+  ["overdue plan", { reviewBy: context.at }, /review overdue/],
+  ["route-wide plan", { hazardIds: [] }, /hazards: no linked IDs/]
+]) {
+  test("operator text flags " + scenario, /**
+   * Retain the reason for re-review in the accessible result.
+   * @responsibility coordinator
+   * @returns {void} Checks one independent review flag.
+   */ () => {
+    assert.match(operatorEdition([{ ...operatorDocuments[2], ...changes }]).text, expected);
+  });
+}
+
+test("operator references cannot include participant data", /**
+ * Only reference fields survive projection.
+ * @responsibility coordinator
+ * @returns {void} Checks every emitted channel.
+ */ () => {
+  const item = { ...operatorDocuments[0], participants: ["Private name"], body: "Controlled plan" };
+  assert.deepEqual(operatorEdition([item]), operatorEdition([operatorDocuments[0]]));
+});
+
+test("generated hazard identifiers cannot carry an operator briefing", /**
+ * Prevent a new unnamed hazard from silently changing a control's target.
+ * @responsibility coordinator
+ * @returns {void} Checks the unresolved target error.
+ */ () => {
+  const compiled = compileRoute("route Operator\nhazard type=rockfall");
+  assert.throws(operatorEdition.bind(null, operatorDocuments, "operator", compiled), /operator hazard target/);
+});
+
+test("operator documents have a bounded combined reference budget", /**
+ * Exercise the aggregate cap across records with valid individual lists.
+ * @responsibility coordinator
+ * @returns {void} Checks the combined failure.
+ */ () => {
+  const compiled = compileRoute("route Operator\nhazard H1 type=rockfall\nhazard H2 type=siphon");
+  const records = [];
+  for (let i = 0; i < 513; i++) records.push({ ...operatorDocuments[0], id: "doc" + i, hazardIds: ["H1", "H2"] });
+  assert.throws(operatorEdition.bind(null, records, "operator", compiled), /Too many operator/);
+});
