@@ -65,3 +65,5 @@ The initial research cycle finishes only after a source-backed language/model co
 [Experiment 003](experiments/003-davis-unknowns.md) records the completed bounded Davis comparison for #162. Explicit unknowns improve measurement fidelity. The provisional transcription remains unsuitable for publication.
 
 [Acquisition register](experiments/004-acquisition.md) records #163, the new blind commitments, preliminary case inventory and limits. Independent review is pending. Do not evaluate the reserved material during design.
+
+[Screen-reader trial](experiments/005-reader-trial.md) prepares #165 with two languages and four presentations. Human sessions, application updates and repairs remain pending.
