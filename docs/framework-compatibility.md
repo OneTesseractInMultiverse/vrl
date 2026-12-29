@@ -10,7 +10,7 @@ The minimum profile tests the supported Node and framework floors. The build too
 | Minimum full application | 22.17.0 | 18.0.0 | 5.57.1 | 3.1.1 | 8.4.4 / 7.3.1 | 6.0.6 |
 | Current application, LTS runtime | 24.21.0 | 19.3.0 | 5.59.2 | 3.4.1 | 8.4.0 / 7.3.2 | 6.0.6 |
 | Current application, current runtime | 26.10.0 | 19.3.0 | 5.59.2 | 3.4.1 | 8.4.0 / 7.3.2 | 6.0.6 |
-| Workspace quality gate | 25.0.0, 26.10.0 | 18.3.1 | 5.57.1 | Helpers and component | — | — |
+| Workspace quality gate | 25.0.0, 26.10.0 | 19.3.1 | 5.60.2 | Helpers and component | — | — |
 
 Each profile pins its direct dependencies and commits a lockfile. The full applications use TypeScript 6.0.3, esbuild 0.28.2 and Playwright 1.63.0. Update the manifest and lock together, and verify the exact combinations above when changing a dependency.
 

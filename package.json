@@ -6,11 +6,11 @@
   "description": "Vertical Route Language monorepo for parsing, validating, normalizing, and rendering technical route documents.",
   "license": "MIT",
   "author": {
-    "name": "Pedro Guzmán"
+    "name": "Pedro Guzm\u00e1n"
   },
   "maintainers": [
     {
-      "name": "Pedro Guzmán"
+      "name": "Pedro Guzm\u00e1n"
     }
   ],
   "homepage": "https://github.com/OneTesseractInMultiverse/vrl#readme",
