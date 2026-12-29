@@ -87,3 +87,49 @@ for (const [name, path, branch, reason] of [
     assert.throws(rejoiningPath.bind(null, path, branch), { name:"RangeError", message:reason });
   });
 }
+
+import { escapeRecord, escapeText } from "../scripts/research/itinerary.mjs";
+
+const points = [
+  { id:"Trail", kind:"junction", phase:"approach" }, { id:"P", kind:"junction", phase:"canyon" },
+  { id:"W", kind:"terminal", notice:"N2" }, { id:"A", kind:"continuation" }
+];
+const account = { from:"Trail", source:"S1", status:"reported", text:"Unmapped spur" };
+const terminal = { from:"P", to:"W", source:"S2", status:"documented" };
+for (const [language, expected] of [
+  ["en", ["Trail · Unverified report: Unmapped spur [S1]", "P · Escape to W [S2] · Notice N2"]],
+  ["es", ["Trail · Informe sin verificar: Unmapped spur [S1]", "P · Escape a W [S2] · Aviso N2"]]
+]) {
+  test("two escape reports retain order and separate access evidence in " + language, /**
+   * Exercise a reported approach junction and a documented canyon destination.
+   * @responsibility coordinator
+   * @returns {void} Completes after comparing the independent translation inventory.
+   */ () => {
+    assert.deepEqual(escapeText([escapeRecord(account, points), escapeRecord(terminal, points)], language), expected);
+  });
+}
+test("a documented exit remains outside the ordinary itinerary", /**
+ * Verify that attaching an exit does not add any movement to the chosen path.
+ * @responsibility coordinator
+ * @returns {void} Finishes when selected route totals stay unchanged.
+ */ () => {
+  const path = rejoiningPath(spine, bypass);
+  assert.deepEqual(pathTotals({ ...path, escapes:[escapeRecord(terminal, points)] }),
+    { ids:["Approach","Drop","Swim","Return"], distance:26, delta:-3, warnings:[] });
+});
+for (const [name, report, inventory, issue] of [
+  ["absent destination", { ...terminal, to:"X" }, points, "Expected a terminal destination"],
+  ["ambiguous destination", terminal, [...points, points[2]], "Invalid or duplicate ID"],
+  ["cycle", { ...terminal, to:"Trail" }, points, "Expected a terminal destination"],
+  ["row continuation", { ...terminal, from:"A" }, points, "Unknown junction"],
+  ["missing evidence", { ...terminal, source:"" }, points, "Missing source"],
+  ["asserted unverified destination", { ...account, to:"W" }, points, "Expected a literal report"]
+]) {
+  test("escape rejects " + name, /**
+   * Detect false equivalence between source reports, visual labels and resolved exits.
+   * @responsibility coordinator
+   * @returns {void} Completes on the specified reject state.
+   */ () => {
+    assert.throws(escapeRecord.bind(null, report, inventory), { name:"RangeError", message:issue });
+  });
+}

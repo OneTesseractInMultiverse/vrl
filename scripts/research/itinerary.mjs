@@ -127,3 +127,46 @@ export function pathTotals(path) {
   }
   return totals;
 }
+
+/**
+ * Associate one evidenced escape with a route junction, keeping unresolved reports literal.
+ * @responsibility computation
+ * @param {Object} report - Source reference, status, explicit origin and optional asserted terminal destination.
+ * @param {Object[]} points - Independently identified junctions and external destinations, excluding display markers.
+ * @returns {Object} Documentary escape with origin phase and independent notice reference, never inferred availability.
+ * @throws {RangeError} A record lacks evidence, uses an ambiguous or wrong-kind endpoint or asserts a cycle.
+ */
+export function escapeRecord(report, points) {
+  const byId = indexRecords(points);
+  const start = byId.get(report.from);
+  if (start?.kind !== "junction") throw new RangeError("Unknown junction");
+  if (!report.source?.trim()) throw new RangeError("Missing source");
+  if (report.status === "reported") {
+    if (report.to != null || !report.text?.trim()) throw new RangeError("Expected a literal report");
+    return { ...report, phase: start.phase, to:null, notice:null };
+  }
+  if (report.status !== "documented") throw new RangeError("Unknown evidence state");
+  const target = byId.get(report.to);
+  if (target?.kind !== "terminal") throw new RangeError("Expected a terminal destination");
+  return { ...report, phase: start.phase, notice:target.notice ?? null };
+}
+
+/**
+ * Project escape records in authored order, separating a cited destination from an unresolved account.
+ * @responsibility computation
+ * @param {Object[]} records - Valid documentary escapes with exact endpoint and source IDs.
+ * @param {string} language - English or Spanish presentation.
+ * @returns {string[]} Lines retaining a status, source, and distinct destination notice when supplied.
+ */
+export function escapeText(records, language) {
+  const words = language === "es"
+    ? { terminal:"Escape a", account:"Informe sin verificar", notice:"Aviso" }
+    : { terminal:"Escape to", account:"Unverified report", notice:"Notice" };
+  const lines = [];
+  for (const record of records) {
+    const destination = record.to === null ? words.account + ": " + record.text : words.terminal + " " + record.to;
+    const notice = record.notice === null ? "" : " · " + words.notice + " " + record.notice;
+    lines.push(record.from + " · " + destination + " [" + record.source + "]" + notice);
+  }
+  return lines;
+}

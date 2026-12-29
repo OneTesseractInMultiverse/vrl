@@ -37,3 +37,17 @@ The main path walks to A, descends to P, swims to B and returns to End. Shelf de
 | Shelf with missing elevation | Approach, Shelf, Return | 37 m | Unknown, flagged on Shelf |
 
 **Decision.** A single forward replacement interval preserves ordinary order and avoids doubling the skipped movements. Reject disconnected segments, repeated IDs, isolated departures, unresolved destinations and backwards or self links before selection. Keep overlapping branches and loops outside this candidate. Defer syntax until an independently documented bypass tests the single-interval assumption.
+
+## Terminal escapes · #147
+
+The [Garganta Verde visitor notice](https://www.juntadeandalucia.es/medioambiente/portal/web/ventanadelvisitante/detalle-buscador-mapa/-/asset_publisher/Jlbxh2qB3NwR/content/la-garganta-verde/255035) illustrates why an exit and a descent may have independent notices. Its changing contents supply no access decision for these synthetic examples.
+
+```text
+Trail → A → P → B → End
+  ?         ↘ W [S2] · notice N2
+ [S1]
+```
+
+Ordered text preserves two reports. S1 reports an unmapped spur at Trail on the approach. It has no resolved destination. S2 identifies a terminal escape from P in the canyon to W, associated with notice N2. English labels are “Unverified report” and “Escape to W”. Spanish uses “Informe sin verificar” and “Escape a W”. S1 and S2 are fictional document IDs.
+
+**Decision.** Keep the named origin, its phase, source ID, status and one of literal report or explicit destination. A documented connection establishes identity only. Neither an unresolved account nor a documented exit affects ordinary totals or proves current availability. Reject missing sources, duplicate destinations, cycles, dangling links and continuation markers. Defer escape travel distances, route selection and public syntax. The two phases need separate record owners, while a terminal destination needs independent access evidence.
