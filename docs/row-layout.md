@@ -77,3 +77,20 @@ and round only those values to the nearest whole metre. A computed
 intermediate numbers with no recorded source. Continuous views and accessible
 route descriptions omit interpolated elevations entirely and retain authored
 measurements. A missing endpoint produces no intermediate elevation profile.
+
+### Pairing model and geometry
+
+Use `createDiagramState(source, options)` for a single coordinated result. For
+low-level rendering, pass `result.model` and `result.layout` from the **same**
+successful `compileRoute` call to `computeTopoScene` or `renderTopoSvg`. Treat
+both as immutable. Recompile after an edit. Saving and reloading the two JSON
+values separately is supported. Object key order and parser positions do not
+affect equality. The order of stages and redirections does.
+
+Both flows reject mismatched revisions with a `RangeError` before returning a
+scene or SVG. Matching IDs and heights alone are insufficient. The renderer
+checks owner fields, profile endpoints, traversal boundaries, segment direction
+and deltas, and each copy attached to nodes, points and segments. Continuous
+layouts may omit their optional points projection. This is a correspondence
+check, not a substitute for validating source or guarding against shared
+objects modified in place.

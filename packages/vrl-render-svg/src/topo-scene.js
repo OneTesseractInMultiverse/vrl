@@ -1,4 +1,5 @@
 import { describeRoute } from "./route-description.js";
+import { requireMatchingLayout } from "./layout-match.js";
 import { computeRowScene } from "./row-scene.js";
 import { contourObstacles } from "./annotation-icons.js";
 import { prepareSoftTerrain, prepareSoftPools } from "./soft-terrain-geometry.js";
@@ -30,6 +31,7 @@ export function computeTopoScene(route, layout, options = {}) {
   validateRenderLayout(layout);
   requireTechnicalDrawingBudget(layout.segments);
   if (options.flow === "rows") return computeRowScene(route, layout, options);
+  requireMatchingLayout(route, layout, false);
   const language = resolveRenderLanguage(options);
   const style = options.style ?? "classic";
   const terrain = style === "soft-terrain" ? prepareSoftTerrain(layout) : null;

@@ -319,3 +319,77 @@ test("inconsistent technical motion supplies no estimated workaround", /**
   const result = compileRoute("route Synthetic\nmetadata entrance_elevation=100m exit_elevation=80m\nrappel height=10m rope=20m");
   assert.equal(result.diagnostics[0].code, "VRL_GEOMETRY_ELEVATIONS_INCONSISTENT");
 });
+
+const original = "route Synthetic\nrappel R1 height=10m rope=20m station=left redirection=1m:left stages=1m+9m";
+const oldDocument = compileRoute(original);
+for (const options of [{ style: "soft-terrain" }, rows]) {
+  const mode = options.flow ?? "continuous";
+  for (const [from, to] of [["rope=20m", "rope=40m"], ["station=left", "station=right"],
+    ["1m:left", "8m:right"], ["1m+9m", "8m+2m"], ["rope=20m", "rope=20m flow=high"]]) {
+    test(`${mode} rejects stale ${from} before drawing`, /**
+     * Hold owner, height and geometry fixed while editing one authored fact.
+     * @responsibility coordinator
+     * @returns {void} Completes once incompatible model and layout pairs are rejected.
+     */ () => {
+      const current = compileRoute(original.replace(from, to));
+      assert.throws(/**
+       * Submit incompatible revisions through the public renderer.
+       * @responsibility coordinator
+       * @returns {string} Returns output only if the mismatch goes undetected.
+       */ () => renderTopoSvg(current.model, oldDocument.layout, options), /match its facts/);
+    });
+  }
+  test(`${mode} preserves independently reloaded pairs and attribute order does not matter`, /**
+   * Verify that dictionary ordering and distinct object graphs cannot invalidate a compatible revision.
+   * @responsibility coordinator
+   * @returns {void} Completes after comparing standalone SVG bytes.
+   */ () => {
+    const { model, layout } = oldDocument;
+    const copy = JSON.parse(JSON.stringify(model));
+    copy.elements[0].attributes = Object.fromEntries(Object.entries(copy.elements[0].attributes).reverse());
+    assert.equal(renderTopoSvg(copy, JSON.parse(JSON.stringify(layout)), options), renderTopoSvg(model, layout, options));
+  });
+  for (const part of ["point", "segment", "endpoint", "coordinates"]) {
+    test(`${mode} rejects a stale ${part} even with matching nodes`, /**
+     * Detect conflicting copies attached only to geometry, independent of node content.
+     * @responsibility coordinator
+     * @returns {void} Completes once a hidden geometry-only change fails.
+     */ () => {
+      const layout = JSON.parse(JSON.stringify(oldDocument.layout));
+      const section = layout.segments[0];
+      if (part === "coordinates") section.start.x++;
+      else (part === "point" ? layout.points[0] : part === "segment" ? section : section.start).element.attributes.station = "right";
+      assert.throws(/**
+       * Pass a detached geometry edit to the public renderer.
+       * @responsibility coordinator
+       * @returns {string} Returns output only if the mismatch goes undetected.
+       */ () => renderTopoSvg(oldDocument.model, layout, options), /ownership/);
+    });
+  }
+}
+test("equal total change does not permit stale endpoint elevations", /**
+ * Distinguish profiles with identical technical heights and shifted datums.
+ * @responsibility coordinator
+ * @returns {void} Completes once the incompatible elevation profile is rejected.
+ */ () => {
+  const current = compileRoute(`route Synthetic\n${elevations.replace("100m", "110m").replace("80m", "90m")}`);
+  assert.throws(/**
+   * Attempt to render the current model against the earlier elevation datum.
+   * @responsibility coordinator
+   * @returns {string} Returns output only if the mismatch goes undetected.
+   */ () => renderTopoSvg(current.model, profile.layout, rows), /elevations must match/);
+});
+
+test("detached node positions must match the physical projection", /**
+ * Reject detached marker positions that contradict the corresponding route point.
+ * @responsibility coordinator
+ * @returns {void} Completes once split geometry cannot reach SVG.
+ */ () => {
+  const layout = JSON.parse(JSON.stringify(oldDocument.layout));
+  layout.nodes[0].x++;
+  assert.throws(/**
+   * Submit a stale detached node position.
+   * @responsibility coordinator
+   * @returns {string} Returns output only if the mismatch goes undetected.
+   */ () => renderTopoSvg(oldDocument.model, layout), /coordinates or elevations disagree/);
+});
