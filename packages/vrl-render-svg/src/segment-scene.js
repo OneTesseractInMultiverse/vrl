@@ -8,34 +8,37 @@ import {
 } from "./presentation.js";
 
 /**
- * Require canonical positioned segments and prepare them in traversal order for the chosen style.
+ * Prepare a new scene entry per positioned segment, preserving traversal order and ownership.
  * @responsibility coordinator
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy.
- * @param {string} style - Renderer style, classic or soft-terrain; does not alter route facts; defaults to "classic".
- * @returns {Array} The result returned by layout.segments.map.
- * @throws {TypeError} An input does not satisfy the required type or shape.
+ * @param {Object} layout - Compiler layout with canonical segments and endpoints in SVG drawing units.
+ * @param {string} language - Language for redirection labels and accessibility text.
+ * @param {string} style - Classic by default. Soft terrain also checks the direction of technical movement.
+ * @returns {Array} Connection paths and technical records, empty for a layout with no segments.
+ * @throws {TypeError} Canonical segments are missing or a technical path coordinate is nonnumeric.
+ * @throws {RangeError} A technical path coordinate is nonfinite or soft terrain contradicts traversal.
  */
 export function prepareRouteSegments(layout, language, style = "classic") {
   if (!Array.isArray(layout.segments)) {
     throw new TypeError("Route rendering requires layout.segments; recompute the layout with computeVerticalLayout.");
   }
   return layout.segments.map(/**
-   * Apply prepareRouteSegment to the supplied arguments; retain the callee's return and failure behavior.
-   * @responsibility computation
-   * @param {Object} segment - Canonical or positioned route segment retaining its technical owner and direction.
-   * @returns {unknown} The result returned by prepareRouteSegment.
+   * Use the same language and style for every segment. A failed segment aborts the entire scene.
+   * @responsibility coordinator
+   * @param {Object} segment - One positioned traversal step, with a null owner for a connection.
+   * @returns {Object} Connection or technical scene entry for this step.
    */ (segment) => prepareRouteSegment(segment, language, style));
 }
 
 /**
- * Select connection or technical preparation and validate soft-style direction before computing its shape.
- * Classic jumps use a direct path without ladder rungs; curves remain schematic in soft terrain.
+ * Keep connections separate from measured events. Classic jumps always take a direct path.
+ * Validate soft terrain direction before preparing technical paths, regardless of the declared shape.
  * @responsibility coordinator
- * @param {Object} segment - Canonical or positioned route segment retaining its technical owner and direction.
- * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy.
- * @param {string} style - Renderer style, classic or soft-terrain; does not alter route facts.
- * @returns {unknown} A record containing kind, path, start, end. The result returned by prepareTechnicalSegment.
+ * @param {Object} segment - Positioned traversal step with endpoints in drawing units and optional technical owner.
+ * @param {string} language - Diagram language for redirection labels.
+ * @param {string} style - Classic for straight lines or soft-terrain for curves.
+ * @returns {Object} A connection retaining both endpoints, or a technical scene with the owning element ID.
+ * @throws {RangeError} Soft terrain lacks a consistent nonzero vertical delta or a path coordinate is nonfinite.
+ * @throws {TypeError} A technical path coordinate is nonnumeric.
  */
 function prepareRouteSegment(segment, language, style) {
   if (segment.element === null) return { kind: "connection", path: routeSegmentPath(segment.start, segment.end, segment.start.element), start: segment.start, end: segment.end };
@@ -45,16 +48,17 @@ function prepareRouteSegment(segment, language, style) {
 }
 
 /**
- * Compute technical geometry and combine owned paths, optional rungs, stages and redirections using the
- * style's point interpolator.
+ * Prepare the technical path and place all stage and redirection marks with the same interpolator.
  * @responsibility coordinator
- * @param {Object} previous - Previous positioned route point with x/y and compatible owning element.
- * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy.
- * @param {Object|null} layout - Owned technical segment with technicalDeltaY, or compatible elevation.pixelsPerMeter scale; null uses endpoint geometry.
- * @param {unknown} shape - Technical drawing shape: ladder, direct or curve.
- * @returns {Object} A record containing kind, ownerId, shape, geometry, paths, rungs, stages, redirections.
+ * @param {Object} previous - Start of the lead in SVG drawing units.
+ * @param {Object} node - End of the exit in SVG drawing units.
+ * @param {Object} element - Validated technical owner with declared metric measurements.
+ * @param {string} language - Diagram language for visible and accessible redirection labels.
+ * @param {Object|null} layout - Positioned segment with a signed drawing delta, legacy scale or null for endpoint geometry.
+ * @param {string} shape - Ladder, direct line or curve, chosen by the caller.
+ * @returns {Object} Owner ID, geometry, paths and ordered marks. Only ladders include rung placements.
+ * @throws {TypeError} A path coordinate is nonnumeric.
+ * @throws {RangeError} A path coordinate is nonfinite.
  */
 export function prepareTechnicalSegment(previous, node, element, language, layout, shape) {
   const geometry = dropLadderGeometry(previous, node, element, layout);
@@ -65,11 +69,13 @@ export function prepareTechnicalSegment(previous, node, element, language, layou
 }
 
 /**
- * Build lead, slope/curve and exit path strings from prepared technical coordinates.
+ * Join the lead and exit to the endpoints of the technical movement. Only the slope may curve.
  * @responsibility computation
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @param {unknown} shape - Technical drawing shape: ladder, direct or curve.
- * @returns {Object} A record containing lead, slope, exit.
+ * @param {Object} geometry - Positioned lead, drop, bottom and exit coordinates in SVG drawing units.
+ * @param {string} shape - The curve style selects a cubic slope. Direct and ladder slopes are straight.
+ * @returns {Object} Three path data strings ready for SVG attribute encoding.
+ * @throws {TypeError} A path coordinate is nonnumeric.
+ * @throws {RangeError} A path coordinate is nonfinite.
  */
 function technicalPaths(geometry, shape) {
   return {
@@ -80,10 +86,10 @@ function technicalPaths(geometry, shape) {
 }
 
 /**
- * Place one to five perpendicular rung strokes on the classic technical line according to its drawn length.
+ * Choose one to five illustrative ladder rungs by vertical span, independent of the number of stages.
  * @responsibility computation
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @returns {unknown} The result returned by Array.from.
+ * @param {Object} geometry - Straight technical slope in drawing units, using the exit Y if bottom Y is absent.
+ * @returns {Array} Interior strokes in traversal order. A zero-length slope collapses its stroke to a point.
  */
 export function rungPlacements(geometry) {
   const bottomY = technicalBottomY(geometry);
@@ -95,11 +101,11 @@ export function rungPlacements(geometry) {
   const normalX = -slopeY / length;
   const normalY = slopeX / length;
   return Array.from({ length: count }, /**
-   * Place a rung at an evenly spaced interior ratio with endpoints perpendicular to the technical line.
+   * Offset both endpoints from the interior sample along the normal to the technical slope.
    * @responsibility computation
-   * @param {unknown} _ - Required callback placeholder; intentionally unused.
-   * @param {number} index - Zero-based position in the current ordered collection.
-   * @returns {Object} A record containing x1, y1, x2, y2.
+   * @param {undefined} _ - Unused value supplied by the array constructor.
+   * @param {number} index - Zero-based rung index from the start of the slope.
+   * @returns {Object} Stroke endpoints rounded to whole drawing units.
    */ (_, index) => {
     const progress = (index + 1) / (count + 1);
     const x = geometry.dropX + slopeX * progress;
@@ -110,32 +116,30 @@ export function rungPlacements(geometry) {
 }
 
 /**
- * Place each declared stage label at its proportional midpoint and internal boundaries at cumulative stage
- * ratios.
+ * Lay out stage labels by their share of the declared total, drawing boundaries only between stages.
  * @responsibility computation
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @param {Function} pointAt - Pure path interpolator accepting geometry and a ratio; defaults to technicalLinePoint.
- * @returns {Array} The result returned by stages.map.
+ * @param {Object} geometry - Positioned technical movement in SVG drawing units.
+ * @param {Object} element - Validated owner with optional positive stage lengths in meters.
+ * @param {Function} pointAt - Geometry and progress fraction to drawing coordinates, straight by default.
+ * @returns {Array} Ordered placements with an interior boundary or null at the final stage. Empty without stages.
  */
 export function stagePlacements(geometry, element, pointAt = technicalLinePoint) {
   const stages = rappelStagesForElement(element);
   const total = stages.reduce(/**
-   * Compute sum + stage.meters.
+   * Accumulate the denominator for stage positions from the declarations alone.
    * @responsibility computation
-   * @param {number} sum - Accumulated numeric sum before processing the current entry.
-   * @param {unknown} stage - One declared metric stage in source order.
-   * @returns {number|string} The + expression's result for these supplied operands.
+   * @param {number} sum - Total of preceding stage lengths in meters, initially zero.
+   * @param {Object} stage - Next validated measurement in route order.
+   * @returns {number} Running total in meters including this stage.
    */ (sum, stage) => sum + stage.meters, 0);
   const direction = technicalLabelDirection(geometry);
   let cumulative = 0;
   return stages.map(/**
-   * Position a stage label at its proportional midpoint, advance cumulative stage length and retain the next
-   * internal boundary.
+   * Sample the label midpoint before advancing the local distance cursor to the end of this stage.
    * @responsibility computation
-   * @param {unknown} stage - One declared metric stage in source order.
-   * @param {number} index - Zero-based position in the current ordered collection.
-   * @returns {Object} A record containing x, y, text, fontSize, anchor, boundaryRatio, boundary.
+   * @param {Object} stage - One positive metric length in the owner's stage list.
+   * @param {number} index - Zero-based declaration index, used to suppress the final boundary.
+   * @returns {Object} Label and next boundary in drawing units. Both boundary fields are null on the last stage.
    */ (stage, index) => {
     const point = pointAt(geometry, (cumulative + stage.meters / 2) / total);
     cumulative += stage.meters;
@@ -147,12 +151,12 @@ export function stagePlacements(geometry, element, pointAt = technicalLinePoint)
 }
 
 /**
- * Center a short horizontal boundary marker on the interpolated technical path point.
+ * Center a horizontal stroke on an internal stage boundary.
  * @responsibility computation
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @param {number} ratio - Relative position along a technical path; placement helpers clamp away from endpoints.
- * @param {Function} pointAt - Pure path interpolator accepting geometry and a ratio; defaults to technicalLinePoint.
- * @returns {Object} A record containing x1, y1, x2, y2.
+ * @param {Object} geometry - Technical slope in SVG drawing units.
+ * @param {number} ratio - Declared cumulative stage distance divided by total stage distance.
+ * @param {Function} pointAt - Path sampler, defaulting to straight interpolation clamped away from the endpoints.
+ * @returns {Object} Stroke endpoints eight drawing units to either side of the sampled point.
  */
 export function stageBoundaryPlacement(geometry, ratio, pointAt = technicalLinePoint) {
   const point = pointAt(geometry, ratio);
@@ -160,23 +164,23 @@ export function stageBoundaryPlacement(geometry, ratio, pointAt = technicalLineP
 }
 
 /**
- * Place every supplied redirection at its height ratio with a diamond, localized label and accessible
- * description.
+ * Lay out declared redirections opposite stage labels. The label text preserves the reported side.
  * @responsibility computation
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @param {string} language - Requested diagram language; supported dictionaries resolve through the localization policy.
- * @param {Function} pointAt - Pure path interpolator accepting geometry and a ratio; defaults to technicalLinePoint.
- * @returns {Array} The result returned by redirectionsForElement(element).map.
+ * @param {Object} geometry - Positioned technical movement in SVG drawing units.
+ * @param {Object} element - Owner with an optional list of distance and side declarations.
+ * @param {string} language - Diagram language for both visible text and the accessible description.
+ * @param {Function} pointAt - Geometry and progress fraction to drawing coordinates, straight by default.
+ * @returns {Array} One diamond and label per declaration in source order. Empty without redirections.
+ * @throws {TypeError} A diamond path coordinate is nonnumeric.
+ * @throws {RangeError} A diamond path coordinate is nonfinite.
  */
 export function redirectionPlacements(geometry, element, language, pointAt = technicalLinePoint) {
   const direction = -technicalLabelDirection(geometry);
   return redirectionsForElement(element).map(/**
-   * Project a redirection's declared distance onto the selected path and assemble its diamond, label and
-   * accessibility text.
+   * Project the declared height fraction onto the chosen path, keeping an unknown side in the label.
    * @responsibility computation
-   * @param {unknown} redirection - Typed metric distance and side for one declared redirection.
-   * @returns {Object} A record containing point, x, y, text, fontSize, anchor, label, path.
+   * @param {Object} redirection - Metric distance and reported side from the owning technical event.
+   * @returns {Object} Anchor location, diamond path, visible label placement and accessible description.
    */ (redirection) => {
     const point = pointAt(geometry, redirectionRatio(redirection, element));
     const text = redirectionLabel(redirection, language);
@@ -187,64 +191,66 @@ export function redirectionPlacements(geometry, element, language, pointAt = tec
 }
 
 /**
- * Compute classic symbolic water paths for pool nodes without representing measured depth or flow.
+ * Build symbolic classic water curves by pool type alone, without deriving depth or flow.
  * @responsibility computation
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @returns {Array} The result returned by layout.nodes.filter((node) => node.element.type === "pool").map.
+ * @param {Object} layout - Ordered nodes with positions in SVG drawing units.
+ * @returns {string[]} Path data in route order, empty for a route without pools.
+ * @throws {TypeError} A path coordinate is nonnumeric.
+ * @throws {RangeError} A path coordinate is nonfinite.
  */
 export function prepareWaterSegments(layout) {
   return layout.nodes.filter(/**
-   * Build a classic pool water curve around the owning node's drawing position.
+   * Select every pool for the classic symbol regardless of the pool's reported condition.
    * @responsibility computation
-   * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
-   * @returns {boolean} The result of the documented comparison or calculation.
+   * @param {Object} node - Positioned node with its normalized route element.
+   * @returns {boolean} True only for a pool declaration.
    */ (node) => node.element.type === "pool").map(/**
-   * Build a classic pool water curve around the owning node's drawing position.
-   * @responsibility computation
-   * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
-   * @returns {unknown} The selected result, including the documented absent-value fallback.
-   */ (node) =>
+    * Draw a fixed-size cubic water symbol around the pool position.
+    * @responsibility computation
+    * @param {Object} node - Selected pool center in SVG drawing units.
+    * @returns {string} An open path ready for SVG attribute encoding.
+    */ (node) =>
     scenePath`M ${node.x - 28} ${node.y + 4} C ${node.x - 10} ${node.y + 12}, ${node.x + 12} ${node.y + 12}, ${node.x + 34} ${node.y + 2}`);
 }
 
 /**
- * Position nonempty declared traverse labels between neighboring layout nodes.
+ * Attach traverse measurements to the preceding connection, skipping the first node and unlabeled spans.
  * @responsibility computation
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @returns {Array} The result returned by layout.nodes.slice(1).map((node, index) => ({ ...segmentLabelPosition(layout.nodes[index], node), text: segmentLabel(layout.nodes[index], node) })).filter.
+ * @param {Object} layout - Positioned route nodes in drawing order with normalized attributes.
+ * @returns {Array} Visible labels above their connection midpoints in drawing units, possibly empty.
  */
 export function prepareSegmentLabels(layout) {
   return layout.nodes.slice(1).map(/**
-   * Project existing fields, text into the record required by layout.nodes.slice(1).map.
+   * Pair each destination's traverse declaration with the span ending there.
    * @responsibility computation
-   * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
-   * @param {number} index - Zero-based position in the current ordered collection.
-   * @returns {Object} A record containing the supplied fields, text.
+   * @param {Object} node - Destination with its normalized attributes and drawing coordinates.
+   * @param {number} index - Destination index after removing the first node, hence the original predecessor index.
+   * @returns {Object} Midpoint label position and measurement text, empty when the traverse is undeclared.
    */ (node, index) => ({
     ...segmentLabelPosition(layout.nodes[index], node), text: segmentLabel(layout.nodes[index], node)
   })).filter(/**
-   * Evaluate the selection condition item.text !== "".
+   * Suppress blank labels so an unreported traverse reserves no text space.
    * @responsibility computation
-   * @param {unknown} item - Current prepared record or test case.
-   * @returns {boolean} The result of the documented comparison or calculation.
+   * @param {Object} item - Candidate label with formatted traverse text.
+   * @returns {boolean} True when there is visible measurement text to paint.
    */ (item) => item.text !== "");
 }
 
 /**
- * Encode only explicit lateral station claims as signed horizontal displacements.
+ * Interpret only explicit left and right station positions as lateral directions.
  * @responsibility computation
- * @param {string|undefined} station - Supplied position or support category, omitted if unreported.
- * @returns {number} Negative for left, positive for right and zero when no lateral claim exists.
+ * @param {string|undefined} station - Station declaration, omitted when unreported.
+ * @returns {number} Left is -1 and right is +1. Center, floor, tree, natural, unknown and omission give zero.
  */
 export function stationDirection(station) {
   return station === "left" ? -1 : station === "right" ? 1 : 0;
 }
 
 /**
- * Collect station strokes for technical movements with a known lateral position.
+ * Filter technical movements before requesting station strokes. Other nodes cannot contribute ticks.
  * @responsibility coordinator
- * @param {Object} layout - Positioned route geometry in drawing units.
- * @returns {Array} Pairs of foreground strokes in route order.
+ * @param {Object} layout - Route nodes in drawing units with normalized element attributes.
+ * @returns {Array} Stroke pairs in route order, empty when no eligible station declares a side.
  */
 export function prepareStationTicks(layout) {
   const ticks = [];
@@ -257,10 +263,10 @@ export function prepareStationTicks(layout) {
 }
 
 /**
- * Place two strokes beside the station without inferring position from the support material.
+ * Use the caller-selected node without checking movement type. A support category cannot establish a side.
  * @responsibility computation
- * @param {Object} node - Positioned route point with the normalized station declaration.
- * @returns {Array} A pair of station strokes or an empty list for a non-lateral declaration.
+ * @param {Object} node - Station position in SVG drawing units and normalized station declaration.
+ * @returns {Array} Two strokes toward the declared left or right, otherwise an empty list.
  */
 export function stationTickPlacement(node) {
   const direction = stationDirection(node.element.attributes.station);

@@ -72,6 +72,34 @@ test("direct station renderer does not assume a side", /**
   assert.equal(renderStationTick({ x: 10, y: 20, element: { attributes: { station: "unknown" } } }, resolveTheme()), "");
 });
 
+test("direct station renderer rejects a nonfinite stroke before returning SVG", /**
+ * Keep a lateral declaration while supplying an unusable drawing coordinate.
+ * @responsibility coordinator
+ * @returns {void} Completes when the serializer raises the documented numeric range error.
+ */ () => {
+  const node = { x: Infinity, y: 20, element: { attributes: { station: "left" } } };
+  assert.throws(/**
+   * Attempt to draw an explicitly left-hand station outside the finite coordinate range.
+   * @responsibility coordinator
+   * @returns {string} Station markup only if the invalid coordinate escapes validation.
+   * @throws {RangeError} The horizontal endpoint is infinite.
+   */ () => renderStationTick(node, resolveTheme()), RangeError);
+});
+
+test("direct station renderer rejects unsupported foreground paint", /**
+ * Exercise paint validation on a visible station after successful placement and clearance.
+ * @responsibility coordinator
+ * @returns {void} Completes when the unsupported paint prevents a partial SVG result.
+ */ () => {
+  const node = { x: 10, y: 20, element: { attributes: { station: "right" } } };
+  assert.throws(/**
+   * Request a resource reference where only a supported paint token is accepted.
+   * @responsibility coordinator
+   * @returns {string} Station markup only if the paint policy regresses.
+   * @throws {TypeError} The foreground references a resource.
+   */ () => renderStationTick(node, { ...resolveTheme(), routeLine: "url(#external)" }), TypeError);
+});
+
 const danger = 'hazard H1 type=siphon severity=critical note="Near second pool"';
 test("continuous hazard identity survives a note and severity", /**
  * Verify a hazard remains recognizable in a printout without access to the SVG description.

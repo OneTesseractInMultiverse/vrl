@@ -1,27 +1,30 @@
 import { assertFiniteNumber } from "@subvertic/vrl-core";
 
 /**
- * Interpolate finite numeric coordinates into fixed trusted SVG path commands before attribute encoding. Build
- * path data from fixed commands and numeric coordinates before encoding.
+ * Check every coordinate before inserting it into trusted path commands. The serializer owns attribute encoding.
  * @responsibility computation
- * @param {TemplateStringsArray} parts - Fixed trusted SVG command strings from the tagged template.
- * @param {number[]} coordinates - Finite numeric substitutions for the trusted path commands.
- * @returns {string} SVG path data constructed from trusted commands and validated finite coordinates.
+ * @param {TemplateStringsArray} parts - Fixed command literals supplied by the renderer.
+ * @param {number[]} coordinates - Positional substitutions in SVG drawing units.
+ * @returns {string} Unescaped path data containing only the command literals and finite numbers.
+ * @throws {TypeError} A substitution is not a number.
+ * @throws {RangeError} A substitution is infinite or NaN.
  */
 
 export function scenePath(parts, ...coordinates) {
   coordinates.forEach(/**
-   * Apply assertFiniteNumber to the supplied arguments; retain the callee's return and failure behavior.
+   * Reject a malformed coordinate before any substitution is converted to text.
    * @responsibility computation
-   * @param {unknown} value - Candidate value; accepted shape, missing-value behavior and rejection rules are described above.
-   * @returns {unknown} The result returned by assertFiniteNumber.
+   * @param {number} value - One proposed SVG drawing coordinate.
+   * @returns {void} Completes only for a finite number.
+   * @throws {TypeError} The supplied value is nonnumeric.
+   * @throws {RangeError} The supplied number is infinite or NaN.
    */ (value) => assertFiniteNumber(value, "Scene path coordinate"));
   return parts.reduce(/**
-   * Compute path + coordinates[index - 1] + part.
+   * Interleave the checked numbers with the fixed commands in template order.
    * @responsibility computation
-   * @param {string|null} path - Prepared SVG path data; optional leader paths may be null.
-   * @param {unknown} part - One text, path-template or color-channel part interpreted by this helper.
-   * @param {number} index - Zero-based position in the current ordered collection.
-   * @returns {number|string} The + expression's result for these supplied operands.
+   * @param {string} path - Completed prefix, initially the first command literal.
+   * @param {string} part - Literal following this coordinate.
+   * @param {number} index - Index of the following literal, starting at one.
+   * @returns {string} Path prefix ending immediately after the appended literal.
    */ (path, part, index) => path + coordinates[index - 1] + part);
 }

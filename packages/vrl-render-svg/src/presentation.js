@@ -211,22 +211,21 @@ export function technicalLinePoint(geometry, ratio) {
 }
 
 /**
- * Resolve the technical endpoint y with the legacy endY fallback.
+ * Read the y coordinate where the technical slope ends, before any exit lead.
  * @responsibility computation
- * @param {Object} geometry - Prepared technical coordinates in SVG drawing units.
- * @returns {unknown} The result of the documented comparison or calculation.
+ * @param {Object} geometry - Positioned technical movement in SVG drawing units.
+ * @returns {number} Bottom y, falling back to the exit y for legacy geometry.
  */
 export function technicalBottomY(geometry) {
   return geometry.bottomY ?? geometry.endY;
 }
 
 /**
- * Divide a declared redirection distance by rappel height, using midpoint placement when the compatible input
- * has no height.
+ * Locate a redirection relative to its owner's height before the drawing interpolator clamps progress.
  * @responsibility computation
- * @param {unknown} redirection - Typed metric distance and side for one declared redirection.
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @returns {unknown} The selected result, including the documented absent-value fallback.
+ * @param {Object} redirection - Declared distance in meters and reported side. Only distance affects progress.
+ * @param {Object} element - Owner of the corresponding metric height.
+ * @returns {number} Distance divided by height. Missing, unknown or zero height uses 0.5 for schematic placement.
  */
 export function redirectionRatio(redirection, element) {
   const height = rappelHeightMeters(element);
@@ -234,10 +233,10 @@ export function redirectionRatio(redirection, element) {
 }
 
 /**
- * Select the plural or legacy singular typed redirection list without inventing entries.
+ * Choose the plural redirections list even when empty, falling back to the legacy singular list.
  * @responsibility computation
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @returns {unknown} The element.attributes.redirections value selected or validated above. The element.attributes.redirection value selected or validated above. The ordered records or values assembled above.
+ * @param {Object} element - Owner of the normalized redirection declarations.
+ * @returns {Array} Borrowed array in declaration order, or an empty list when neither field is an array.
  */
 export function redirectionsForElement(element) {
   if (Array.isArray(element.attributes.redirections)) {
@@ -252,20 +251,20 @@ export function redirectionsForElement(element) {
 }
 
 /**
- * Return supplied typed stages or an empty list when absent.
+ * Select the declared lengths for proportional stage placement.
  * @responsibility computation
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @returns {unknown} The selected result, including the documented absent-value fallback.
+ * @param {Object} element - Owner of the normalized stage measurements.
+ * @returns {Array} Borrowed list in declaration order. A missing or non-array declaration yields an empty list.
  */
 export function rappelStagesForElement(element) {
   return Array.isArray(element.attributes.stages) ? element.attributes.stages : [];
 }
 
 /**
- * Read a typed numeric height in meters, returning zero for compatible inputs without one.
+ * Read the height used for schematic placement without supplying a measurement to the route.
  * @responsibility computation
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @returns {unknown} The height.meters value selected or validated above. The literal 0 for this branch.
+ * @param {Object | null} [element] - Optional owner of a normalized height.
+ * @returns {number} Declared meters, or the drawing fallback zero for absent, unknown or untyped heights.
  */
 export function rappelHeightMeters(element) {
   const height = element?.attributes?.height;
@@ -277,11 +276,11 @@ export function rappelHeightMeters(element) {
 }
 
 /**
- * Format the destination element's declared traverse measurement as connection text.
+ * Format the traverse belonging to the destination of a connection.
  * @responsibility computation
- * @param {Object} previous - Previous positioned route point with x/y and compatible owning element.
- * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
- * @returns {unknown} The traverse value selected or validated above.
+ * @param {Object} previous - Predecessor retained for compatibility. Its attributes do not contribute text.
+ * @param {Object} node - Positioned destination with its normalized traverse measurement.
+ * @returns {string} Distance in meters followed by m, empty when traverse is undeclared.
  */
 export function segmentLabel(previous, node) {
   const traverse = formatMeasurement(node.element.attributes.traverse);
@@ -289,11 +288,11 @@ export function segmentLabel(previous, node) {
 }
 
 /**
- * Place a segment label just above the rounded midpoint of two nodes.
+ * Locate traverse text just above a connection's midpoint.
  * @responsibility computation
- * @param {Object} previous - Previous positioned route point with x/y and compatible owning element.
- * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
- * @returns {Object} A record containing x, y.
+ * @param {Object} previous - Connection start in SVG drawing units.
+ * @param {Object} node - Connection end in the same coordinate space.
+ * @returns {Object} Rounded midpoint shifted up seven drawing units.
  */
 export function segmentLabelPosition(previous, node) {
   return {
@@ -303,12 +302,12 @@ export function segmentLabelPosition(previous, node) {
 }
 
 /**
- * Compute one station marker stroke to the selected side of a node.
+ * Place a diagonal station stroke pointing away from the selected node.
  * @responsibility computation
- * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
- * @param {unknown} direction - Signed drawing direction or canonical up/down direction selected by the caller.
- * @param {number} offsetY - Vertical station-tick offset in drawing units.
- * @returns {Object} A record containing x1, y1, x2, y2.
+ * @param {Object} node - Station center in SVG drawing units.
+ * @param {number} direction - Explicit lateral sign from the caller, -1 for left or +1 for right.
+ * @param {number} offsetY - Distance above the center in drawing units to the near endpoint.
+ * @returns {Object} Endpoints spanning eight to twenty-four drawing units from the center horizontally.
  */
 export function stationTickLine(node, direction, offsetY) {
   return {
@@ -472,10 +471,10 @@ export function resolveLevelValue(value, language = "en") {
 }
 
 /**
- * Recognize rappel, downclimb, climb and jump elements as technical directional motion.
+ * Identify technical movements eligible for a direction arrow, independent of height or station position.
  * @responsibility computation
- * @param {Object} element - Owning route element with its type, identity and declared attributes.
- * @returns {unknown} The result of the documented comparison or calculation.
+ * @param {Object} element - Normalized movement or annotation with a canonical element type.
+ * @returns {boolean} True for a rappel, downclimb, climb or jump only.
  */
 export function needsSegmentArrow(element) {
   return element.type === "rappel" || element.type === "downclimb" || element.type === "climb" || element.type === "jump";

@@ -50,6 +50,16 @@ function bindOutput(emit) {
 
 Test callbacks describe the behavior or failure being verified, retain the single direct assertion, and document fixture helpers separately. Internal docs supplement assertions about correctness; they do not replace behavioral tests or make coverage a correctness oracle.
 
+## Reviewing a domain contract
+
+Read the public declaration, implementation and callbacks together. Check that a reader can predict a result and a failure case before reading the function body. For example, the following cases are executable review points.
+
+- [Station rendering](../tests/publication-facts.test.js) uses only `left` and `right` for lateral strokes. An explicit `unknown` remains visible in the route text but produces no stroke. The plural renderer selects technical movements. The singular renderer uses the node supplied by its caller. A nonfinite stroke coordinate raises `RangeError`, while an unsupported paint raises `TypeError`.
+- [Boundary checks](../tests/route-boundaries.test.js) ignore notes and hazards for ordering. The source map still follows the original declarations. Explain both the filtering decision and how errors keep their locations.
+- [Height validation](../tests/unknown-height.test.js) distinguishes omitted and explicitly unknown heights. Both allow schematic output with a warning. Supplying both endpoint elevations makes an unmeasured technical height a blocking error.
+
+When reviewing a projection, identify borrowed arrays, changes to captured state and the units on each side of the transformation. For instance, [stage placement](../packages/vrl-render-svg/src/segment-scene.js) uses meters to compute a unitless fraction, then reads a point in drawing units. The final stage has no internal boundary.
+
 ## Verification and limits
 
 Run `npm run check:function-docs` for the focused structural gate. It is included in `npm run check:docs` and `make check`, so existing workspace CI enforces it.
