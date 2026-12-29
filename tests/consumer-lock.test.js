@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { refreshPackedEntries } from "../scripts/testing/consumer-lock.mjs";
@@ -50,5 +51,20 @@ for (const entry of [undefined, { link: true, resolved: "../../packages/vrl-core
      * @responsibility coordinator
      * @returns {unknown} The result returned by refreshPackedEntries.
      */ () => refreshPackedEntries({ packages: { "node_modules/@subvertic/vrl-core": entry } }, packed), { message: "Missing packed consumer lock entry: @subvertic/vrl-core" });
+  });
+}
+
+for (const [profile, title] of [["minimum", "Minimum full application"], ["current", "Current application, LTS runtime"], ["current", "Current application, current runtime"]]) {
+  test(`the compatibility matrix matches the locked build tools for ` + title, /**
+   * Compare the published Vite pair with the versions actually installed for this consumer.
+   * @responsibility coordinator
+   * @returns {void} Fails if a tool update leaves the matrix stale.
+   */ () => {
+    const lock = JSON.parse(readFileSync(new URL(`../integration/profiles/${profile}/package-lock.json`, import.meta.url), "utf8"));
+    const matrix = readFileSync(new URL("../docs/framework-compatibility.md", import.meta.url), "utf8");
+    const row = matrix.split(`| ${title} |`)[1];
+    const vite = lock.packages["node_modules/vite"].version;
+    const plugin = lock.packages["node_modules/@sveltejs/vite-plugin-svelte"].version;
+    assert.equal(row?.split("|")[4]?.trim(), `${vite} / ${plugin}`);
   });
 }

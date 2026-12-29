@@ -2,12 +2,12 @@
 
 VRL 0.4.0 requires Svelte `>=5.57.1` for both Svelte adapters. `@subvertic/vrl-sveltekit` also requires SvelteKit `>=3.1.1` and Node `>=22.17.0`. Applications upgrading from VRL 0.3.0 should update these peers together. The other six packages retain Node `>=20.0.0`, and the React adapter retains React `>=18.0.0`. Development tooling requires Node `>=25.0.0`. See the [SvelteKit 3 migration guide](https://svelte.dev/docs/kit/migrating-to-sveltekit-3).
 
-The following fixed combinations run in CI and before publication. The minimum job first installs the six Node 20 packages, then switches to the minimum SvelteKit runtime for the full application. Node 20 is end of life. Use a maintained Node release for deployment. See the [Node release schedule](https://nodejs.org/en/about/previous-releases).
+The minimum profile tests the supported Node and framework floors. The build tools are pinned independently so that security updates can move Vite ahead of the current framework profile. The following fixed combinations run in CI and before publication. The minimum job first installs the six Node 20 packages, then switches to the minimum SvelteKit runtime for the full application. Node 20 is end of life. Use a maintained Node release for deployment. See the [Node release schedule](https://nodejs.org/en/about/previous-releases).
 
 | Profile | Node | React / React DOM | Svelte | SvelteKit | Vite / Svelte plugin | Node adapter |
 | --- | --- | --- | --- | --- | --- | --- |
 | Six-package runtime floor | 20.0.0 | 18.0.0 | 5.57.1 | — | — | — |
-| Minimum full application | 22.17.0 | 18.0.0 | 5.57.1 | 3.1.1 | 8.3.3 / 7.3.1 | 6.0.6 |
+| Minimum full application | 22.17.0 | 18.0.0 | 5.57.1 | 3.1.1 | 8.4.4 / 7.3.1 | 6.0.6 |
 | Current application, LTS runtime | 24.21.0 | 19.3.0 | 5.59.2 | 3.4.1 | 8.4.0 / 7.3.2 | 6.0.6 |
 | Current application, current runtime | 26.10.0 | 19.3.0 | 5.59.2 | 3.4.1 | 8.4.0 / 7.3.2 | 6.0.6 |
 | Workspace quality gate | 25.0.0, 26.10.0 | 18.3.1 | 5.57.1 | Helpers and component | — | — |
