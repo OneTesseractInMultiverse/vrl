@@ -74,10 +74,12 @@ export function target(targets, id) {
  * @throws {RangeError} Invalid station owner or unordered segment.
  */
 export function bindScope(scope, targets) {
-  const kind = choice(scope.kind, ["route", "feature", "station", "segment"], "scope");
-  if (kind === "route") return Object.freeze({ kind });
-  if (kind === "segment") {
+  const kind = choice(scope.kind, ["route", "feature", "station", "segment", "unknown", "phase", "bypass"], "scope");
+  if (kind === "route" || kind === "unknown") return Object.freeze({ kind });
+  if (kind === "phase") return Object.freeze({ kind, phase: choice(scope.phase, ["approach", "canyon", "return"], "phase") });
+  if (kind === "segment" || kind === "bypass") {
     if (target(targets, scope.from).index >= target(targets, scope.to).index) throw new RangeError("Expected forward evidence segment.");
+    if (kind === "bypass") return Object.freeze({ kind, name: text(scope.name, "bypass name"), from: scope.from, to: scope.to });
     return Object.freeze({ kind, from: scope.from, to: scope.to });
   }
   const owner = target(targets, scope.id);

@@ -243,3 +243,73 @@ for (const [scenario, records, error] of [
     assert.throws(assess.bind(null, { records }, {}, twoStations), error);
   });
 }
+
+const notice = {
+  kind: "notice", jurisdiction: "Example park", contact: "Ranger desk", activity: "canyoning",
+  audience: "all", force: "mandatory", measure: "permit", condition: "Permit required",
+  exceptions: null, checkedAt: observation.observedAt, reviewBy: water.reviewBy,
+  from: "2026-12-01T00:00:00+01:00", until: "2027-01-01T00:00:00+01:00"
+};
+const order = { ...record, wording: "Permiso de acceso", scope: { kind: "phase", phase: "approach" }, detail: notice };
+
+test("an approach permit leaves separate exit concerns unresolved", /**
+ * Compare two fictional cases inspired by independent approach and exit notices.
+ * @responsibility coordinator
+ * @returns {void} Checks that a restriction remains associated with its own scope.
+ */ () => {
+  const exit = { ...order, id: "exit", scope: { kind: "unknown" }, detail: { ...notice, measure: "closure" } };
+  const { records } = assess({ records: [order, exit] });
+  assert.deepEqual([records[0].scope, records[1].detail.scopeMatch], [order.scope, "unresolved"]);
+});
+
+test("an advisory and a mandatory named-route exception stay separate", /**
+ * Retain two independent authorities' statements without converting a recommendation to an obligation.
+ * @responsibility coordinator
+ * @returns {void} Verifies original force, exception and activity.
+ */ () => {
+  const rule = { ...notice, measure: "limit", exceptions: "Upper fork" };
+  const suggestion = { ...order, id: "advice", detail: { ...rule, force: "advisory" } };
+  const { records } = assess({ records: [{ ...order, detail: rule }, suggestion] });
+  assert.deepEqual([records[0].detail.force, records[0].detail.exceptions, records[1].detail.force], ["mandatory", "Upper fork", "advisory"]);
+});
+
+test("a named bypass remains distinct from the main segment", /**
+ * Check bounded association without adding a traversal edge.
+ * @responsibility coordinator
+ * @returns {void} Checks the bypass name and exact departure and return IDs.
+ */ () => {
+  const scope = { kind: "bypass", name: "Upper path", from: "W1", to: "R1" };
+  assert.deepEqual(assess({ records: [{ ...order, scope }] }).records[0].scope, scope);
+});
+
+for (const [activity, audience, expected] of [
+  ["canyoning", "all", "same-context"], ["canyoning", "public", "same-context"],
+  ["canyoning", "operator", "other-context"], ["river tracing", "public", "other-context"]
+]) {
+  test("compare notice context for " + activity + " and " + audience, /**
+   * Keep literal activity and audience constraints in force.
+   * @responsibility coordinator
+   * @returns {void} Verifies a single scope comparison.
+   */ () => {
+    assert.equal(evaluate({ ...notice, activity, audience }).scopeMatch, expected);
+  });
+}
+
+for (const [locator, scenario] of [["file:///notes", "non-web"], ["https://user@example.org", "user"], ["https://:pass@example.org", "password"]]) {
+  test("reject a " + scenario + " authority link", /**
+   * Exercise the publication-source URL boundary.
+   * @responsibility coordinator
+   * @returns {void} Verifies the unsupported locator failure.
+   */ () => {
+    assert.throws(assess.bind(null, { sources: [{ ...source, locator }], records: [order] }), /authority URL/);
+  });
+}
+
+test("a permit cannot bind a missing bypass endpoint", /**
+ * Fail before presenting a purported rule for an unidentified route scope.
+ * @responsibility coordinator
+ * @returns {void} Checks the missing ID in the error.
+ */ () => {
+  const scope = { kind: "bypass", name: "Upper path", from: "W1", to: "Missing" };
+  assert.throws(evaluate.bind(null, notice, { scope }), /Missing explicit evidence target: Missing/);
+});

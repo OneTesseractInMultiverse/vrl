@@ -8,7 +8,9 @@ export interface EvidenceContext {
   readonly audience: EvidenceAudience;
 }
 export type EvidenceScope =
-  | { readonly kind: "route" }
+  | { readonly kind: "route" | "unknown" }
+  | { readonly kind: "phase"; readonly phase: "approach" | "canyon" | "return" }
+  | { readonly kind: "bypass"; readonly name: string; readonly from: string; readonly to: string }
   | { readonly kind: "feature" | "station"; readonly id: string }
   | { readonly kind: "segment"; readonly from: string; readonly to: string };
 export interface EvidenceSource {
@@ -32,9 +34,20 @@ export type StationHardware = Readonly<{
 export type StationCondition = Readonly<{
   kind: "condition"; componentId: string | null; reviewBy: EvidenceInstant;
 }>;
-export type EvidenceDetail = { readonly kind: "report" } | WaterObservation | WaterForecast | StationHardware | StationCondition;
+export type AuthorityNotice = Readonly<{
+  kind: "notice"; jurisdiction: string; contact: string; activity: string; audience: EvidenceAudience | "all";
+  force: "mandatory" | "advisory"; measure: "permit" | "limit" | "closure" | "suspension";
+  condition: string; exceptions: string | null; checkedAt: EvidenceInstant | null; reviewBy: EvidenceInstant;
+  from: EvidenceInstant; until: EvidenceInstant;
+}>;
+export type AssessedNotice = AuthorityNotice & Readonly<{
+  freshness: "unchecked" | "future" | "stale" | "within-review-period";
+  scopeMatch: "other-context" | "unresolved" | "same-context";
+  window: "future" | "applicable" | "expired";
+}>;
+export type EvidenceDetail = AuthorityNotice | { readonly kind: "report" } | WaterObservation | WaterForecast | StationHardware | StationCondition;
 export type AssessedDetail = { readonly kind: "report" }
-  | StationHardware
+  | StationHardware | AssessedNotice
   | ((WaterObservation | StationCondition) & { readonly status: "unchecked" | "future" | "stale" | "within-review-period" })
   | (WaterForecast & { readonly status: "future" | "applicable" | "expired" });
 export interface EvidenceRecord {

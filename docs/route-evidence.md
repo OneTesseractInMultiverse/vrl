@@ -59,3 +59,13 @@ Use `scope: { kind: "station", id: "R1" }` for the station associated with an ex
 - A `condition` detail has `componentId` referring to an earlier inventory record, or `null` for the station as a whole. Its `reviewBy` governs freshness of the dated report only. A natural station can have conditions with no declared hardware.
 
 A replacement retains history. Adding inspections never increases inventory. Do not sum historical entries as a present count or infer serviceability from age, type or a disputed report. The [New Zealand Canyoning Association guidance, p. 15](https://nzcanyoningassociation.org/wp-content/uploads/2022/12/NZCA-Bolting-Code-of-Practice-v2.0-NOV-22.pdf#page=15) motivates documenting type and installation year.
+
+## Authority notices
+
+A `notice` detail carries the literal `activity`, `jurisdiction`, `contact`, `audience` (an edition audience or `all`), `force` (`mandatory` or `advisory`), `measure` (`permit`, `limit`, `closure` or `suspension`), `condition` and `exceptions` (wording or `null`). Use a specific authority source revision with a public HTTP(S) locator. `checkedAt` may be `null`. `reviewBy` is the verification deadline. `from` and `until` give the inclusive start and exclusive end of a dated rule. Keep text in the original language alongside any independent explanation.
+
+Additional scope variants are `{kind:"phase", phase:"approach"}` (also `canyon` or `return`), `{kind:"bypass", name:"Upper path", from:"W1", to:"W3"}` and `{kind:"unknown"}`. A phase denotes that named part only, even on an incomplete itinerary. A named bypass is documentary scope between two explicit points. It creates no traversal edges. Use an unresolved scope for an uncertain area. A supplied broken reference is an error.
+
+The comparison `scopeMatch` tests only the activity and audience. `other-context` means the notice concerns a different activity or audience. `unresolved` means the area is unspecified. `same-context` still requires reading its precise area, conditions and exceptions. A permit reference never grants access to another segment or constitutes proof that the reader holds a permit.
+
+The [Garganta Verde notice](https://www.juntadeandalucia.es/medioambiente/portal/web/ventanadelvisitante/detalle-buscador-mapa/-/asset_publisher/Jlbxh2qB3NwR/content/la-garganta-verde/255035) and [Zion wilderness rules](https://www.nps.gov/zion/planyourvisit/wilderness-regulations.htm) motivate the separate scope and force fields. Tests use fictional statements. Verify the issuing authority before making location-specific claims.
