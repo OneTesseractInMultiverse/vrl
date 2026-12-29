@@ -1,4 +1,5 @@
-import { choice, freshness, instant, text } from "./fields.js";
+import { freshness, instant, text } from "./fields.js";
+import { allChannelsPermitted, permitsAudience } from "./disclosure.js";
 
 /**
  * Gate the entire edition on an independently reviewed source revision. Withheld material never reaches serialization.
@@ -11,13 +12,12 @@ import { choice, freshness, instant, text } from "./fields.js";
  * @throws {RangeError} A different route, source text or evidence revision requires fresh review.
  */
 export function editionPermitted(result, snapshot, context, policy) {
-  const visibility = choice(policy.visibility, ["withheld", "restricted", "public"], "visibility");
-  if (visibility === "withheld" || (visibility === "restricted" && context.audience === "public")) return false;
+  if (!permitsAudience(policy.visibility, context.audience)) return false;
   if (typeof policy.approvedSource !== "string" || policy.approvedSource !== result.ast.source ||
       policy.routeRevision !== context.routeRevision || policy.evidenceRevision !== snapshot.evidenceRevision) {
     throw new RangeError("Evidence edition differs from reviewed source or revision.");
   }
-  return true;
+  return allChannelsPermitted(snapshot, policy, context.audience);
 }
 
 /**

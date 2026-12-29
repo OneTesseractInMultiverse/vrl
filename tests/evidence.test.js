@@ -636,3 +636,113 @@ test("operator documents have a bounded combined reference budget", /**
   for (let i = 0; i < 513; i++) records.push({ ...operatorDocuments[0], id: "doc" + i, hazardIds: ["H1", "H2"] });
   assert.throws(operatorEdition.bind(null, records, "operator", compiled), /Too many operator/);
 });
+
+const sensitive = "Fictional-Private-123";
+const hiddenSource = `route ${sensitive}\nmetadata region="${sensitive}"\npool ${sensitive} depth=2m\nswim S1 pool_ref=${sensitive}`;
+const hiddenRoute = compileRoute(hiddenSource);
+const hiddenSnapshot = {
+  ...snapshot,
+  sources: [{ ...source, locator: "https://example.org/" + sensitive }],
+  records: [{ ...record, wording: sensitive, scope: { kind: "feature", id: sensitive } }]
+};
+
+/**
+ * Apply a stricter channel decision to an otherwise authorized synthetic source.
+ * @responsibility coordinator
+ * @param {Object} channels - Additional reviewed disclosure rules.
+ * @param {string} [audience] - Test user's explicitly assigned audience.
+ * @returns {Object|null} Entire edition or nothing, without redacting away referenced targets.
+ */
+function sensitiveEdition(channels, audience = "public") {
+  return prepareEvidenceEdition(hiddenRoute, hiddenSnapshot, { ...context, ...publication, audience },
+    { ...reviewed, approvedSource: hiddenSource, channels });
+}
+
+for (const channel of ["diagram", "description", "identifiers", "json", "source", "links", "filename", "metadata", "attachments"]) {
+  test("restricted " + channel + " prevents publication through any other channel", /**
+   * Exercise the same fail-closed rule independently for each reviewed output path.
+   * @responsibility coordinator
+   * @returns {void} Checks complete suppression.
+   */ () => {
+    assert.equal(sensitiveEdition({ [channel]: "restricted" }), null);
+  });
+}
+
+test("authorized private review preserves the sensitive source and linked pool identity", /**
+ * Keep the original private route and named evidence available to an authorized reviewer.
+ * @responsibility coordinator
+ * @returns {void} Verifies the source and explicit identity after both requests.
+ */ () => {
+  const limits = { identifiers: "restricted", links: "restricted" };
+  sensitiveEdition(limits);
+  const edition = sensitiveEdition(limits, "private");
+  assert.deepEqual([hiddenRoute.ast.source, hiddenRoute.model.elements[1].attributes.pool_ref, edition.text.includes(sensitive)], [hiddenSource, sensitive, true]);
+});
+
+test("a withheld attachment suppresses even a restricted edition", /**
+ * A channel can reduce the route's allowed disclosure level.
+ * @responsibility coordinator
+ * @returns {void} Checks the stricter rule.
+ */ () => {
+  assert.equal(sensitiveEdition({ attachments: "withheld" }, "private"), null);
+});
+
+test("a hidden authority source prevents an indirect leak through its claim", /**
+ * Removing the source alone would leave an unresolved statement.
+ * @responsibility coordinator
+ * @returns {void} Verifies all-or-nothing output.
+ */ () => {
+  assert.equal(publish({ sources: [{ ...source, visibility: "restricted" }] }), null);
+});
+
+test("a withheld hazard report cannot silently disappear from a published copy", /**
+ * Hiding a key observation must block the entire artifact.
+ * @responsibility coordinator
+ * @returns {void} Checks that no incomplete publication survives.
+ */ () => {
+  assert.equal(publish({ records: [{ ...record, visibility: "withheld" }] }), null);
+});
+
+test("a public record remains eligible for a complete reviewed edition", /**
+ * Explicit publication rules do not discard approved facts.
+ * @responsibility coordinator
+ * @returns {void} Checks that authorized and inherited decisions agree.
+ */ () => {
+  assert.deepEqual(publish({ records: [{ ...record, visibility: "public" }] }), publish());
+});
+
+test("changing a private source to remove a pool target requires a new review", /**
+ * A caller cannot present a partially edited route under the original approval.
+ * @responsibility coordinator
+ * @returns {void} Verifies review-source correspondence.
+ */ () => {
+  const removed = compileRoute(`route Edited\nswim S1 pool_ref=${sensitive}`);
+  const policy = { ...reviewed, approvedSource: hiddenSource };
+  assert.throws(prepareEvidenceEdition.bind(null, removed, hiddenSnapshot, { ...context, ...publication }, policy), /differs/);
+});
+
+test("a public edition requires an explicit disclosure policy", /**
+ * Reject omitted controls instead of enabling export by default.
+ * @responsibility coordinator
+ * @returns {void} Checks the fail-closed boundary.
+ */ () => {
+  assert.throws(prepareEvidenceEdition.bind(null, result, snapshot, { ...context, ...publication }), TypeError);
+});
+
+test("withheld route skips even an invalid untrusted attachment snapshot", /**
+ * The first disclosure gate runs before resolving target identities or inspecting private claims.
+ * @responsibility coordinator
+ * @returns {void} Verifies early termination without detailed diagnostics.
+ */ () => {
+  assert.equal(prepareEvidenceEdition(result, null, context, { ...reviewed, visibility: "withheld" }), null);
+});
+
+for (const [scenario, channels] of [["scalar", false], ["null", null], ["array", []], ["misspelled channel", { identifers: "withheld" }]]) {
+  test("invalid disclosure rule for " + scenario, /**
+   * Reject malformed or unrecognized channel settings.
+   * @responsibility coordinator
+   * @returns {void} Checks the explicit configuration error.
+   */ () => {
+    assert.throws(sensitiveEdition.bind(null, channels), /disclosure channel/);
+  });
+}

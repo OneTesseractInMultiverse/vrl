@@ -13,7 +13,9 @@ export type EvidenceScope =
   | { readonly kind: "bypass"; readonly name: string; readonly from: string; readonly to: string }
   | { readonly kind: "feature" | "station"; readonly id: string }
   | { readonly kind: "segment"; readonly from: string; readonly to: string };
+export type EvidenceVisibility = "public" | "restricted" | "withheld";
 export interface EvidenceSource {
+  readonly visibility?: EvidenceVisibility;
   readonly id: string;
   readonly issuer: string;
   readonly locator: string;
@@ -53,6 +55,7 @@ export type AssessedDetail = { readonly kind: "report" }
   | ((WaterObservation | StationCondition) & { readonly status: "unchecked" | "future" | "stale" | "within-review-period" })
   | (WaterForecast & { readonly status: "future" | "applicable" | "expired" });
 export interface EvidenceRecord {
+  readonly visibility?: EvidenceVisibility;
   readonly id: string;
   readonly sourceId: string;
   readonly scope: EvidenceScope;
@@ -80,7 +83,7 @@ export interface EvidenceSnapshot {
   readonly records: readonly EvidenceRecord[];
   readonly operatorDocuments?: readonly OperatorDocument[];
 }
-export interface AssessedRecord extends Omit<EvidenceRecord, "sourceId" | "detail"> {
+export interface AssessedRecord extends Omit<EvidenceRecord, "sourceId" | "detail" | "visibility"> {
   readonly detail: AssessedDetail;
   readonly source: EvidenceSource;
 }
@@ -100,7 +103,11 @@ export interface EvidencePolicy {
   readonly approvedSource: string;
   readonly routeRevision: string;
   readonly evidenceRevision: string;
-  readonly visibility: "public" | "restricted" | "withheld";
+  readonly visibility: EvidenceVisibility;
+  readonly channels?: Readonly<Partial<Record<
+    "diagram" | "description" | "identifiers" | "json" | "source" | "links" | "filename" | "metadata" | "attachments",
+    EvidenceVisibility
+  >>>;
 }
 export type EvidenceEdition = Readonly<{
   routeRevision: string; evidenceRevision: string; exportedAt: EvidenceInstant; publisher: string; contact: string;
