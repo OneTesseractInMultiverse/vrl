@@ -266,3 +266,50 @@ export function handLineFacts(annotations, movements, points) {
   }
   return facts;
 }
+
+/**
+ * Validate research station records separately from presentation coordinates and hardware reports.
+ * @responsibility computation
+ * @param {Object[]} stations - Identified stations with independent support, position, viewpoint and literal wording.
+ * @param {Object[]} owners - Named movements, each bound to a physical obstacle ID.
+ * @returns {Object[]} Fresh documentary records retaining unknown presentation-independent facts.
+ * @throws {RangeError} A station, owner or declared attribute is ambiguous or out of scope.
+ */
+export function stationRecords(stations, owners) {
+  indexRecords(stations);
+  const movements = indexRecords(owners);
+  const records = [];
+  for (const station of stations) {
+    const { id, obstacle, support, position, viewpoint, literal } = station;
+    if (!literal?.trim() || !obstacle?.trim() || !station.movements?.length) throw new RangeError("Incomplete station");
+    if (!["natural","tree","fixed",null].includes(support) || !["left","right","floor","center",null].includes(position)
+      || !["downstream","upstream",null].includes(viewpoint)) throw new RangeError("Unknown station category");
+    const ids = new Set();
+    for (const owner of station.movements) {
+      if (ids.has(owner) || movements.get(owner)?.owner !== obstacle) throw new RangeError("Invalid station owner");
+      ids.add(owner);
+    }
+    records.push({ id, obstacle, movements:[...ids], support, position, viewpoint, literal });
+  }
+  return records;
+}
+
+const stationLabels = {
+  en: { natural:"natural", tree:"tree", fixed:"fixed", left:"left", right:"right", floor:"floor", center:"center",
+    upstream:"looking upstream", downstream:"looking downstream", unknown:"unknown" },
+  es: { natural:"natural", tree:"árbol", fixed:"fijo", left:"izquierda", right:"derecha", floor:"suelo", center:"centro",
+    upstream:"mirando aguas arriba", downstream:"mirando aguas abajo", unknown:"desconocido" }
+};
+
+/**
+ * Translate only declared categories, leaving source wording, IDs and viewpoint untouched.
+ * @responsibility computation
+ * @param {Object} station - A validated documentary station.
+ * @param {string} language - English or Spanish label selection.
+ * @returns {string} Station ID, support, position, viewpoint and original source label.
+ */
+export function stationLabel(station, language) {
+  const labels = stationLabels[language];
+  return [station.id, labels[station.support] ?? labels.unknown, labels[station.position] ?? labels.unknown,
+    labels[station.viewpoint] ?? labels.unknown, station.literal].join(" · ");
+}

@@ -261,3 +261,47 @@ test("a literal access note cannot invent hardware, rope or additional movement"
   assert.deepEqual([model.summary.requiredRopeMeters, model.traversal.segments.length, model.elements[1].attributes.anchor],
     [8, 1, undefined]);
 });
+
+import { stationLabel, stationRecords } from "../scripts/research/itinerary.mjs";
+
+const otherRope = { ...rope, id:"R2" };
+const stationA = { id:"S1", obstacle:"O", movements:["R","R2"], support:"natural", position:"left", viewpoint:"downstream", literal:"L" };
+const stationB = { id:"S2", obstacle:"O", movements:["R2"], support:"tree", position:null, viewpoint:null, literal:"Tree" };
+for (const [language, labels] of [
+  ["en", ["S1 · natural · left · looking downstream · L", "S2 · tree · unknown · unknown · Tree"]],
+  ["es", ["S1 · natural · izquierda · mirando aguas abajo · L", "S2 · árbol · desconocido · desconocido · Tree"]]
+]) {
+  test("two stations and shared owners retain original side and literal wording in " + language, /**
+   * Compare independent fields when one station is known only by its support.
+   * @responsibility coordinator
+   * @returns {void} Completes on exact labels for both stations.
+   */ () => {
+    const [a,b] = stationRecords([stationA,stationB], [rope,otherRope]);
+    assert.deepEqual([stationLabel(a,language), stationLabel(b,language)], labels);
+  });
+}
+test("flipped drawings cannot resolve a missing viewpoint or alter physical position", /**
+ * Prevent geometry leakage into station meaning on an ambiguous historic side.
+ * @responsibility coordinator
+ * @returns {void} Completes when the same sourced record is reconstructed in both orientations.
+ */ () => {
+  const fact = { ...stationA, viewpoint:null };
+  const results = [];
+  for (const x of [-100,100]) results.push(stationRecords([{ ...fact, x }], [rope,otherRope])[0]);
+  assert.deepEqual(results, [fact,fact]);
+});
+for (const [name, stations, owners, reason] of [
+  ["duplicate operator ID", [stationA], [rope, rope], "Invalid or duplicate ID"],
+  ["duplicate station ID", [stationB, stationB], [otherRope], "Invalid or duplicate ID"],
+  ["missing movement", [stationA], [rope], "Invalid station owner"],
+  ["other obstacle", [stationB], [{ ...otherRope, owner:"Other" }], "Invalid station owner"],
+  ["ambiguous attachment", [{ ...stationB, movements:["R2","R2"] }], [otherRope], "Invalid station owner"]
+]) {
+  test("station identity rejects " + name, /**
+   * Verify an ambiguous owner cannot silently acquire a station.
+   * @responsibility coordinator
+   * @returns {void} Completes on the specific identity failure.
+   */ () => {
+    assert.throws(stationRecords.bind(null, stations, owners), { name:"RangeError", message:reason });
+  });
+}

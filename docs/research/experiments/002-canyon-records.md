@@ -91,3 +91,16 @@ T ── X ──→ S1 ── Y ──→ S2
 **Ordered text equivalent.** X runs from trail T to station S1. D1 reports a hand line on X at S1, without an observation date. D3 describes the approach and reports no hardware observation. Y runs from S1 to S2. D2 records a hand-line observation on Y at S2 dated 1 June 2026. The evidence leaves current availability unspecified.
 
 **Decision.** Keep a lightweight record naming the existing access movement and station, evidence kind, source ID, literal text and an ISO calendar date only for a direct observation. This permits multiple independent sources on the same movement. Repeated reports, wrong arrivals, unknown stations and impossible or missing observation dates fail. An actual new access movement requires independent itinerary evidence. Encoding a hand line as an extra movement would duplicate the approach. Existing prose remains literal and changes neither rope declarations nor movement counts. Defer grammar while testing whether an association to the station alone is needed for incomplete routes.
+
+## Station identity and reference frame · #151
+
+An existing `station=tree` has no side. An existing `station=left` has no independent material or viewpoint. The original [Davis inventory](../cases/davis-first-three.json) leaves the viewing convention uncertain. A geometric mirror operation cannot resolve it.
+
+| Synthetic identity | Movements at O | Support | Position | Reference frame | Source text |
+| --- | --- | --- | --- | --- | --- |
+| S1 | R, R2 | Natural | Left | Looking downstream | L |
+| S2 | R2 | Tree | Unknown | Unknown | Tree |
+
+**Decision.** Retain exact local station IDs, separate optional categories, the original label and ordered movement references. A later hardware observation can identify S1 independently of any current drawing coordinate, bound to the corresponding document revision. The English and Spanish text probes preserve the literal wording, including when the viewpoint is unknown. Missing, repeated and cross-obstacle owner IDs fail. The small candidate vocabulary tests separation of concerns and is not a complete taxonomy.
+
+Leave legacy `station` untouched. If promoting a legacy category, preserve it as evidence for exactly one axis and leave other axes unknown. Do not materialize a station identity from its label, derive a side from support, or translate a reported left into a downstream left without documentary evidence. Defer changes to the public model pending field examples and a durable identity policy.
