@@ -59,3 +59,5 @@ The helper uses trusted state; it does not repeat domain validation or reconcile
 ## Verification
 
 Tests render the actual React server component, compiled Svelte component, SvelteKit wrapper, and Svelte markup helper. Each test has one assertion. They verify clean/warning/error output, ordered warnings, display overrides, frozen state preservation, precomputed state precedence, asynchronous load data, accessibility attributes, escaping, and invalid display flags. Consumer type checks and packed-package checks cover the public API. These tests complement the configured 100% JavaScript coverage target; they do not claim browser hydration or screen-reader verification.
+
+For a saved edition use the [reviewed publication export](publication.md#saving-a-reviewed-document). Hiding the framework panel never changes the review decision.

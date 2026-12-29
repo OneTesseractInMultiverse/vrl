@@ -32,3 +32,25 @@ A field with a unique, applicable spelling one edit away (including a neighborin
 Review highlights the original key, preserves case and never repairs it automatically. Use the `x_` prefix for intentional extensions that resemble built-in keys. Ambiguous guesses, ordinary notes and free-form hazard types stay intact. These checks apply to fields in the current registry and cannot detect every authoring error.
 
 Use one redirection list per owner. When both singular and plural spellings are supplied, `VRL_PUBLICATION_REDIRECTION_ALIASES` locates the second key and points to the first in `relatedSpan`. Even equal lists require review. For a drop with two confirmed positions, put them in the intended order in one field such as `redirections=2m:left,7m:right`. No automated deduplication is performed. The draft compiler’s alias precedence and list validation are unchanged.
+
+## Saving a reviewed document
+
+The advanced `createRoutePublication` export in `@subvertic/vrl-diagram` is available in the development tree after 0.4.0. Store the approved source separately from the editable document. Even a one-character edit requires fresh review. Do not generate approval by copying the current input when the reader presses Export.
+
+```js
+import { createRoutePublication } from "@subvertic/vrl-diagram";
+
+const review = {
+  revision: "guide-2", purpose: "complete", audience: "public",
+  approvedSource: "route Example\nstart\nrappel R1 height=8m rope=unknown\nexit"
+};
+const current = "route Example\nstart\nrappel R1 height=8m rope=unknown\nexit";
+const result = createRoutePublication(current, review, { diagram: { language: "es" } });
+if (!result.artifact?.text.includes("VRL_ROPE_LENGTH_UNKNOWN")) throw new Error("Missing warning");
+```
+
+Save the complete `artifact.html` or `artifact.text`. The embedded diagram carries the review scope, owner and warning codes in both visible labels and an accessible description. It still requires the text companion. Surrounding text includes all ordered route facts. The stamp records a source review only. It cannot establish that a route is safe or open.
+
+A compiler error prevents output. Correct contradictory measurements and review the revision again. Only a private review with `preview: true` can produce a marked unresolved draft after successful compilation. The low-level SVG renderer, diagram state and framework warning panels remain draft APIs.
+
+For a dated edition, pass `evidence: { snapshot, context, policy }` alongside `diagram` using the [evidence contract](route-evidence.md). Match the review’s revision and audience. The image carries the evidence revision, status at export and failed refresh warning. Keep the accompanying text for the detailed record. Omitted evidence makes no freshness claim. A denied disclosure or failed compilation with evidence returns both `decision` and `artifact` as null. Never fall back to an unreviewed export. Invalid configuration or an incompatible snapshot throws.
