@@ -2,7 +2,7 @@
 
 **Decision for #162.** Keep the original [experiment 001](001-documentary-fidelity.md) and its historical results. A provisional transcription can now compile without supplying numbers. Reject full conversion. Neither an unconfirmed anchor association nor an alternate descent becomes a confirmed itinerary by compilation.
 
-**Reproduce.** Compare baseline `7c02422817d375f5d9f7971984870aab56a2bea5` to core `cbbe957cd07c5ba2c636d6383a0c3cbe156ee200`, using Node 25.9.0 and the same [revision 1 inventory](../cases/davis-first-three.json) from `a77f379`. Run `node --test tests/research-davis.test.js` in this revision. The test contains the entire candidate generator and independent answer key. The three short labels come only from this inventory, with its original attribution and reuse limits. No new upstream data, illustration or import is required.
+**Reproduce.** Compare baseline `7c02422817d375f5d9f7971984870aab56a2bea5` to core `832c5680cfb749421fdf35681febe94cfde75771`, using Node 25.9.0 and the same [revision 1 inventory](../cases/davis-first-three.json) from `a77f379`. Run `node --test tests/research-davis.test.js` in this revision. The test contains the entire candidate generator and independent answer key. The three short labels come only from this inventory, with its original attribution and reuse limits. No new upstream data, illustration or import is required.
 
 ## Frozen comparison
 

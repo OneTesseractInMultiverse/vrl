@@ -2,6 +2,10 @@
 
 Revision 5, 2026-10-16. This checkout supports an ordered schematic canyon document with the elements below. It does not yet represent every canyon maneuver or route relationship. [#31](https://github.com/OneTesseractInMultiverse/vrl/issues/31) remains open; cave expansion has not started. Status describes this repository, including unreleased changes, not npm availability.
 
+## Publication scope · 29 December 2026
+
+Drafting an ordered itinerary is supported. Keep dated editions under editorial review with complete text, their verified source revision, all warnings and an independently approved audience. **Standalone publication is deferred** for every format and language. See the [versioned evidence, decision table and retest criteria](research/experiments/007-publication-decision.md).
+
 ## Supported contract and explicit deferrals
 
 | Capability | Grammar / normalized meaning | Validation / output | Disposition and rationale |

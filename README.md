@@ -4,6 +4,8 @@ Vertical Route Language (VRL) is a compact domain-specific language for technica
 
 The implementation parses a compact VRL document, validates measurements and domain fields, normalizes route elements, computes a vertical layout, renders an SVG topo, exports JSON, and exposes thin React, Svelte, and SvelteKit adapters.
 
+**Publication scope.** Use VRL for drafting and checking linear canyon documents. Standalone field publication remains deferred. Keep the reviewed source, ordered text, warnings and dated evidence together. See the [publication decision and evidence gaps](docs/research/experiments/007-publication-decision.md).
+
 VRL is MIT licensed. Pedro Guzmán is the initial author and maintainer, and the project is structured to grow into an international community-maintained open source project.
 
 These docs describe this checkout, including unreleased changes. Check [CHANGELOG.md](CHANGELOG.md) and the README bundled with your installed package before adopting a new option. A merged PR or updated manifest does not establish npm publication.

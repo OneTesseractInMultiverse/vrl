@@ -2,7 +2,7 @@
 export const TEST_SUITES = {
   domain: ["pool-reference", "jump", "phase", "swim", "pool-depth", "unknown-height", "unknown-rope", "domain-model", "element-identifiers", "known-fields", "numeric-integrity", "invariants-domain", "summary-semantics"],
   parsing: ["lexer", "document-grammar", "source-diagnostics", "invariants-parsing"],
-  compilation: ["research-practitioners", "research-readers", "research-acquisition", "research-davis", "canyon-candidates", "evidence", "canyon-scope", "research-fidelity", "compiler-ports", "processing-limits", "public-contracts", "documentation-contracts", "documentation-assets", "vrl"],
+  compilation: ["research-decision", "research-practitioners", "research-readers", "research-acquisition", "research-davis", "canyon-candidates", "evidence", "canyon-scope", "research-fidelity", "compiler-ports", "processing-limits", "public-contracts", "documentation-contracts", "documentation-assets", "vrl"],
   layout: ["technical-segments", "route-boundaries", "invariants-layout"],
   serialization: ["publication-facts", "visual-fixtures", "accessible-output", "row-layout", "icons", "annotation-icons", "anchor-counts", "soft-terrain", "svg-identifiers", "renderer-configuration", "renderer-scene", "scene-fitting", "technical-annotations", "xml-text", "render-defaults", "invariants-serialization"],
   adapters: ["publication", "diagram-package", "diagram-state", "warning-presentation"],

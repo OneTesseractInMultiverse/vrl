@@ -1,6 +1,6 @@
 # Experiment 002 · Canyon records beside the linear itinerary
 
-**Scope.** These are synthetic fixtures and research computations. They do not change the released grammar or describe actual routes. Use `node --test tests/canyon-candidates.test.js` to repeat the bounded comparisons. Inputs and expected answers live together in the versioned test file. The production control is VRL at `cbbe957`.
+**Scope.** These are synthetic fixtures and research computations. They do not change the released grammar or describe actual routes. Use `node --test tests/canyon-candidates.test.js` to repeat the bounded comparisons. Inputs and expected answers live together in the versioned test file. The production control is VRL at `832c568`.
 
 **Protocol.** Hold identities, order, quantities and unknowns constant between candidates. Require exact expected ownership and totals, distinguish unknown from zero, and detect every listed fault. Stop at a disagreement and revise the candidate before considering promotion. The [research protocol](../README.md) still governs independent review and reader testing. No field or practitioner results are implied.
 
