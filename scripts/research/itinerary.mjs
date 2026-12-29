@@ -232,3 +232,37 @@ export function traverseMovements(records, points) {
   }
   return result;
 }
+
+/**
+ * Attach authored hand-line notes or evidence to access edges and their actual arrival stations.
+ * @responsibility computation
+ * @param {Object[]} annotations - Source records distinguishing prose, reports and dated observations.
+ * @param {Object[]} movements - Independent access movements identified by the traverse candidate.
+ * @param {Object[]} points - Explicit trail and station identifiers.
+ * @returns {Object[]} Authored access facts with unknown observation date where none was reported.
+ * @throws {RangeError} An association is repeated, incomplete, misplaced or incorrectly dated.
+ */
+export function handLineFacts(annotations, movements, points) {
+  const locations = indexRecords(points);
+  const paths = indexRecords(movements);
+  const seen = new Set();
+  const facts = [];
+  for (const annotation of annotations) {
+    const { edge, station, kind, text, source, observedOn } = annotation;
+    if (locations.get(station)?.kind !== "station" || paths.get(edge)?.to !== station) {
+      throw new RangeError("Invalid attachment");
+    }
+    if (!["note", "reported", "observed"].includes(kind) || !text?.trim() || !source?.trim()) {
+      throw new RangeError("Incomplete access record");
+    }
+    if (kind === "observed") {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(observedOn) || !Number.isFinite(Date.parse(observedOn))
+        || new Date(observedOn).toISOString().slice(0, 10) !== observedOn) throw new RangeError("Invalid observation date");
+    } else if (observedOn != null) throw new RangeError("Unexpected observation date");
+    const key = JSON.stringify([edge, station, kind, source, observedOn, text]);
+    if (seen.has(key)) throw new RangeError("Repeated report");
+    seen.add(key);
+    facts.push({ edge, station, kind, text, source, observedOn: observedOn ?? null });
+  }
+  return facts;
+}

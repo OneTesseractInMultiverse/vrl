@@ -77,3 +77,17 @@ T ── X, 12 m, change unknown ──→ S1 ── Y, length unknown, −1 m �
 In ordered text, X crosses from T to S1 on the approach to R. It has a 12 m path and unknown elevation change. Y runs east from S1 to S2, descends 1 m and has unknown path length. Both can carry independently declared exposure and direction. Distances are positive path meters. Signed elevation change is arrival minus departure in meters. A declared zero elevation change is distinct from absence.
 
 **Decision.** Test explicit movement owners separately. Reject duplicate ordered pairs, duplicate IDs, unsupported units, missing locations and changes exceeding measured length. This bounded rule excludes repeated passages. The attribute control has identical movement and totals with and without that metric. Defer a new keyword until evidence warrants revising the element union, traversal, layout and accessible output. Preserve legacy attributes without automatic expansion.
+
+## Access to stations · #150
+
+The [UIAA handbook announcement, 2 September 2026](https://www.theuiaa.org/uiaa-and-petzl-foundation-release-new-canyoning-handbook/) discusses hand lines for reaching obstacles separately from rope descent. The diagram below is a synthetic comparison. No installation, present condition or technique should be inferred from it.
+
+```text
+T ── X ──→ S1 ── Y ──→ S2
+     D1 ↗        D2 ↗
+     D3 ↗
+```
+
+**Ordered text equivalent.** X runs from trail T to station S1. D1 reports a hand line on X at S1, without an observation date. D3 describes the approach and reports no hardware observation. Y runs from S1 to S2. D2 records a hand-line observation on Y at S2 dated 1 June 2026. The evidence leaves current availability unspecified.
+
+**Decision.** Keep a lightweight record naming the existing access movement and station, evidence kind, source ID, literal text and an ISO calendar date only for a direct observation. This permits multiple independent sources on the same movement. Repeated reports, wrong arrivals, unknown stations and impossible or missing observation dates fail. An actual new access movement requires independent itinerary evidence. Encoding a hand line as an extra movement would duplicate the approach. Existing prose remains literal and changes neither rope declarations nor movement counts. Defer grammar while testing whether an association to the station alone is needed for incomplete routes.

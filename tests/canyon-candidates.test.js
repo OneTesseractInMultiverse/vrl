@@ -220,3 +220,44 @@ test("the existing traverse attribute does not create a new movement or walk tot
   assert.deepEqual([marked.elements[0].attributes.traverse.meters, marked.summary, marked.traversal],
     [12, plain.summary, plain.traversal]);
 });
+
+import { handLineFacts } from "../scripts/research/itinerary.mjs";
+
+const approaches = traverseMovements([access, between], accessPoints);
+const handLine = { edge:"X", station:"S1", kind:"reported", source:"D1", text:"Hand line reported" };
+const dated = { edge:"Y", station:"S2", kind:"observed", source:"D2", text:"Hand line recorded", observedOn:"2026-06-01" };
+const prose = { edge:"X", station:"S1", kind:"note", source:"D3", text:"Approach described" };
+test("access facts retain independent report, observation and prose statuses", /**
+ * Compare a three-record access inventory including absent dates with expected documentary evidence.
+ * @responsibility coordinator
+ * @returns {void} Finishes when no undated report acquires a date or a current state.
+ */ () => {
+  assert.deepEqual(handLineFacts([handLine, dated, prose], approaches, accessPoints),
+    [{ ...handLine, observedOn:null }, dated, { ...prose, observedOn:null }]);
+});
+for (const [label, facts, message] of [
+  ["missing station", [{ ...handLine, station:"S3" }], "Invalid attachment"],
+  ["wrong station", [{ ...handLine, station:"S2" }], "Invalid attachment"],
+  ["repeated", [handLine, handLine], "Repeated report"],
+  ["absent date", [{ ...dated, observedOn:null }], "Invalid observation date"],
+  ["impossible date", [{ ...dated, observedOn:"2026-02-30" }], "Invalid observation date"],
+  ["unverified date", [{ ...handLine, observedOn:"2026-06-01" }], "Unexpected observation date"],
+  ["missing source", [{ ...dated, source:"" }], "Incomplete access record"]
+]) {
+  test("hand-line evidence rejects " + label, /**
+   * Exercise attachment, source and date errors independently.
+   * @responsibility coordinator
+   * @returns {void} Completes when the intended invalid record is rejected.
+   */ () => {
+    assert.throws(handLineFacts.bind(null, facts, approaches, accessPoints), { name:"RangeError", message });
+  });
+}
+test("a literal access note cannot invent hardware, rope or additional movement", /**
+ * Keep the legacy route summary and physical progression independent of documentary prose.
+ * @responsibility coordinator
+ * @returns {void} Completes when only the ordinary rappel contributes to the measurements.
+ */ () => {
+  const model = compileRoute("route Control\nnote Hand line at S1\nrappel R height=5m rope=8m").model;
+  assert.deepEqual([model.summary.requiredRopeMeters, model.traversal.segments.length, model.elements[1].attributes.anchor],
+    [8, 1, undefined]);
+});
