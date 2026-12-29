@@ -54,6 +54,7 @@
         "parseRedirectionsToken",
         "residualDistributionWeights",
         "resolveHorizontalScale",
+        "reviewRoutePublication",
         "routeElevationProfile",
         "stripComment",
         "summarizeRoute",

@@ -705,3 +705,31 @@ export function assertOptionsRecord(value: unknown, name: string): asserts value
  * @throws {RangeError} A value violates the supported range or domain invariant.
  */
 export function validateLayoutOptions(options?: LayoutOptions): LayoutOptions;
+
+export interface PublicationReview {
+  revision: string;
+  purpose: "complete" | "fragment";
+  audience: "public" | "private" | "operator";
+  approvedSource: string;
+}
+export interface PublicationIssue {
+  code: string;
+  owner?: string | undefined;
+  span?: SourceSpan | undefined;
+  suggestion?: string | undefined;
+  relatedSpan?: SourceSpan | undefined;
+}
+export interface PublicationDecision extends Pick<PublicationReview, "revision" | "purpose" | "audience"> {
+  accepted: boolean;
+  diagnostics: Diagnostic[];
+  issues: PublicationIssue[];
+}
+/**
+ * Check a built-in compilation against the exact reviewed source and intended use.
+ * @responsibility coordinator
+ * @param {CompileResult} result - Unmodified compiler output, including parser spans.
+ * @param {PublicationReview} review - Explicit approval and target audience.
+ * @returns {PublicationDecision} Deterministic decision with blocking issues and retained diagnostics.
+ * @throws {TypeError} Invalid purpose, audience or revision.
+ */
+export function reviewRoutePublication(result: CompileResult, review: PublicationReview): PublicationDecision;

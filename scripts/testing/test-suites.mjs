@@ -5,7 +5,7 @@ export const TEST_SUITES = {
   compilation: ["canyon-scope", "research-fidelity", "compiler-ports", "processing-limits", "public-contracts", "documentation-contracts", "documentation-assets", "vrl"],
   layout: ["technical-segments", "route-boundaries", "invariants-layout"],
   serialization: ["publication-facts", "visual-fixtures", "accessible-output", "row-layout", "icons", "annotation-icons", "anchor-counts", "soft-terrain", "svg-identifiers", "renderer-configuration", "renderer-scene", "scene-fitting", "technical-annotations", "xml-text", "render-defaults", "invariants-serialization"],
-  adapters: ["diagram-package", "diagram-state", "warning-presentation"],
+  adapters: ["publication", "diagram-package", "diagram-state", "warning-presentation"],
   tooling: ["dependency-boundaries", "test-policy", "seeded-cases", "mutation-tooling", "consumer-lock", "documentation-tooling", "function-documentation", "release-tooling"]
 };
 

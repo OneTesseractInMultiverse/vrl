@@ -410,3 +410,7 @@ if (result.model.traversal.segments[0]?.verticalDeltaMeters !== null) throw new 
 ## Landing references in model revision 9
 
 A jump or rappel with `landing=pool` may now carry `attributes.landing_pool_ref`, a literal pool ID. All other contracts keep their revisions. Saved v8 extensions remain literal. Audit legacy source keys and upgrade readers before recompiling. [Migration and executable example](pool-references.md#landing-pools).
+
+### Opt-in publication review
+
+`reviewRoutePublication` is an advanced core export in the [publication guide](publication.md). The decision is separate from persisted route JSON and does not change draft compilation.
