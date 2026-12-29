@@ -1,11 +1,11 @@
 import { compileRoute, prepareEvidenceEdition, reviewRoutePublication } from "@subvertic/vrl-core";
-import { describeRoute, renderTopoSvg } from "@subvertic/vrl-render-svg";
+import { describeRoute, renderRowPrintBlocks, renderTopoSvg } from "@subvertic/vrl-render-svg";
 import { createPublicationWithPorts } from "../application/create-publication.js";
 import { publicationDocument } from "../adapters/publication-markup.js";
 
 const PORTS = Object.freeze({
   compile:compileRoute, review:reviewRoutePublication, prepare:prepareEvidenceEdition,
-  describe:describeRoute, render:renderTopoSvg, document:publicationDocument
+  describe:describeRoute, render:renderTopoSvg, printRows:renderRowPrintBlocks, document:publicationDocument
 });
 
 /**

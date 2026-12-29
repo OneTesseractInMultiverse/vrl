@@ -69,34 +69,40 @@ async function loadEdition(t, language, monochrome) {
 /**
  * Observe actual painted text per source owner, physical marks and both ends of every continuation.
  * @responsibility computation
+ * @param {boolean} print - Inspect the printed sheets instead of the screen image.
  * @returns {Object} Independent reading-order and clipping evidence at the current media settings.
  */
-function observation() {
-  const figure = document.querySelector("figure"), svg = figure.querySelector("svg[data-vrl-flow]");
-  const view = svg.viewBox.baseVal, origin = new DOMPoint(view.x, view.y).matrixTransform(svg.getScreenCTM());
-  const end = new DOMPoint(view.x + view.width, view.y + view.height).matrixTransform(svg.getScreenCTM());
+function observation(print = false) {
+  const figure = document.querySelector(print ? ".vrl-print" : "figure");
+  if (!figure?.checkVisibility()) throw new Error("Missing visible " + (print ? "print sheets" : "screen figure"));
   const clipped = [], links = [], sides = [], words = [];
-  for (const marker of svg.querySelectorAll(".vrl-continuation")) {
+  for (const marker of figure.querySelectorAll(".vrl-continuation")) {
+    const svg = marker.ownerSVGElement;
+    const view = svg.viewBox.baseVal, origin = new DOMPoint(view.x, view.y).matrixTransform(svg.getScreenCTM());
+    const end = new DOMPoint(view.x + view.width, view.y + view.height).matrixTransform(svg.getScreenCTM());
     const box = marker.getBoundingClientRect();
     if (box.left < origin.x || box.right > end.x || box.bottom > end.y ||
         box.top < origin.y || !marker.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) clipped.push(marker.dataset.code);
     links.push([marker.closest(".vrl-row").dataset.section, marker.dataset.code, marker.dataset.role, marker.dataset.section, marker.textContent]);
   }
-  for (const line of svg.querySelectorAll(".vrl-row-station")) sides.push(Math.sign(line.getPointAtLength(0).x - 68));
+  for (const line of figure.querySelectorAll(".vrl-row-station")) sides.push(Math.sign(line.getPointAtLength(0).x - 68));
   for (let owner = 0; owner < 8; owner++) {
     const parts = [];
-    for (const text of svg.querySelectorAll(`text[data-element="${owner}"]`)) {
+    for (const text of figure.querySelectorAll(`text[data-element="${owner}"]`)) {
       if (text.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) parts.push(text.textContent);
     }
     words.push(parts.join("").replace(/\s+/g, ""));
   }
   const stamp = [];
   let rightmost = 0;
-  for (const text of figure.querySelectorAll("figure > svg > g:first-of-type text")) {
+  const selector = print ? ".vrl-print-notices" : "figure > svg > g:first-of-type text";
+  for (const text of figure.querySelectorAll(selector)) {
     if (text.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) stamp.push(text.textContent);
     rightmost = Math.max(rightmost, text.getBoundingClientRect().right - figure.getBoundingClientRect().left);
   }
-  return { words, stamp: stamp.join(""), sides, clipped, links, viewport: [figure.clientWidth, figure.scrollWidth, end.x - origin.x, end.y - origin.y, Math.ceil(rightmost)] };
+  const drawing = figure.querySelector("svg[data-vrl-flow]")?.getBoundingClientRect();
+  return { words, stamp: stamp.join(""), sides, clipped, links,
+    viewport: [figure.clientWidth, figure.scrollWidth, drawing?.width, drawing?.height, Math.ceil(rightmost)] };
 }
 
 /**
@@ -128,38 +134,110 @@ function problems(observed, language) {
 }
 
 /**
- * Emit optional page-break evidence from real PDF text layers using a local development tool.
+ * Extract actual physical page boundaries. Never join the pages before checking a record.
  * @responsibility coordinator
- * @param {Buffer} pdf - Single browser export retained in memory only.
- * @param {Object} settings - Browser, paper, locale and layout information for reproducibility.
- * @returns {string[]} Missing post-pagination facts. The per-page record is printed for separate inspection.
- * @throws {Error} Poppler could not read the requested document or is unavailable.
+ * @param {Buffer} pdf - Chromium output held in memory for one offline trial.
+ * @returns {string[]} Page text in order, retaining blank sheets.
+ * @throws {Error} Poppler is absent or cannot read the PDF.
  */
-function printReceipt(pdf, settings) {
-  const extracted = spawnSync("pdftotext", ["-layout", "-", "-"], { input: pdf, encoding: "utf8", timeout: 5000 });
+function extractPages(pdf) {
+  const extracted = spawnSync("pdftotext", ["-layout", "-enc", "UTF-8", "-", "-"], { input: pdf, encoding: "utf8", timeout: 5000 });
   if (extracted.status !== 0) throw new Error(extracted.error?.message ?? extracted.stderr);
   const pages = [];
   for (const page of extracted.stdout.split("\f").slice(0, -1)) pages.push(page.trim().replace(/\s+/g, " "));
-  console.log(JSON.stringify({ ...settings, pages }));
-  const es = settings.language === "es";
-  const text = pages.join("").replace(/\s+/g, ""), missing = [];
-  for (const fact of ["route-A", "VRL_ROPE_LENGTH_UNKNOWN", "Gate-A", "Gate-B", "Norte", "Sur", notes[settings.language],
-    es ? "Reunion: izquierda" : "Station: left", es ? "Reunion: derecha" : "Station: right",
-    es ? "Etapa 3: 47m" : "Stage 3: 47m", es ? "Falló la actualización" : "Refresh failed",
-    es ? "revisión vencida" : "stale", "H1: siphon", es ? "Norte profundidad de poza: desconocido" : "Norte pool depth: unknown",
-    es ? "Sur profundidad de poza: 2m" : "Sur pool depth: 2m"]) {
-    if (!text.includes(fact.replace(/\s+/g, ""))) missing.push(fact);
+  return pages;
+}
+
+/**
+ * Fix the expected page groups independently of layout sizes, page numbers and the renderer.
+ * @responsibility computation
+ * @param {string} language - Printed locale of the controlled route.
+ * @returns {string[]} Ordered sections, each with its own incoming and outgoing links, followed by the complete legend.
+ */
+function pageGroups(language) {
+  const es = language === "es";
+  const groups = es ? [
+    "Inicio S1 Gate-A",
+    "Rapel R1 Altura fisica: 50m cuerda declarada: 50m desconocido / numero de anclajes desconocido Reunion: izquierda " +
+      "Etapa 1: 1m Etapa 2: 2m Etapa 3: 47m Desviador 1: 1m izq Desviador 2: 2m der Peligro H1: siphon " + notes.es + " Cambio vertical: -50m",
+    "Rapel R2 Altura fisica: 9m cuerda declarada: desconocido desconocido / numero de anclajes desconocido Reunion: derecha Cambio vertical: -9m",
+    "Poza Norte profundidad de poza: desconocido",
+    "Caminata W1 20m flujo: alto Distancia a pie comprimida: 20m",
+    "Poza Sur profundidad de poza: 2m",
+    "Salida E1 Gate-B"
+  ] : [
+    "Start S1 Gate-A",
+    "Rappel R1 Physical height: 50m declared rope: 50m unknown / anchor count unknown Station: left " +
+      "Stage 1: 1m Stage 2: 2m Stage 3: 47m Redirection 1: 1m L Redirection 2: 2m R Hazard H1: siphon " + notes.en + " Vertical change: -50m",
+    "Rappel R2 Physical height: 9m declared rope: unknown unknown / anchor count unknown Station: right Vertical change: -9m",
+    "Pool Norte pool depth: unknown",
+    "Walk W1 20m flow: high Walking distance compressed: 20m",
+    "Pool Sur pool depth: 2m",
+    "Exit E1 Gate-B"
+  ];
+  for (const [index, group] of groups.entries()) {
+    const incoming = index === 0 ? "" : "ABCDEF"[index - 1] + (es ? " → Desde el tramo " : " → From section ") + index;
+    const outgoing = index === 6 ? "" : "ABCDEF"[index] + (es ? " ↓ Continua al tramo " : " ↓ Continue to section ") + (index + 2);
+    groups[index] = incoming + (es ? "Tramo " : "Section ") + (index + 1) + group + outgoing;
   }
-  for (const [index, code] of [..."ABCDEF"].entries()) {
-    if (!text.includes(code + (es ? "↓Continuaaltramo" : "↓Continuetosection") + (index + 2)) ||
-        !text.includes(code + (es ? "→Desdeeltramo" : "→Fromsection") + (index + 1))) missing.push(code);
+  groups.push(es ?
+    "Lectura de las filas Flecha: sentido de progresion. Trazos cortos: limites de etapas. Rombos: desviadores. Trazos dobles: lado de reunion. " +
+    "Zigzag: distancia a pie/a nado comprimida. El texto conserva los datos y cantidades declarados." :
+    "Reading the rows Arrow: traversal direction. Short ticks: stage boundaries. Diamonds: redirections. Double ticks: station side. " +
+    "Zigzag: compressed walking/swimming distance. Text retains declared facts and counts.");
+  return groups;
+}
+
+/**
+ * Describe the required leading band separately from repeated facts in the companion.
+ * @responsibility computation
+ * @param {string} language - Controlled publication language.
+ * @returns {string} Heading with route, evidence and warning facts for every sheet.
+ */
+function pageHeading(language) {
+  return language === "es" ?
+    "Revisión de ruta · route-A · public · complete Consulte el texto adjunto. Evidencia e1 · revisión vencida · " +
+    "2026-12-28T00:00:00Z Falló la actualización R2 · línea 5 · Longitud de cuerda desconocida [VRL_ROPE_LENGTH_UNKNOWN]" :
+    "Route review · route-A · public · complete Read with the accompanying text. Evidence e1 · stale · " +
+    "2026-12-28T00:00:00Z Refresh failed R2 · line 5 · Rope length unknown [VRL_ROPE_LENGTH_UNKNOWN]";
+}
+
+/**
+ * Require each complete visual group exactly once on one sheet, retaining every sheet's warning context.
+ * @responsibility computation
+ * @param {string[]} pages - Per-page text from Poppler with physical breaks preserved.
+ * @param {string} language - Expected output locale.
+ * @returns {string[]} Missing, repeated, reordered or split material facts and unmarked pages.
+ */
+function paginationProblems(pages, language) {
+  const failures = [], compact = [];
+  if (pages.length < 2) failures.push("missing page breaks");
+  const heading = pageHeading(language).replace(/\s+/g, "");
+  for (const [page, text] of pages.entries()) {
+    compact.push(text.replace(/\s+/g, ""));
+    if (!compact[page].startsWith(heading)) failures.push(`page ${page + 1} missing heading`);
   }
-  return missing;
+  let previous = -1, offset = -1;
+  for (const [index, group] of pageGroups(language).entries()) {
+    const expected = group.replace(/\s+/g, "");
+    const label = index === 7 ? "legend" : "section " + (index + 1);
+    let count = 0;
+    for (const [page, text] of compact.entries()) {
+      const start = text.indexOf(expected);
+      if (start < 0) continue;
+      if (page < previous || (page === previous && start < offset)) failures.push(label + " out of order");
+      count += text.split(expected).length - 1;
+      previous = page;
+      offset = start + expected.length;
+    }
+    if (count !== 1) failures.push(label + " complete copies: " + count);
+  }
+  return failures;
 }
 
 for (const language of ["en", "es"]) for (const monochrome of [false, true]) {
   test(`offline phone and print media retain all observations ${language} monochrome=${monochrome}`, /**
-   * Keep independent phone and pre-pagination layout observations separate from physical print claims.
+   * Inspect the screen drawing, print frames and actual PDF page boundaries for both paper sizes.
    * @responsibility coordinator
    * @param {Object} t - Test context that owns the offline page.
    * @returns {Promise<void>} Resolves when phone observations and both paper exports have completed.
@@ -169,12 +247,12 @@ for (const language of ["en", "es"]) for (const monochrome of [false, true]) {
     const [available, scroll, drawing, , stamp] = phone.viewport;
     const fits = available === 320 && scroll <= available && drawing === 320 && stamp > 0 && stamp <= available;
     await page.emulateMedia({ media: "print" });
-    const print = await page.evaluate(observation), generated = [];
+    const print = await page.evaluate(observation, true), generated = [];
     for (const format of ["A4", "Letter"]) {
       const pdf = await page.pdf({ format, scale: 1, printBackground: false, margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
-      if (process.env.VRL_PRINT_RECEIPT === "1") generated.push(...printReceipt(pdf, { browser: browser.version(), language, monochrome, format, viewport: phone.viewport }));
-      const pages = pdf.toString("latin1").match(/\/Type\s*\/Page\b/g);
-      if (!pages || pages.length < 2) generated.push(format + " missing page breaks");
+      const pages = extractPages(pdf);
+      if (process.env.VRL_PRINT_RECEIPT === "1") console.log(JSON.stringify({ browser: browser.version(), language, monochrome, format, viewport: phone.viewport, pages }));
+      for (const failure of paginationProblems(pages, language)) generated.push(format + " " + failure);
     }
     assert.deepEqual([fits, problems(phone, language), problems(print, language), generated], [true, [], [], []]);
   });
@@ -199,4 +277,65 @@ test("offline trial detects clipping, a broken link, orphaned depth, missing war
     document.querySelector(".vrl-row-station").setAttribute("d", "M 80 10 L 80 24");
   });
   assert.deepEqual(problems(await page.evaluate(observation), "en"), ["A", "Sur", "route-A", "Evidence e1", "stale", "Refresh failed", "VRL_ROPE_LENGTH_UNKNOWN", "station", "link C"]);
+});
+
+test("sheet checks reject a split owner, a split legend and a single unmarked page", /**
+ * Seed independent breaks while retaining every word in the combined route.
+ * @responsibility coordinator
+ * @returns {void} Fails if the companion or another sheet can conceal a missing warning or a cut record.
+ */ () => {
+  const stamp = pageHeading("en");
+  const pages = pageGroups("en");
+  pages.splice(2, 1, ...pages[2].split(/(?=declared rope: unknown)/));
+  const legend = pages.pop();
+  pages.push(...legend.split(/(?=station side)/));
+  for (const [index, text] of pages.entries()) pages[index] = (index === 1 ? stamp.replace("VRL_ROPE_LENGTH_UNKNOWN", "") : stamp) + text;
+  assert.deepEqual(paginationProblems(pages, "en"), ["page 2 missing heading", "section 3 complete copies: 0", "legend complete copies: 0"]);
+});
+
+test("companion text cannot conceal damage to a print heading or pool record", /**
+ * Corrupt the printed table while retaining the source, screen rendering and complete companion.
+ * @responsibility coordinator
+ * @param {Object} t - Test context owning the isolated browser page.
+ * @returns {Promise<void>} Fails if an orphaned pool or a repeated warning absent from page one is overlooked.
+ */ async t => {
+  const page = await loadEdition(t, "en", true);
+  await page.emulateMedia({ media: "print" });
+  await page.evaluate(/**
+   * Remove only the print band's warning code and the visual record of Sur's depth.
+   * @responsibility coordinator
+   * @returns {void} Leaves the attached text and all other visual groups unchanged.
+   */ () => {
+    const heading = document.querySelector(".vrl-print-notices");
+    heading.textContent = heading.textContent.replace("VRL_ROPE_LENGTH_UNKNOWN", "");
+    document.querySelector('.vrl-print .vrl-row[data-section="6"] text[data-element="6"]:last-of-type').remove();
+  });
+  const pdf = await page.pdf({ format: "A4", margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
+  const pages = extractPages(pdf);
+  const expected = [];
+  for (let i = 1; i <= pages.length; i++) expected.push("page " + i + " missing heading");
+  expected.push("section 6 complete copies: 0");
+  assert.deepEqual(paginationProblems(pages, "en"), expected);
+});
+
+test("a multi-sheet note keeps the complete text and repeats the fallback and warning", /**
+ * Exercise actual Letter pagination for a single record taller than a sheet.
+ * @responsibility coordinator
+ * @param {Object} t - Offline browser page cleanup owner.
+ * @returns {Promise<void>} Fails on lost text, unmarked pages or a misleading partial diagram.
+ */ async t => {
+  const page = await loadEdition(t, "en", false);
+  const source = 'route Long\nstart\nrappel R1 height=2m rope=unknown note="' + "Rock ".repeat(1200) + 'ENDNOTE"\nexit note="Gate-B"';
+  const review = {revision:"route-C", audience:"public", purpose:"complete", approvedSource:source};
+  const diagram = {flow:"rows", style:"soft-terrain", layout:{width:320}};
+  await page.setContent(createRoutePublication(source, review, {diagram}).artifact.html);
+  const pdf = await page.pdf({format:"Letter", margin:{top:"12mm",bottom:"12mm",left:"12mm",right:"12mm"}});
+  const pages = extractPages(pdf);
+  let marked = 0;
+  for (const text of pages) {
+    if (text.startsWith("Text only.") && text.includes("route-C") && text.includes("VRL_ROPE_LENGTH_UNKNOWN")) marked++;
+  }
+  const body = pages.join("").replace(/\s+/g,"");
+  assert.deepEqual([pages.length > 1, marked, body.split("Rock").length - 1, body.includes("ENDNOTE"), body.includes("Gate-B"), body.includes("Section1")],
+    [true, pages.length, 1200, true, true, false]);
 });

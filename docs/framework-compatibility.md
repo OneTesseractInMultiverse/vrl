@@ -44,6 +44,12 @@ These jobs are behavioral compatibility evidence, not visual regression or brows
 
 ## Reproduce locally
 
+The minimum and current Chromium suites check the actual PDF page breaks.
+Install Poppler's `pdftotext` on PATH (`poppler-utils` on Ubuntu or
+`poppler` on macOS). This is a test prerequisite only. See the
+[print trial](research/experiments/008-paper-and-phone.md#reproduction)
+for the isolated command and optional page text receipt.
+
 Use the Node version for the selected profile. Preparation and browser installation may access package registries and browser downloads. Neither step needs secrets. On Linux, add `--with-deps` to the browser install command to install required system libraries.
 
 ```sh

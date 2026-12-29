@@ -76,11 +76,11 @@ const html = '<img src="canyon.svg" alt="Canyon topo" aria-describedby="external
 
 ## Evidence and print review
 
-[Paper and phone trial](research/experiments/008-paper-and-phone.md) records
-actual A4 and Letter page breaks for the complete offline publication. Its
-counterexamples preclude assuming that a correctly fitted diagram will keep
-adjacent hazards, stations and technical labels together across paper pages.
-
+The [paper and phone trial](research/experiments/008-paper-and-phone.md)
+records the original page cuts and the retest on A4 and Letter paper sizes.
+Print the [reviewed HTML row edition](publication.md#printing-a-reviewed-row-edition)
+to keep each section intact and repeat warnings. The standalone SVG and
+continuous mode retain their existing long-sheet behavior.
 
 Workspace tests compare the entire English/Spanish description against independently authored fixture facts, exercise malformed options, unknowns, empty routes, legacy records, long Unicode and markup-bearing text, resolve namespace references, and check non-color cues and contrast. Five deliberate faults must fail assertions: lost pool uncertainty, missing anchor count, broken description reference, hidden image and removed water wave. Coverage remains a supporting metric.
 

@@ -37,5 +37,6 @@ export function createPublicationWithPorts(source, review, options, ports) {
   }
   const description = ports.describe(result.model, diagram);
   const svg = ports.render(result.model, result.layout, diagram);
-  return {decision, artifact:ports.document(decision, result.model.elements, description, svg, supplement)};
+  const blocks = diagram.flow === "rows" ? ports.printRows(result.model, result.layout, diagram) : undefined;
+  return {decision, artifact:ports.document(decision, result.model.elements, description, svg, supplement, blocks)};
 }

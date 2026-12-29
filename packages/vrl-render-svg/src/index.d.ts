@@ -50,6 +50,17 @@ export function resolveTheme(theme?: "light" | "dark", overrides?: Partial<Theme
  * @returns {string} Serialized SVG markup, with the documented defaults and failure behavior.
  */
 export function renderTopoSvg(route: RouteView, layout: RenderLayout, options?: RenderOptions): string;
+
+/**
+ * Advanced paper projection for reviewed row publications.
+ * @responsibility coordinator
+ * @param {RouteView} route - Normalized route matching the supplied layout.
+ * @param {RenderLayout} layout - Original row-compatible layout with canonical points.
+ * @param {RenderOptions} options - Matching language, palette, row and symbol options.
+ * @returns {string[]|null} Ordered header, owner and optional legend SVGs, or null if a block cannot fit.
+ * @throws {TypeError|RangeError} Invalid row settings, incompatible geometry or exceeded rendering limits.
+ */
+export function renderRowPrintBlocks(route: RouteView, layout: RenderLayout, options: RenderOptions & { flow: "rows"; style: "soft-terrain" }): string[] | null;
 /**
  * Advanced scene inspection; returned records are not a serialized domain model.
  * Validate render inputs, resolve style/language/IDs, prepare layers and panels, then fit complete bounds without changing the route or layout. Prepare once: fitting and serialization consume the same presentation records.
