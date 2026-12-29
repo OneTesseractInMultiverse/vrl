@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { compileRoute } from "@subvertic/vrl-core";
 import { renderTopoSvg, renderStationTick, resolveTheme, formatTopoDetail } from "@subvertic/vrl-render-svg";
-import { documentFor } from "./helpers/svg-bounds.js";
+import { documentFor, emittedBounds, clippedPrimitives } from "./helpers/svg-bounds.js";
 
 const continuous = [{}, { style: "soft-terrain" }];
 const modes = [...continuous, { style: "soft-terrain", flow: "rows" }, { style: "soft-terrain", flow: "rows", monochrome: true }];
@@ -135,3 +135,70 @@ for (const view of modes) {
     assert.equal(text.split(note.replace(/\s/g, "")).length - 1, 1);
   });
 }
+
+/**
+ * Collect technical labels and their list keys from the serialized product.
+ * @responsibility computation
+ * @param {Document} doc - Parsed standalone drawing.
+ * @returns {Element[]} Text elements containing the technical facts and their keys.
+ */
+function technicalText(doc) {
+  const result = [];
+  for (const item of doc.getElementsByTagName("text")) {
+    if (["vrl-technical-key", "vrl-rappel-stage-label"].includes(item.getAttribute("class")) ||
+        item.parentNode.getAttribute("class") === "vrl-redirection-anchor") result.push(item);
+  }
+  return result;
+}
+
+/**
+ * Detect intersecting painted text without relying on the renderer’s positioning code.
+ * @responsibility computation
+ * @param {Element[]} items - Technical text elements for one synthetic route.
+ * @returns {string[][]} Pairs of overlapping labels in paint order.
+ */
+function overlaps(items) {
+  const result = [];
+  for (const [index, first] of items.entries()) {
+    const a = emittedBounds(first);
+    for (const second of items.slice(index + 1)) {
+      const b = emittedBounds(second);
+      if (a.minX < b.maxX && b.minX < a.maxX && a.minY < b.maxY && b.minY < a.maxY) result.push([first.textContent, second.textContent]);
+    }
+  }
+  return result;
+}
+
+for (const view of continuous) for (const language of ["en", "es"]) for (const shape of ["direct", "slab", "ladder"]) {
+  for (const [stages, distances] of [["1m+2m+47m", "1m:left,2m:right"], ["24m+1m+1m+24m", "24m:left,25m:right"], ["47m+2m+1m", "48m:left,49m:right"]]) {
+    const body = `start\nrappel R1 height=50m rope=50m shape=${shape} stages=${stages} redirections=${distances}\nexit`;
+    const name = `${stages} ${shape} ${language} ${view.style ?? "classic"}`;
+    test(`cluster labels do not intersect ${name}`, /**
+     * A fitted drawing can still contain overprinted technical labels.
+     * @responsibility coordinator
+     * @returns {void} Completes when all serialized technical text envelopes are disjoint.
+     */ () => {
+      assert.deepEqual(overlaps(technicalText(diagram(body, { ...view, language }, 320))), []);
+    });
+    test(`cluster labels fit narrow bounds ${name}`, /**
+     * Verify moved labels and their keys are included in the final viewport.
+     * @responsibility coordinator
+     * @returns {void} Completes after checking every primitive for clipping.
+     */ () => {
+      assert.deepEqual(clippedPrimitives(diagram(body, { ...view, language }, 320)), []);
+    });
+  }
+}
+test("dense annotation list keeps owner and order in Spanish", /**
+ * Verify the visible key and value pairing independently of source ratios and descriptions.
+ * @responsibility coordinator
+ * @returns {void} Completes after confirming all stages and redirections remain readable.
+ */ () => {
+  const doc = diagram('rappel R1 height=50m rope=50m redirections=1m:left,2m:right stages=1m+2m+47m', { language: "es" });
+  const lines = new Map();
+  for (const item of technicalText(doc)) {
+    const y = item.getAttribute("y");
+    lines.set(y, [item.textContent, ...(lines.get(y) ?? [])]);
+  }
+  assert.deepEqual([...lines.values()], [["Etapa 1", "1m"], ["Etapa 2", "2m"], ["Etapa 3", "47m"], ["Desviador 1", "1m izq"], ["Desviador 2", "2m der"], ["R1"]]);
+});

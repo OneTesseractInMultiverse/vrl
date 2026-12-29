@@ -71,6 +71,7 @@ export interface TopoScene {
   identifiers: { arrow: string; title: string; description: string; text: string };
   language: "en" | "es"; title: string; description: string;
   nodes: PreparedNode[]; segments: PreparedSegment[]; segmentLabels: (Position & { text: string })[];
+  technicalKeys: (Position & { text: string; fontSize: number })[];
   terrainPath: string; waterPaths: string[]; stationTicks: Line[][];
   infoBox: InfoBox; legend: Legend | null; contentBounds: Bounds; bounds: Bounds; viewBox: Rectangle;
 }

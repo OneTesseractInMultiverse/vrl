@@ -113,3 +113,9 @@ Both scene variants carry `identifiers: { arrow, title, description, text }`. `d
 Both continuous and row scenes check the combined cost of technical annotations before allocating their geometry. The inclusive limit is 8,192 primitives per diagram. Each stage draws one label and each internal stage boundary draws one mark. Each redirection draws a marker and a label. Connections consume no technical annotation budget. Classic and soft-terrain views use the same counts.
 
 Full SVG serialization also has an inclusive limit of 8,388,608 UTF-16 code units, including markup, escaped text and whitespace. Exceeding either limit throws `RangeError`. The renderer returns a complete SVG or an error. Core compilation and JSON export are available independently when a route is too detailed for one diagram. Row layout retains its existing size and extent constraints.
+
+## Dense technical annotations
+
+Classic and continuous soft-terrain exports compare conservative label envelopes before final canvas fitting. When stage or redirection labels coincide, all technical values of that segment move into a list keyed by owner ID and declaration order at the right of the drawing. Stage ticks and redirection diamonds remain on the original slope. For example, `stages=1m+2m+47m redirections=1m:left,2m:right` on a 50 m drop can place two annotations at the same inset.
+
+`TopoScene.technicalKeys` holds the list headers and localized ordinal labels. Values retain their stage or redirection records and updated text positions. Each label contributes to a bounded number of horizontal strips for collision checks. The existing aggregate annotation and SVG output limits still apply. Row layout already lists each technical fact below its curve.
