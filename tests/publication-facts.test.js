@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compileRoute } from "@subvertic/vrl-core";
-import { renderTopoSvg, renderStationTick, resolveTheme } from "@subvertic/vrl-render-svg";
+import { renderTopoSvg, renderStationTick, resolveTheme, formatTopoDetail } from "@subvertic/vrl-render-svg";
 import { documentFor } from "./helpers/svg-bounds.js";
 
 const continuous = [{}, { style: "soft-terrain" }];
@@ -57,7 +57,7 @@ for (const [station, direction, spanish] of [
        * @returns {void} Completes after comparing visible station facts independently of SVG metadata.
        */ () => {
         const actual = [];
-        for (const text of labels(diagram(body, { ...view, language }))) if (/^(Station|Reunion):/.test(text)) actual.push(text);
+        for (const text of labels(diagram(body, { ...view, language, legend: false }))) if (/^(Station|Reunion):/.test(text)) actual.push(text);
         assert.deepEqual(actual, station ? [word] : []);
       });
     }
@@ -70,3 +70,37 @@ test("direct station renderer does not assume a side", /**
  */ () => {
   assert.equal(renderStationTick({ x: 10, y: 20, element: { attributes: { station: "unknown" } } }, resolveTheme()), "");
 });
+
+const danger = 'hazard H1 type=siphon severity=critical note="Near second pool"';
+test("continuous hazard identity survives a note and severity", /**
+ * Verify a hazard remains recognizable in a printout without access to the SVG description.
+ * @responsibility coordinator
+ * @returns {void} Completes after checking the visible type attached to H1.
+ */ () => {
+  assert.ok(labels(diagram(danger, {})).includes("Hazard H1: siphon"));
+});
+
+for (const view of [...modes, { style: "soft-terrain", symbols: "annotations" }]) {
+  for (const [language, hazard, severity, water] of [["en", "Hazard", "critical", "swift_water"], ["es", "Peligro", "critico", "agua activa"]]) {
+    test(`hazard types stay with adjacent owners ${language} ${JSON.stringify(view)}`, /**
+     * Compare typed hazards with and without notes and ensure a note-only hazard does not acquire a type.
+     * @responsibility coordinator
+     * @returns {void} Completes after confirming the visible labels contain each supplied fact once.
+     */ () => {
+      const body = `${danger}\nhazard H2 type=rockfall\nhazard H3 type=swift_water\nhazard H4 note="${"long ".repeat(20)}ending"`;
+      const text = labels(diagram(body, { ...view, language, legend: false })).join(" ").replace(/\s+/g, " ");
+      const actual = text.match(new RegExp(`${hazard} H\\d(?:: (?:siphon|rockfall|${water}))?|${severity}|Near second pool|ending`, "g"));
+      assert.deepEqual(actual, [`${hazard} H1: siphon`, severity, "Near second pool", `${hazard} H2: rockfall`, `${hazard} H3: ${water}`, `${hazard} H4`, "ending"]);
+    });
+  }
+}
+
+for (const [attributes, expected] of [[{}, ""], [{ type: "snake" }, "snake"], [{ type: "snake", note: "Nearby" }, "Nearby"]]) {
+  test(`standalone hazard detail preserves its compatibility fallback for ${JSON.stringify(attributes)}`, /**
+   * Preserve the legacy helper used separately from a diagram that owns its hazard title.
+   * @responsibility coordinator
+   * @returns {void} Completes when the supplied note still takes precedence for this helper.
+   */ () => {
+    assert.equal(formatTopoDetail({ type: "hazard", attributes }), expected);
+  });
+}

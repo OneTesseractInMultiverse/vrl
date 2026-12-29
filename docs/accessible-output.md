@@ -36,6 +36,8 @@ Tests calculate contrast independently from emitted default paints for light/dar
 
 Continuous and row diagrams label every declared station in the requested language. Only `station=left` and `station=right` add directional ticks. For example, `rappel R1 height=20m rope=30m station=unknown` prints an unknown position without a lateral mark. Omitting the field gives neither text nor ticks.
 
+The visible hazard title includes its identity and any supplied type across all symbol choices. In `hazard H1 type=siphon severity=critical note="Near second pool"`, both the critical severity and the location note accompany the siphon label.
+
 ## One logical description, independent of appearance
 
 `describeRoute(model, options?)` returns an owned `RouteDescription` with `title`, resolved `language`, `introduction`, `metadata`, ordered `entries`, `empty` and complete plain `text`. Each entry contains the original zero-based `elementIndex`, `id`, `type`, `title`, ordered `facts` and canonical annotation `pointIndex` (null for non-annotations or unattached annotations). Its plain description numbers entries from one; textual annotation boundaries also use one-based numbers. Empty routes explicitly state that no elements exist.

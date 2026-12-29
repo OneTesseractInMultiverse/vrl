@@ -116,7 +116,7 @@
       <path d="M 346 436 L 338 453 L 354 453 Z" fill="#d53a2f" stroke="#b42318" stroke-width="1"/>
     </g>
     <path class="vrl-label-leader" d="M 358 443 L 414 466" fill="none" stroke="#303030" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
-
+    <text x="422" y="470" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Hazard H1: slippery</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="422" y="488" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Slippery landing</text></g></g>
   </g>
   <g class="vrl-legend" aria-label="Legend">

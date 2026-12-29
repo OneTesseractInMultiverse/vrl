@@ -396,7 +396,7 @@ export function formatTopoLabel(element, language = "en") {
  * @returns {string} Typed detail records joined with the legacy slash separator.
  */
 export function formatTopoDetail(element, node = null, language = "en") {
-  return detailRecordsForElement(element, node, language).map(detailRecordText).join(" / ");
+  return detailRecordsForElement(element, node, language, "classic", true).map(detailRecordText).join(" / ");
 }
 
 /**

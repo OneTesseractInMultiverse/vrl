@@ -101,7 +101,7 @@ function symbolEnvelope(node) {
  */
 export function prepareNode(node, symbology, placement, language, options) {
   const selective = selectiveSymbols(options.symbols);
-  const title = options.title ?? (selective ? annotationTitle(node.element, language) : defaultNodeTitle(node.element, language, options.style));
+  const title = options.title ?? (selective || node.element.type === "hazard" ? annotationTitle(node.element, language) : defaultNodeTitle(node.element, language, options.style));
   const details = prepareNodeDetails(node, language, options);
   const records = details.rows;
   const slot = selective ? placeAnnotationIcon(annotationIconId(node.element), placement, details.anchorRow ?? -1) : null;

@@ -109,6 +109,9 @@ export const MUTATIONS = [
   { name: "annotation icon gutter", file: "packages/vrl-render-svg/src/annotation-icons.js",
     before: "const x = placement.labelX - 32;", after: "const x = placement.labelX;",
     testFile: "tests/annotation-icons.test.js", testName: "annotation slots include full stroke clearance beside labels" },
+  { name: "lost continuous hazard type", file: "packages/vrl-render-svg/src/node-scene.js",
+    before: 'selective || node.element.type === "hazard" ? annotationTitle', after: 'selective ? annotationTitle',
+    testFile: "tests/publication-facts.test.js", testName: "continuous hazard identity survives a note and severity" },
   { name: "pilot hazard text", file: "packages/vrl-render-svg/src/node-scene.js",
     before: 'const kind = elementAttribute(element, "type");', after: 'const kind = undefined;',
     testFile: "tests/annotation-icons.test.js", testName: "pilot text preserves physical drops, declared ropes, full count, unknown pool and slippery note" }

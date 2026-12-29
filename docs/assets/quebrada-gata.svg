@@ -321,7 +321,7 @@ Distancia total declarada: 1300m
       <path d="M 837 1335 L 829 1352 L 845 1352 Z" fill="#d53a2f" stroke="#b42318" stroke-width="1"/>
     </g>
     <path class="vrl-label-leader" d="M 849 1342 L 901 1365" fill="none" stroke="#303030" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
-
+    <text x="909" y="1369" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Peligro H1: agua activa</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="909" y="1387" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">severidad: </text><g class="vrl-level-badge vrl-level-badge-high vrl-detail-badge vrl-detail-badge-hazardSeverity">
     <rect x="971" y="1375" width="34" height="14" rx="3" fill="#b42318"/>
     <text x="988" y="1384" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">alto</text>
@@ -333,7 +333,7 @@ Distancia total declarada: 1300m
       <path d="M 837 1371 L 829 1388 L 845 1388 Z" fill="#d53a2f" stroke="#b42318" stroke-width="1"/>
     </g>
     <path class="vrl-label-leader" d="M 849 1378 L 901 1427" fill="none" stroke="#303030" stroke-width="1" stroke-linecap="round" stroke-dasharray="3 3"/>
-
+    <text x="909" y="1431" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Peligro H2: represa</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="909" y="1449" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">severidad: </text><g class="vrl-level-badge vrl-level-badge-critical vrl-detail-badge vrl-detail-badge-hazardSeverity">
     <rect x="971" y="1437" width="50" height="14" rx="3" fill="#b42318"/>
     <text x="996" y="1446" text-anchor="middle" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#ffffff">critico</text>
