@@ -133,3 +133,49 @@ for (const [name, report, inventory, issue] of [
     assert.throws(escapeRecord.bind(null, report, inventory), { name:"RangeError", message:issue });
   });
 }
+
+import { slideMovement } from "../scripts/research/itinerary.mjs";
+
+const slide = { id:"L", label:"Toboggan", from:"A", to:"P", length:{ unit:"m", value:9 }, height:null };
+const features = [{ id:"A", kind:"lip" }, { id:"P", kind:"pool", depth:2 }];
+test("an unmeasured slide does not acquire its path length, a jump height or a pool depth as its drop", /**
+ * Compare independent observations against an explicit candidate with an unknown drop.
+ * @responsibility coordinator
+ * @returns {void} Completes when unknown and recorded quantities remain separate.
+ */ () => {
+  assert.deepEqual(slideMovement(slide, features),
+    { id:"L", kind:"slide", label:"Toboggan", from:"A", to:"P", length:9, drop:null });
+});
+for (const [selection, expected] of [["J",4],["L",null]]) {
+  test("a shared landing counts only selected option " + selection, /**
+   * Project an optional slide and jump at one lip without duplicating physical motion.
+   * @responsibility coordinator
+   * @returns {void} Finishes when the selected option alone determines the measured drop.
+   */ () => {
+    const group = descentChoice(lip, [slideMovement(slide, features), jump], [selection]);
+    assert.equal(group.drop, expected);
+  });
+}
+for (const [name, change, reason] of [
+  ["invalid unit", {length:{ unit:"ft", value:9 }}, "Invalid metric"],
+  ["zero length", {length:{ unit:"m", value:0 }}, "Invalid metric"],
+  ["wrong type", {to:"A"}, "Invalid slide endpoints"],
+  ["dangling", {to:"Other"}, "Invalid slide endpoints"],
+  ["inconsistent drop", {height:{ unit:"m", value:10 }}, "Drop exceeds path"]
+]) {
+  test("slide rejects " + name, /**
+   * Verify the intended validation failure on one altered axis or reference.
+   * @responsibility coordinator
+   * @returns {void} Completes after checking the observed failure reason.
+   */ () => {
+    assert.throws(slideMovement.bind(null, { ...slide, ...change }, features), { name:"RangeError", message:reason });
+  });
+}
+test("a prose slide never creates a second drop", /**
+ * Compare the candidate to a supported linear jump with a literal note.
+ * @responsibility coordinator
+ * @returns {void} Completes when the only movement is the jump.
+ */ () => {
+  const result = compileRoute("route Control\njump J height=4m\nnote Optional slide L");
+  assert.equal(result.model.traversal.segments.length, 1);
+});

@@ -170,3 +170,38 @@ export function escapeText(records, language) {
   }
   return lines;
 }
+
+/**
+ * Normalize a research metric without borrowing length, height or depth from another axis.
+ * @responsibility computation
+ * @param {Object|null} observation - An explicit unknown or a value and unit supplied by the author.
+ * @param {boolean} signed - Whether negative and zero values are meaningful for this axis.
+ * @returns {number|null} Finite meter value or null when explicitly unknown.
+ * @throws {RangeError} The observation lacks units or violates the axis constraints.
+ */
+function metric(observation, signed = false) {
+  if (observation === null) return null;
+  if (observation?.unit !== "m" || !Number.isFinite(observation.value) || (!signed && observation.value <= 0)) {
+    throw new RangeError("Invalid metric");
+  }
+  return observation.value;
+}
+
+/**
+ * Preserve the source label, independently declared slide length, height and named arrival.
+ * @responsibility computation
+ * @param {Object} input - Synthetic slide with a distinct ID, endpoints and two explicit observations.
+ * @param {Object[]} features - Independently declared locations including the arrival pool.
+ * @returns {Object} A single candidate movement usable in a descent choice, without a depth or suitability inference.
+ * @throws {RangeError} A metric or endpoint is invalid or the target is not a pool.
+ */
+export function slideMovement(input, features) {
+  const points = indexRecords(features);
+  if (!points.has(input.from) || input.from === input.to || points.get(input.to)?.kind !== "pool") {
+    throw new RangeError("Invalid slide endpoints");
+  }
+  const length = metric(input.length);
+  const drop = metric(input.height);
+  if (length !== null && drop !== null && drop > length) throw new RangeError("Drop exceeds path");
+  return { id: input.id, kind: "slide", label: input.label, from: input.from, to: input.to, length, drop };
+}

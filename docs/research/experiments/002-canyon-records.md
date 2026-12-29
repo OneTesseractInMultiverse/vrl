@@ -51,3 +51,16 @@ Trail → A → P → B → End
 Ordered text preserves two reports. S1 reports an unmapped spur at Trail on the approach. It has no resolved destination. S2 identifies a terminal escape from P in the canyon to W, associated with notice N2. English labels are “Unverified report” and “Escape to W”. Spanish uses “Informe sin verificar” and “Escape a W”. S1 and S2 are fictional document IDs.
 
 **Decision.** Keep the named origin, its phase, source ID, status and one of literal report or explicit destination. A documented connection establishes identity only. Neither an unresolved account nor a documented exit affects ordinary totals or proves current availability. Reject missing sources, duplicate destinations, cycles, dangling links and continuation markers. Defer escape travel distances, route selection and public syntax. The two phases need separate record owners, while a terminal destination needs independent access evidence.
+
+## Slides · #148
+
+Two documentary observations constrain the candidate. The [FFME classification extract, 2015, pp. 1–2](https://www.ffme.fr/wp-content/uploads/2020/04/Syst%C3%A8me-de-cotations-en-canyonisme.pdf) uses the label “toboggan” with qualitative length and slope categories. It supplies no individual vertical drop. The [US Forest Service map entry for Sliding Rock](https://www.fs.usda.gov/sites/nfs/files/r08/northcarolina/publication/Pisgah%20--%20PRD%20--%20Pisgah%20RD%20Map.pdf#page=1) distinguishes a cascade from a receiving pool. The axis of the historical extent is ambiguous. Preserve that wording as documentary evidence with unresolved metric axes. This is a comparison of terms alone. No route text, map or real measurement is reproduced.
+
+The executable cases are newly authored synthetic examples under the repository license. The optional slide L starts at A, shares pool P with jump J, has an independently declared 9 m path and an unknown drop. Selecting J contributes its stated 4 m. Selecting L leaves the drop unknown. Prose such as `note Optional slide L` retains words but cannot express the association. The control rejects a `slide` statement today.
+
+| Experimental record only | Presentation as a labelled line |
+| --- | --- |
+| `slide L from=A to=P length=9m height=unknown` | A ↘ L slide · path 9 m · drop unknown → P |
+| `{id:"L",kind:"slide",label:"Toboggan",from:"A",to:"P",length:9,drop:null}` | “L is a slide from A to P. Path 9 m. Drop unknown.” |
+
+**Decision.** Keep length, positive vertical height and landing identity independent. Reject nonmetric units, a height exceeding measured path length and wrong or missing pool targets. Defer production grammar pending permitted field cases and comprehension tests. Existing notes, jumps and depth observations would remain unchanged. No inference about landing conditions is supported.
