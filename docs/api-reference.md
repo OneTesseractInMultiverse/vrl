@@ -52,6 +52,9 @@ const result = compileRoute(source, {
 for (const diagnostic of result.diagnostics) console.error(formatDiagnostic(diagnostic));
 if (result.ok) {
   const observations = summarizeRouteMeasurements(result.model.elements, result.model.metadata);
+  if (observations.rappelHeightsComplete) {
+    console.log(observations.maximumRecordedRappelHeightMeters);
+  }
   console.log(observations.maximumDeclaredRopeMeters); // null if no rope is recorded
   console.log(result.json);
 }

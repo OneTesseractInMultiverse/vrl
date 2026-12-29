@@ -11,6 +11,9 @@ Jump heights remain element-owned vertical declarations. They do not enter rappe
 
 | Field | Source and computation | Missing-data meaning |
 | --- | --- | --- |
+| `maximumRecordedRappelHeightMeters` | Largest numeric rappel height, independent of rope and vertical projection | `null` when none is recorded |
+| `recordedRappelHeightCount` | Rappels with numeric height | `0` includes no rappels and all heights unknown |
+| `rappelHeightsComplete` | At least one rappel and a numeric height for every rappel | `false` when no rappels or any missing or unknown heights |
 | `maximumDeclaredRopeMeters` | Maximum `rope.meters` among rappels only | `null` when no numeric rappel rope is recorded (unknown declarations are excluded) |
 | `declaredRopeCount` | Number of rappels with a recorded rope measurement | `0` is a known count |
 | `rappelCount` | Number of rappel elements | `0` is a known count |
@@ -21,11 +24,13 @@ Jump heights remain element-owned vertical declarations. They do not enter rappe
 | `declaredTotalDescentMeters` | `metadata.total_descent.meters`, unchanged | `null` when absent; never filled from heights or endpoint change |
 | `endpointElevationChangeMeters` | Entrance elevation minus exit elevation | `null` unless both are supplied; known level endpoints produce `0`, net ascent is negative |
 
+For publication check `rappelHeightsComplete` before labeling a maximum as route-wide. For instance, heights of 5 m, unknown and 2 m give a **partial** maximum of 5 m with two of three heights recorded. Compare `rappelCount` with zero to distinguish an itinerary without rappels. A complete set of heights says nothing about rope completeness. Recompute the helper from normalized elements when migrating a saved helper result lacking these fields.
+
 The rope maximum does not add ropes, double rappel heights, account for rigging/retrieval, or infer anything from `traverse`, stages, anchors or a rope field on another element/metadata. A warning that a declared rope is shorter than height preserves that rope declaration; the maximum is not silently raised to the height. Valid normalized rappels always have a rope declaration; model revision 2 permits the explicit `"unknown"` sentinel. Only numeric declarations count as observations. The counts disclose unknown ropes and missing observations in historical compatible records.
 
 The walk sum is a partial distance even when every walk is measured. It excludes height, traverse, rope, stages, and `distance` fields on pools, climbs, rappels or annotations. VRL has no rule establishing those measurements as disjoint contributions to a whole-route length. It does not infer an unrecorded approach, exit, horizontal projection or technical length. Matching a declared total to the walk sum does not prove completeness.
 
-The helper expects normalized compatible records, as do other domain computations; it is not a general validator of untrusted models. Absent measurements produce unknown values. The explicit `"unknown"` sentinel is accepted only for a selected rappel rope. Other present primitive/null measurements throw `TypeError`; unsupported numeric measurements or aggregate overflow throw `RangeError`. Source compilation already enforces units, applicability and numeric ranges. Use the compiler before summarizing source. Results use ordinary binary floating-point numbers: `0.1m + 0.2m` can produce `0.30000000000000004`, which remains the same when serialized.
+The helper expects normalized compatible records, as do other domain computations; it is not a general validator of untrusted models. Absent measurements produce unknown values. The explicit `"unknown"` sentinel is accepted only for a selected rappel height or rope. A supplied numeric rappel height must be positive. Other present primitive/null measurements throw `TypeError`; unsupported numeric measurements or aggregate overflow throw `RangeError`. Source compilation already enforces units, applicability and numeric ranges. Use the compiler before summarizing source. Results use ordinary binary floating-point numbers: `0.1m + 0.2m` can produce `0.30000000000000004`, which remains the same when serialized.
 
 ## Conflicting totals
 

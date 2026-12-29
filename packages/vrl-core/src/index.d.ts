@@ -140,6 +140,12 @@ export interface RouteSummary {
 }
 /** Explicit numeric observations; unknown ropes do not contribute to declaredRopeCount or maxima. */
 export interface RouteMeasurementSummary {
+  /** Largest supplied rappel height, partial unless rappelHeightsComplete is true. */
+  maximumRecordedRappelHeightMeters: number | null;
+  /** Count of numeric rappel height observations. */
+  recordedRappelHeightCount: number;
+  /** True only for a nonempty set of rappels with all heights recorded. */
+  rappelHeightsComplete: boolean;
   maximumDeclaredRopeMeters: number | null;
   declaredRopeCount: number;
   rappelCount: number;
@@ -347,7 +353,7 @@ export function summarizeRoute(elements: ElementView[], metadata?: CommonFields)
 /**
  * Summarize normalized observations separately from declared route totals without changing inputs or the legacy model summary.
  * @responsibility computation
- * @param {readonly ElementView[]} elements - Compatible normalized elements in source order; only rappel rope and walk distance observations contribute to their respective aggregates.
+ * @param {readonly ElementView[]} elements - Compatible normalized elements in source order; only rappel height, rope and walk distance observations contribute to their respective aggregates.
  * @param {CommonFields} [metadata] - Optional normalized route metadata; defaults to an empty record; absent measurements remain null.
  * @returns {RouteMeasurementSummary} Independently owned measurements and observation counts; missing values are null, and endpoint change is entrance minus exit in meters.
  * @throws {TypeError} A present measurement is not a normalized record.

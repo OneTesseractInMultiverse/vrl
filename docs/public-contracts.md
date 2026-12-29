@@ -262,7 +262,7 @@ Each behavioral test uses one assertion. Coverage remains a 100% target, supplem
 
 ## Explicit route measurements
 
-`summarizeRouteMeasurements(elements, metadata?)` is an additive advanced core export. `RouteMeasurementSummary` separates declared totals, observed rope/walk measurements, counts and null unknowns. Its summary shape and the legacy `RouteSummary` remain unchanged; revision-2 unknown ropes are excluded from numeric observations. The total-distance warning preserves successful compilation and both source quantities; it adds a diagnostic code without changing failure envelopes. See [summary meaning and provenance](route-summary.md) for migration from the ambiguous legacy names and the partial-total comparison policy.
+`summarizeRouteMeasurements(elements, metadata?)` is an additive advanced core export. `RouteMeasurementSummary` separates declared totals, observed height, rope and walk measurements, counts and null unknowns. The explicit helper adds nullable `maximumRecordedRappelHeightMeters`, `recordedRappelHeightCount` and `rappelHeightsComplete`. The legacy `RouteSummary` remains unchanged; revision-2 unknown ropes are excluded from numeric observations. The total-distance warning preserves successful compilation and both source quantities; it adds a diagnostic code without changing failure envelopes. See [summary meaning and provenance](route-summary.md) for migration from the ambiguous legacy names and the partial-total comparison policy.
 
 ```ts
 import { compileRoute, summarizeRouteMeasurements } from "@subvertic/vrl-core";

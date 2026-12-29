@@ -5,6 +5,7 @@ import { compileRoute, normalizeRoute, parseVrl, summarizeRoute, summarizeRouteM
 import { createDiagramState } from "@subvertic/vrl-diagram";
 
 const unknown = {
+  maximumRecordedRappelHeightMeters: null, recordedRappelHeightCount: 0, rappelHeightsComplete: false,
   maximumDeclaredRopeMeters: null, declaredRopeCount: 0, rappelCount: 0,
   summedWalkDistanceMeters: null, measuredWalkCount: 0, walkCount: 0,
   declaredTotalDistanceMeters: null, declaredTotalDescentMeters: null, endpointElevationChangeMeters: null
@@ -37,14 +38,17 @@ function measurements(lines) {
 
 for (const [name, lines, expected] of [
   ["empty route", [], unknown],
+  ["all heights unknown", ["metadata total_distance=800m total_descent=110m", "rappel height=unknown rope=unknown", "swim distance=22m"], { ...unknown, rappelCount: 1, declaredTotalDistanceMeters: 800, declaredTotalDescentMeters: 110 }],
+  ["partial height maximum", ["rappel height=5m rope=unknown", "rappel height=unknown rope=20m", "rappel height=2m rope=15m", "jump height=9m"], { ...unknown, maximumRecordedRappelHeightMeters: 5, recordedRappelHeightCount: 2, rappelCount: 3, maximumDeclaredRopeMeters: 20, declaredRopeCount: 2 }],
+  ["complete height with missing rope", ["rappel height=2.5m rope=unknown"], { ...unknown, maximumRecordedRappelHeightMeters: 2.5, recordedRappelHeightCount: 1, rappelCount: 1, rappelHeightsComplete: true }],
   ["declared totals only", ["metadata total_distance=900m total_descent=200m"], { ...unknown, declaredTotalDistanceMeters: 900, declaredTotalDescentMeters: 200 }],
   ["known walk distances only", ["walk distance=3m", "walk distance=4m"], { ...unknown, summedWalkDistanceMeters: 7, measuredWalkCount: 2, walkCount: 2 }],
   ["missing walk distances", ["walk", "walk"], { ...unknown, walkCount: 2 }],
   ["partially recorded walks", ["walk distance=3m", "walk"], { ...unknown, summedWalkDistanceMeters: 3, measuredWalkCount: 1, walkCount: 2 }],
   ["separate declared total", ["metadata total_distance=100m", "walk distance=3m", "walk"], { ...unknown, declaredTotalDistanceMeters: 100, summedWalkDistanceMeters: 3, measuredWalkCount: 1, walkCount: 2 }],
-  ["declared rope maximum", ["rappel height=4m rope=12m", "rappel height=7m rope=10m"], { ...unknown, maximumDeclaredRopeMeters: 12, declaredRopeCount: 2, rappelCount: 2 }],
-  ["rope warning preserves smaller declaration", ["rappel height=20m rope=5m"], { ...unknown, maximumDeclaredRopeMeters: 5, declaredRopeCount: 1, rappelCount: 1 }],
-  ["mixed progression excludes other lengths", ["metadata total_distance=100m", "walk distance=8m traverse=20m", "rappel height=10m rope=20m distance=30m traverse=40m stages=4m+6m", "pool distance=3m", "climb height=2m distance=5m"], { ...unknown, maximumDeclaredRopeMeters: 20, declaredRopeCount: 1, rappelCount: 1, summedWalkDistanceMeters: 8, measuredWalkCount: 1, walkCount: 1, declaredTotalDistanceMeters: 100 }],
+  ["declared rope maximum", ["rappel height=4m rope=12m", "rappel height=7m rope=10m"], { ...unknown, maximumRecordedRappelHeightMeters: 7, recordedRappelHeightCount: 2, rappelHeightsComplete: true, maximumDeclaredRopeMeters: 12, declaredRopeCount: 2, rappelCount: 2 }],
+  ["rope warning preserves smaller declaration", ["rappel height=20m rope=5m"], { ...unknown, maximumRecordedRappelHeightMeters: 20, recordedRappelHeightCount: 1, rappelHeightsComplete: true, maximumDeclaredRopeMeters: 5, declaredRopeCount: 1, rappelCount: 1 }],
+  ["mixed progression excludes other lengths", ["metadata total_distance=100m", "walk distance=8m traverse=20m", "rappel height=10m rope=20m distance=30m traverse=40m stages=4m+6m", "pool distance=3m", "climb height=2m distance=5m"], { ...unknown, maximumRecordedRappelHeightMeters: 10, recordedRappelHeightCount: 1, rappelHeightsComplete: true, maximumDeclaredRopeMeters: 20, declaredRopeCount: 1, rappelCount: 1, summedWalkDistanceMeters: 8, measuredWalkCount: 1, walkCount: 1, declaredTotalDistanceMeters: 100 }],
   ["rope on other contexts is excluded", ["metadata rope=100m", "walk rope=200m", "hazard rope=300m"], { ...unknown, walkCount: 1 }],
   ["one endpoint stays unknown", ["metadata entrance_elevation=0m"], unknown],
   ["only exit stays unknown", ["metadata exit_elevation=10m"], unknown],
@@ -304,3 +308,18 @@ test("large compatible collections do not expand arguments into the call stack",
   const rappel = { type: "rappel", attributes: { rope: record(10) } };
   assert.deepEqual(summarizeRouteMeasurements(Array(150_000).fill(rappel)), { ...unknown, maximumDeclaredRopeMeters: 10, declaredRopeCount: 150_000, rappelCount: 150_000 });
 });
+
+for (const meters of [0, -1, NaN, Infinity, -Infinity]) {
+  test(`invalid observed rappel height ` + meters + ` cannot become a maximum`, /**
+   * Verify that invalid numeric observations fail before a summary reaches a reader.
+   * @responsibility coordinator
+   * @returns {void} Finishes when the unsupported height is rejected.
+   */ () => {
+    const element = { type: "rappel", attributes: { height: record(meters) } };
+    assert.throws(/**
+     * Exercise the summary boundary directly with a deliberately invalid observation.
+     * @responsibility coordinator
+     * @returns {Object} Summary only if the expected rejection regresses.
+     */ () => summarizeRouteMeasurements([element]), RangeError);
+  });
+}
