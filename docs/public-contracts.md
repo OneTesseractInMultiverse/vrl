@@ -2,6 +2,50 @@
 
 VRL publishes ESM JavaScript with bundled TypeScript declarations for all seven packages. No compilation step or third-party runtime dependency is added to core, SVG rendering, or the shared diagram package. React uses a structural `createElement` port; Svelte component declarations refer to the existing Svelte peer. Development checks use TypeScript 7, React 18 types, and Svelte 5 types. Use `ComponentProps<typeof VrlDiagram>` for the exported Svelte component.
 
+## Recommended rendering path
+
+Use `createDiagramState` from `@subvertic/vrl-diagram` for one source, one compilation, a paired layout and a draft SVG. Check `ok` before using derived artifacts and keep diagnostics with successful output. A draft still needs the publication checks appropriate to its audience. Call `compileRoute` directly when you need only compiler data. If you already have a successful compilation, pass its model and layout together to `renderTopoSvg`.
+
+This example runs against packed packages. It round-trips two separately stored artifacts from one result, then deliberately mixes an old layout with a new rope declaration.
+
+```ts
+import { createDiagramState } from "@subvertic/vrl-diagram";
+import { renderTopoSvg } from "@subvertic/vrl-render-svg";
+import type { RouteLayout, RouteModel } from "@subvertic/vrl-core";
+
+const source = "route Canyon\nrappel R1 height=10m rope=20m";
+const options = { style: "soft-terrain", idPrefix: "guide" } as const;
+const state = createDiagramState(source, options);
+if (!state.ok) throw new Error(state.diagnosticsText);
+const draft = { svg: state.svg, warnings: state.diagnostics, modelJson: state.json };
+
+// Only reload trusted artifacts from this exact revision and option set.
+const model: RouteModel = JSON.parse(draft.modelJson);
+const layout: RouteLayout = JSON.parse(JSON.stringify(state.layout));
+const reloaded = renderTopoSvg(model, layout, options);
+if (reloaded !== draft.svg) throw new Error("Paired export changed");
+
+const edited = createDiagramState(source.replace("20m", "40m"), options);
+if (!edited.ok) throw new Error(edited.diagnosticsText);
+let staleRejected = false;
+try {
+  renderTopoSvg(edited.model, layout, options);
+} catch (error) {
+  if (!(error instanceof RangeError)) throw error;
+  staleRejected = true;
+}
+if (!staleRejected) throw new Error("Mixed revision accepted");
+// Discard both cached artifacts after an edit. Use edited.svg and edited.diagnostics.
+```
+
+### Cache and extension boundaries
+
+- Give the source and all derived data one immutable revision key. Include the package and contract versions, source bytes, compiler limits, layout settings and all render options in cache identity. An SVG occurrence also needs its own stable `idPrefix`. Keep the exact same prefix across SSR and hydration for that occurrence.
+- Keep a complete snapshot. Invalidate it on edits, incompatible options, changed contract revisions, missing artifacts or any failed [layout correspondence check](row-layout.md#pairing-model-and-geometry). Rebuild from trusted source. A matching ID or height alone does not establish a match. Mutating shared element objects in place can change both sides of a comparison.
+- `JSON.parse` and type annotations do not validate external data. Treat stored SVG as trusted markup only in an appropriately controlled system. Recompile unfamiliar source under the intended budgets. Keep publication review, evidence revision, audience and disclosure decisions separate from cached drafts.
+- The inventory linked below lists every retained advanced drawing export. These include scene and line geometry, label placement and formatting, symbols, language, legends, station and anchor fragments, markers and individual SVG primitives. Fragment callers own the missing whole-document checks and canvas fitting. Prefer complete renderers for exports.
+- Keep new layout checks, label collision policies and other computations internal by default. Adding an export requires a justified compatibility decision, package entry point, typed contract, updated inventory, documentation and tests. The workspace compares exports with the inventory, while the packed consumer checks the exact SVG runtime and declaration names against the workspace.
+
 ## Optional canyon presentation
 
 `RenderOptions.style` accepts `"classic"` (default) or `"soft-terrain"`. This optional next-minor renderer setting leaves source/model/layout contracts unchanged. Advanced scenes add `style`, `terrain`, `pools`, optional legend notes and the `"curve"` technical-shape variant. Exhaustive shape consumers must add that case when upgrading. Existing fragment helpers remain classic. See the [style contract](soft-terrain.md) for symbolic geometry and failure behavior.

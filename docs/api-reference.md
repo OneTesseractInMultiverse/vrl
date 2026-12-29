@@ -278,6 +278,8 @@ For custom geometry, pass a positioned segment as the final argument to `dropLad
 
 ## @subvertic/vrl-render-svg
 
+For a source document, start with [one coordinated diagram state](public-contracts.md#recommended-rendering-path). That example covers cache invalidation and separately stored model/layout pairs. The lower-level example below applies when a successful compilation is already available.
+
 Install:
 
 ```sh
