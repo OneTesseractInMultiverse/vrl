@@ -227,3 +227,30 @@ for (const view of modes) for (const [side, en, es] of [["center", "center", "ce
     });
   }
 }
+
+for (const view of [...modes, { style: "soft-terrain", symbols: "annotations" }]) {
+  for (const [first, second] of [["North basin", "South"], ["South", "North basin"]]) {
+    for (const [language, pool, ref, depth] of [["en", "Pool", "Pool reference", "pool depth"], ["es", "Poza", "Referencia de poza", "profundidad de poza"]]) {
+      test(`pool identities pair with exact depths ${first} ${language} ${JSON.stringify(view)}`, /**
+       * Compare forward and backward swim references with named, independently reordered pool records.
+       * @responsibility coordinator
+       * @returns {void} Completes after checking the visible sequence outside the accessibility description.
+       */ () => {
+        const body = `swim pool_ref="North basin"\npool "${first}" depth=2m\npool "${second}" depth=6m\nswim pool_ref="North basin"`;
+        const visible = labels(diagram(body, { ...view, language, legend: false }, 320)).join("").replace(/\s/g, "");
+        const expression = new RegExp(`${pool}(?:Northbasin|South)|${depth}:[26]m|${ref}:Northbasin`.replace(/\s/g, ""), "g");
+        const expected = `${ref}:North basin|${pool} ${first}|${depth}: 2m|${pool} ${second}|${depth}: 6m|${ref}:North basin`;
+        assert.deepEqual(visible.match(expression), expected.replace(/\s/g, "").split("|"));
+      });
+    }
+  }
+}
+test("distinct pool label retains the literal reference ID", /**
+ * Preserve both user-facing text and reference target when supplied separately by a caller.
+ * @responsibility coordinator
+ * @returns {void} Completes after finding a single visible title carrying both values.
+ */ () => {
+  const result = compileRoute("route Example\npool P1 depth=unknown\nswim pool_ref=P1");
+  result.model.elements[0].label = "Upper";
+  assert.ok(labels(documentFor(renderTopoSvg(result.model, result.layout))).includes("Pool Upper [P1]"));
+});

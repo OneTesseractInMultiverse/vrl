@@ -152,7 +152,7 @@ Distancia total declarada: 1300m
     <text x="229" y="265" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#1479a6" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">V</text>
   </g>
 
-
+    <text x="257" y="271" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Poza P1</text>
     <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="257" y="289" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Small pool below the first slide</text></g></g>
   </g><g class="vrl-node vrl-node-rappel" aria-label="Rapel R1">
     <g class="vrl-anchor-marks" aria-label="2 anclajes">

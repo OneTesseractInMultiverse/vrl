@@ -2,7 +2,7 @@ import { descriptionSide } from "./description-text.js";
 import { annotationIconId } from "./annotation-icons.js";
 import { resolveElementIconId } from "@subvertic/vrl-icons/semantics";
 import { detailRecordsForElement, detailRecordText } from "./detail-content.js";
-import { formatElementTitle, formatMeasurement } from "./element-formatters.js";
+import { ownerTitle, formatMeasurement } from "./element-formatters.js";
 import { elementAttribute } from "./route-data.js";
 import { localizeDetailValue } from "./locale.js";
 import { rappelStagesForElement, redirectionsForElement, redirectionLabel, formatMeters } from "./presentation.js";
@@ -44,7 +44,7 @@ export function rowElementFacts(element, node, index, language, symbols) {
   const pilot = symbols === "annotations" || symbols === "minimal" ? annotationIconId(element) : null;
   const primary = symbols === "icons" ? resolveElementIconId({ ...element, attributes: { ...element.extensions, ...element.attributes } }) : null;
   const kind = element.type === "hazard" ? elementAttribute(element, "type") : undefined;
-  const title = formatElementTitle(element, language) + (element.label != null && element.label !== element.id ? ` [${element.id}]` : "") + (kind === undefined ? "" : `: ${localizeDetailValue(kind, language)}`);
+  const title = ownerTitle(element, language) + (kind === undefined ? "" : `: ${localizeDetailValue(kind, language)}`);
   const result = [rowFact(title, index, true, primary ?? (element.type === "rappel" ? null : pilot))];
   if (["rappel", "downclimb", "climb", "jump"].includes(element.type)) result.push(rowFact(`${words.drop}: ${formatMeasurement(element.attributes.height) || words.unknown}`, index));
   const details = detailRecordsForElement(element, node, language, "soft-terrain");

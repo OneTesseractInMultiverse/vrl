@@ -8,7 +8,7 @@ import { anchorMarkPlacements, anchorSummary } from "./anchor-presentation.js";
 import { descriptionSide, descriptionText } from "./description-text.js";
 import { detailRecordsForElement, detailRecordText, plainDetail } from "./detail-content.js";
 import { detailRecordRows, placeDetailRows, legacyDetailRecord } from "./detail-layout.js";
-import { elementColorToken, formatElementTitle } from "./element-formatters.js";
+import { elementColorToken, formatElementTitle, ownerTitle } from "./element-formatters.js";
 import { diagramText, localizeDetailValue } from "./locale.js";
 import { symbolCode, symbolKind } from "./symbol-registry.js";
 import {
@@ -124,6 +124,7 @@ export function prepareNode(node, symbology, placement, language, options) {
  * @returns {unknown} The selected result, including the documented absent-value fallback.
  */
 function defaultNodeTitle(element, language, style) {
+  if (element.type === "pool") return ownerTitle(element, language);
   return style === "soft-terrain" && element.type === "downclimb" && element.attributes.height === undefined
     ? `${element.id}, ${softTerrainText(language).heightUnknown}` : formatTopoLabel(element, language);
 }

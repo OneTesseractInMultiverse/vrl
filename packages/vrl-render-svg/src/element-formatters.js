@@ -120,3 +120,15 @@ export function formatMeasurement(measurement) {
 function labeledDetail(label, value) {
   return value === undefined || value === "" ? "" : `${label}: ${value}`;
 }
+
+/**
+ * Keep the canonical identity visible when a custom display label is supplied.
+ * @responsibility computation
+ * @param {Object} element - Normalized feature carrying its ID and optional authored label.
+ * @param {string} language - Resolved language for the type name. IDs and labels remain literal.
+ * @returns {string} Localized owner title with one unambiguous reference target.
+ */
+export function ownerTitle(element, language) {
+  const title = formatElementTitle(element, language);
+  return element.label != null && element.label !== element.id ? `${title} [${element.id}]` : title;
+}

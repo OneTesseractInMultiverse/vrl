@@ -57,6 +57,8 @@ Saved earlier `extensions.pool_ref` remains a literal additional field in descri
 
 A pool and a swim remain separate ordered entries and progression points. The association never merges points, relocates annotations, adds a physical or navigable segment, changes elevation reconciliation, derives a swim distance from depth or adjusts route-wide summaries. Forward references describe association, not a command to reorder the itinerary. Pool categories, flow, phase, proximity and icons cannot invent references or swimming choices.
 
+Every pool displays its ID with its own depth or category, even when the swim precedes its target. A separate display label keeps the ID alongside it in brackets. Generated IDs identify elements within the diagram and remain ineligible as reference targets.
+
 Classic, soft-terrain, rows and monochrome views display the exact ID as `Pool reference: …` or `Referencia de poza: …`. Complete SVG descriptions and visible HTML alternatives retain the same literal identifier. Text wraps and contributes to scene bounds; it is not translated as a known category and is escaped only at the output boundary. No connector line, new icon or color-only encoding is introduced. Missing references add no placeholder.
 
 The [narrow English view](assets/visual/pool-links-color-320.svg) and [Spanish monochrome view](assets/visual/pool-links-mono-es-320.svg) show named feature association while preserving separate movement/feature facts. Row continuations still describe layout order, not reference links.
