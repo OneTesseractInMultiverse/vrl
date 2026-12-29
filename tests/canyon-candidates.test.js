@@ -305,3 +305,55 @@ for (const [name, stations, owners, reason] of [
     assert.throws(stationRecords.bind(null, stations, owners), { name:"RangeError", message:reason });
   });
 }
+
+import { inspectGrade } from "../scripts/research/grades.mjs";
+
+const frenchGrade = {
+  issuer:"FFME", scheme:"canyonisme", edition:"2015-11-28",
+  literal:" v2 a3 III ", conditions:"Ordinary seasonal flow",
+  components:{ vertical:2, aquatic:3, commitment:"III" }
+};
+for (const [name, record, status] of [
+  ["existing difficulty label", { literal:"easy" }, "unreviewed scheme or edition"],
+  ["unknown system", { literal:"X  α / β", scheme:"Local", components:{ exposure:"α" } }, "unreviewed scheme or edition"],
+  ["edition uncertain", { ...frenchGrade, edition:null }, "unreviewed scheme or edition"],
+  ["spaced form", frenchGrade, "consistent spelling"],
+  ["compact form", { ...frenchGrade, literal:"2.3.III" }, "consistent spelling"],
+  ["open scale", { ...frenchGrade, literal:"8.1.VII", components:undefined }, "outside printed table"]
+]) {
+  test("preserve grade report without interpretation beyond " + name, /**
+   * Compare the original spelling, details and status after a serialization boundary.
+   * @responsibility coordinator
+   * @returns {void} Completes if no evidence was rewritten.
+   */ () => {
+    const source = JSON.stringify(record);
+    assert.deepEqual(inspectGrade(JSON.parse(source)), { record:JSON.parse(source), status });
+  });
+}
+test("retain disagreement between editions independently of water observations", /**
+ * Keep the two reports in order without assigning either to current conditions.
+ * @responsibility coordinator
+ * @returns {void} Completes when both exact literals are recoverable.
+ */ () => {
+  const reports = [frenchGrade,{ ...frenchGrade, literal:"2.1.III", edition:"undated", observation:"higher flow" }];
+  const literals = [];
+  for (const report of reports) literals.push(inspectGrade(report).record.literal);
+  assert.deepEqual(literals, [" v2 a3 III ","2.1.III"]);
+});
+for (const [patch, reason] of [
+  [{ literal:" " }, "Missing literal"],
+  [{ literal:"v2 a0 III" }, "Unexpected grade spelling"],
+  [{ literal:"v2 a3 IIII" }, "Unexpected grade spelling"],
+  [{ literal:"a2 v3 III" }, "Unexpected grade spelling"],
+  [{ components:{ vertical:2 } }, "Incomplete components"],
+  [{ literal:"v3 a2 III" }, "Inconsistent components"],
+  [{ literal:"v2 a3 VI" }, "Inconsistent components"]
+]) {
+  test("edition-specific grade challenge " + JSON.stringify(patch), /**
+   * Reject a specific incompatible record within the supported profile.
+   * @responsibility coordinator
+   * @returns {void} Completes on the expected comparison failure.
+   */ () => {
+    assert.throws(inspectGrade.bind(null, { ...frenchGrade,...patch }), { name:"RangeError",message:reason });
+  });
+}
