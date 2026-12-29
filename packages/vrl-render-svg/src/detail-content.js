@@ -40,7 +40,7 @@ function elementSpecificDetails(element, node, language, style) {
   const text = diagramText(language);
   const attributes = element.attributes;
   if ((element.type === "start" || element.type === "exit") && typeof node?.elevationMeters === "number") {
-    return [plainDetail(`${node.elevationMeters}m`)];
+    return compactDetails([plainDetail(`${node.elevationMeters}m`), plainDetail(elementAttribute(element, "note") ?? "")]);
   }
   if (element.type === "rappel") {
     return compactDetails([

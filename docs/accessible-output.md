@@ -38,6 +38,8 @@ Continuous and row diagrams label every declared station in the requested langua
 
 The visible hazard title includes its identity and any supplied type across all symbol choices. In `hazard H1 type=siphon severity=critical note="Near second pool"`, both the critical severity and the location note accompany the siphon label.
 
+Start and exit notes remain beside the corresponding elevation and phase. For example, adding entrance and exit elevations to a route with `start note="Restricted access"` preserves that note in the visible diagram.
+
 ## One logical description, independent of appearance
 
 `describeRoute(model, options?)` returns an owned `RouteDescription` with `title`, resolved `language`, `introduction`, `metadata`, ordered `entries`, `empty` and complete plain `text`. Each entry contains the original zero-based `elementIndex`, `id`, `type`, `title`, ordered `facts` and canonical annotation `pointIndex` (null for non-annotations or unattached annotations). Its plain description numbers entries from one; textual annotation boundaries also use one-based numbers. Empty routes explicitly state that no elements exist.

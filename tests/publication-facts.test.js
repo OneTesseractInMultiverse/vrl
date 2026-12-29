@@ -12,10 +12,11 @@ const modes = [...continuous, { style: "soft-terrain", flow: "rows" }, { style: 
  * @responsibility coordinator
  * @param {string} body - Element declarations following the synthetic route name.
  * @param {Object} options - Renderer options for the view under test.
+ * @param {number} width - Optional layout width in drawing units, defaulting to the compiler policy.
  * @returns {Document} Parsed SVG including its independent accessible description.
  */
-function diagram(body, options) {
-  const result = compileRoute(`route Synthetic\n${body}`);
+function diagram(body, options, width) {
+  const result = compileRoute(`route Synthetic\n${body}`, { layout: width ? { width } : {} });
   return documentFor(renderTopoSvg(result.model, result.layout, options));
 }
 
@@ -102,5 +103,35 @@ for (const [attributes, expected] of [[{}, ""], [{ type: "snake" }, "snake"], [{
    * @returns {void} Completes when the supplied note still takes precedence for this helper.
    */ () => {
     assert.equal(formatTopoDetail({ type: "hazard", attributes }), expected);
+  });
+}
+
+for (const view of modes) {
+  for (const language of ["en", "es"]) {
+    for (const levels of ["", "entrance_elevation=100m", "exit_elevation=90m", "entrance_elevation=100m exit_elevation=90m"]) {
+      test(`endpoint notes retain source order ${language} ${levels} ${JSON.stringify(view)}`, /**
+       * Compare endpoint notes as separate painted text on each side of a technical feature.
+       * @responsibility coordinator
+       * @returns {void} Completes when both notes are shown exactly once on their respective endpoints.
+       */ () => {
+        const body = (levels ? `metadata ${levels}\n` : "") +
+          'start S1 phase=approach note="Gate & path"\nrappel R1 height=10m rope=20m\nexit E1 phase=return note="Via <orchard>"';
+        const doc = diagram(body, { ...view, language, legend: false });
+        assert.deepEqual(labels(doc).join(" ").match(/Gate & path|R1|Via <orchard>/g), ["Gate & path", "R1", "Via <orchard>"]);
+      });
+    }
+  }
+}
+
+for (const view of modes) {
+  test(`long endpoint note survives a narrow diagram ${JSON.stringify(view)}`, /**
+   * Verify wrapped literal text remains present exactly once, with a blank opposite endpoint.
+   * @responsibility coordinator
+   * @returns {void} Completes after comparing the note independently of inserted line breaks.
+   */ () => {
+    const note = "Restricted entrance access through the old orchard by the visitor center";
+    const body = `metadata entrance_elevation=100m exit_elevation=90m\nstart note="${note}"\nrappel height=10m rope=20m\nexit`;
+    const text = labels(diagram(body, view, 320)).join("").replace(/\s/g, "");
+    assert.equal(text.split(note.replace(/\s/g, "")).length - 1, 1);
   });
 }
