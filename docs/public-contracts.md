@@ -23,7 +23,7 @@ if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth unknown")) 
 
 | Surface | Stable facade | Advanced extension points |
 | --- | --- | --- |
-| Core | `compileRoute`, `parseVrl`, `validateRoute`, `normalizeRoute`, `computeVerticalLayout`, `exportRouteJson`, diagnostic construction/formatting/blocking checks | Compiler composition/overrides, individual element/token helpers, traversal and geometry helpers, numerical guards |
+| Core | `compileRoute`, `parseVrl`, `validateRoute`, `normalizeRoute`, `computeVerticalLayout`, `exportRouteJson`, diagnostic construction/formatting/blocking checks | Versioned [evidence assessment](route-evidence.md), compiler composition/overrides, individual element/token helpers, traversal and geometry helpers, numerical guards |
 | SVG | `renderTopoSvg`, `describeRoute`, `renderRouteText`, `resolveTheme`, `LIGHT_THEME`, `DARK_THEME`, `escapeXml` | `computeTopoScene`, presentation calculations, localization/symbol tables, individual SVG fragments and prepared drawing overrides |
 | Diagram | `createDiagramState`, `diagramWarningText` | None |
 | React | Both state and component factories | None |

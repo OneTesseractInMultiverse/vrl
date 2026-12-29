@@ -1,3 +1,4 @@
+export { assessRouteEvidence } from "./application/assess-evidence.js";
 export {
   compileRoute,
   compileRouteWithDependencies,

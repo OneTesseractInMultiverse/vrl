@@ -736,3 +736,15 @@ export interface PublicationDecision extends Pick<PublicationReview, "revision" 
  * @throws {TypeError} Invalid purpose, audience or revision.
  */
 export function reviewRoutePublication(result: CompileResult, review: PublicationReview): PublicationDecision;
+export type * from "./evidence.js";
+import type { EvidenceContext, EvidenceSnapshot, EvidenceAssessment } from "./evidence.js";
+/**
+ * Bind an adapter-supplied snapshot to the exact application revision and explicit AST identifiers.
+ * @responsibility coordinator
+ * @param {CompileResult} result - Successful compilation with explicit syntax identifiers.
+ * @param {EvidenceSnapshot} snapshot - Versioned evidence input from the application's storage adapter.
+ * @param {EvidenceContext} context - Expected route revision, evaluation instant, audience and activity.
+ * @returns {EvidenceAssessment} Frozen review data including original claim order and resolved sources.
+ * @throws {TypeError|RangeError} Invalid configuration or unresolved evidence binding.
+ */
+export function assessRouteEvidence(result: CompileResult, snapshot: EvidenceSnapshot, context: EvidenceContext): EvidenceAssessment;

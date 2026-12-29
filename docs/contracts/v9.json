@@ -24,6 +24,7 @@
       ],
       "advanced": [
         "applyMinimumNodeGap",
+        "assessRouteEvidence",
         "assertFiniteNumber",
         "assertOptionsRecord",
         "compileRouteWithDependencies",
