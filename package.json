@@ -67,7 +67,7 @@
   "devDependencies": {
     "@types/react": "18.3.28",
     "@xmldom/xmldom": "0.9.12",
-    "acorn": "8.18.0",
+    "acorn": "8.19.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "svelte": "5.57.1",
