@@ -7,6 +7,15 @@ const missing: typeof jump.attributes = {};
 const rope: typeof jump.attributes = {height,rope:{meters:3,value:3,unit:"m"}};
 // @ts-expect-error Inclination cannot scale a jump's vertical height.
 const inclination: typeof jump.attributes = {height,inclination:{percent:50}};
-// @ts-expect-error Pool references are currently swim-only.
+// @ts-expect-error The pool_ref spelling is swim-only.
 const association: typeof jump.attributes = {height,pool_ref:"P1"};
 void [jump, missing, rope, inclination, association];
+
+const linked: typeof jump.attributes = {height, landing:"pool", landing_pool_ref:"North"};
+// @ts-expect-error A landing on a ledge cannot link a pool.
+const wrong: typeof jump.attributes = {height, landing:"ledge", landing_pool_ref:"North"};
+// @ts-expect-error The link needs an explicit landing category.
+const missingCategory: typeof jump.attributes = {height, landing_pool_ref:"North"};
+// @ts-expect-error A reference names an explicit ID rather than an index.
+const index: typeof jump.attributes = {height, landing:"pool", landing_pool_ref:1};
+void [linked, wrong, missingCategory, index];

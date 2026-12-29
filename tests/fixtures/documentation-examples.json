@@ -1868,5 +1868,52 @@
       "facts": {},
       "geometry": null
     }
+  },
+  "landing-pools": {
+    "kind": "document",
+    "sha256": "a3604b9a996c1792ba9b8b6129236fcc6322795c694f60f2bd6bdc0ac3002b16",
+    "expected": {
+      "ok": true,
+      "diagnostics": [],
+      "outputs": [
+        true,
+        true,
+        true
+      ],
+      "facts": {
+        "/model/elements/1/attributes/depth/meters": 2,
+        "/model/elements/2/attributes/landing_pool_ref": "South",
+        "/model/elements/3/attributes/landing_pool_ref": "North",
+        "/model/elements/4/attributes/depth/meters": 6,
+        "/model/summary/numberOfRappels": 1
+      },
+      "geometry": {
+        "points": [
+          "S1",
+          "North",
+          "J1",
+          "R1",
+          "South",
+          "E1"
+        ],
+        "technical": [
+          [
+            "J1",
+            "down",
+            -3
+          ],
+          [
+            "R1",
+            "down",
+            -5
+          ]
+        ],
+        "annotations": [],
+        "endpoints": [
+          null,
+          null
+        ]
+      }
+    }
   }
 }

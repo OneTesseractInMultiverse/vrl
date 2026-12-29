@@ -292,3 +292,107 @@ test("many forward associations resolve without expanding a navigation graph", /
   assert.deepEqual([model.elements.length,model.elements[0].attributes.pool_ref,model.elements[1199].attributes.pool_ref,model.elements[1200].id],
     [1201,"P1","P1","P1"]);
 });
+
+const landingSource = "route Landings\npool North depth=2m\njump J1 height=3m landing=pool landing_pool_ref=South\nrappel R1 height=5m rope=10m landing=pool landing_pool_ref=North\npool South depth=6m";
+
+for (const [name, input, jumpDepth, rappelDepth] of [
+  ["original", landingSource, 6, 2],
+  ["swapped", landingSource.replace("North depth=2m", "South depth=2m").replace("South depth=6m", "North depth=6m"), 2, 6]
+]) {
+  test("jump and rappel keep exact forward and backward landing identities: " + name, /**
+   * Resolve each serialized reference against an independent pool inventory.
+   * @responsibility coordinator
+   * @returns {void} Completes after matching the owners, targets and depths.
+   */ () => {
+    const model = JSON.parse(compileRoute(input).json);
+    const pools = new Map();
+    for (const item of model.elements) if (item.type === "pool") pools.set(item.id, item.attributes.depth.meters);
+    const links = [];
+    for (const { id, attributes } of model.elements) {
+      if (attributes.landing_pool_ref) links.push([id, attributes.landing_pool_ref, pools.get(attributes.landing_pool_ref)]);
+    }
+    assert.deepEqual(links, [["J1", "South", jumpDepth], ["R1", "North", rappelDepth]]);
+  });
+}
+test("landing references cannot add motion or change measurements", /**
+ * Compare both landings to the identical unlinked itinerary, independent of displayed depth.
+ * @responsibility coordinator
+ * @returns {void} Completes when physical and legacy aggregates match.
+ */ () => {
+  const plain = compileRoute(landingSource.replace(/ landing_pool_ref=\w+/g, "")).model;
+  const linked = compileRoute(landingSource).model;
+  assert.deepEqual([linked.traversal, linked.summary, summarizeRouteMeasurements(linked.elements)],
+    [plain.traversal, plain.summary, summarizeRouteMeasurements(plain.elements)]);
+});
+for (const [suffix, error] of [
+  ["landing=pool landing_pool_ref=Missing", "VRL_REFERENCE_TARGET_MISSING"],
+  ["landing=pool landing_pool_ref=P1\npool", "VRL_REFERENCE_TARGET_MISSING"],
+  ["landing=pool landing_pool_ref=P1\nwalk P1", "VRL_REFERENCE_TARGET_TYPE"],
+  ["landing=pool landing_pool_ref=P1\npool P1\npool P1", "VRL_IDENTIFIER_DUPLICATE"],
+  ['landing=pool landing_pool_ref=" "', "VRL_FIELD_REFERENCE_SYNTAX"],
+  ["landing=ledge landing_pool_ref=P1\npool P1", "VRL_LANDING_REQUIRES_POOL"],
+  ["landing_pool_ref=P1\npool P1", "VRL_LANDING_REQUIRES_POOL"]
+]) for (const action of ["jump J1 height=3m", "rappel R1 height=3m rope=9m"]) {
+  const input = "route Invalid\n" + action + " " + suffix;
+  test("reject invalid landing before layout: " + JSON.stringify(input), /**
+   * Check the blocking diagnostic and the compiler’s no-output contract.
+   * @responsibility coordinator
+   * @returns {void} Completes when the precise source error prevents all downstream artifacts.
+   */ () => {
+    const result = compileRoute(input);
+    assert.deepEqual([result.diagnostics[0].code, result.model, result.layout, result.json], [error, null, null, null]);
+  });
+  test("direct normalization rejects invalid landing: " + JSON.stringify(input), /**
+   * Protect callers that bypass compiler diagnostics.
+   * @responsibility coordinator
+   * @returns {void} Completes on the expected domain exception.
+   */ () => {
+    const ast = parseVrl(input).ast;
+    assert.throws(normalizeRoute.bind(null, ast), RangeError);
+  });
+}
+test("landing target failures locate the authored field and the wrong declaration", /**
+ * Verify that errors point to the intended key beside an opaque swim-style extension.
+ * @responsibility coordinator
+ * @returns {void} Completes when diagnostics locate the exact source.
+ */ () => {
+  const line = "jump height=4m landing=pool pool_ref=Other landing_pool_ref=W1";
+  const diagnostic = compileRoute("route Example\nwalk W1\n" + line).diagnostics[0];
+  assert.deepEqual([diagnostic.location.line, diagnostic.location.column, diagnostic.relatedLocations[0].location.line], [3, line.indexOf("W1") + 1, 2]);
+});
+test("revision 8 landing extensions remain literal when opening saved JSON", /**
+ * Keep saved data independent from source migration.
+ * @responsibility coordinator
+ * @returns {void} Completes when the original extension facts survive the round trip.
+ */ () => {
+  const { model } = JSON.parse(readFileSync(new URL("./fixtures/model-v8.json", import.meta.url), "utf8"));
+  assert.deepEqual([JSON.parse(exportRouteJson(model)), describeRoute(model).entries[1].facts.slice(-2)],
+    [model, ['Additional field "landing_pool_ref": P1', 'Additional field "pool_ref": Missing']]);
+});
+test("swim pool_ref remains untyped on a jump after migration", /**
+ * Verify promotion of only the dedicated landing key on fresh source.
+ * @responsibility coordinator
+ * @returns {void} Completes after comparing both storage scopes.
+ */ () => {
+  const { source } = JSON.parse(readFileSync(new URL("./fixtures/model-v8.json", import.meta.url), "utf8"));
+  const jump = compileRoute(source).model.elements[1];
+  assert.deepEqual([jump.attributes.landing_pool_ref, jump.extensions], ["P1", {pool_ref:"Missing"}]);
+});
+for (const language of ["en", "es"]) for (const options of [{}, {style:"soft-terrain"}, {style:"soft-terrain", flow:"rows"}, {style:"soft-terrain", flow:"rows", monochrome:true}]) {
+  test("landing references remain literal in " + language + JSON.stringify(options), /**
+   * Inspect visible SVG, structured and serialized descriptions with a category-shaped pool ID.
+   * @responsibility coordinator
+   * @returns {void} Completes when all outputs preserve exact localized references and fit the canvas.
+   */ () => {
+    const result = compileRoute(landingSource.replaceAll("North","left").replaceAll("South",'"<S&>"'), { layout: { width:320 } });
+    const svg = renderTopoSvg(result.model, result.layout, { ...options, language });
+    const document = documentFor(svg), texts = [];
+    for (const node of document.getElementsByTagName("text")) texts.push(node.textContent);
+    const label = language === "es" ? "Poza de llegada" : "Landing pool";
+    const entries = describeRoute(result.model, { language }).entries;
+    assert.deepEqual([texts.join(" ").includes(label + ": <S&>"), texts.join(" ").includes(label + ": left"),
+      entries[1].facts.includes(label + ": <S&>"), entries[2].facts.includes(label + ": left"),
+      renderRouteText(result.model, { language }).includes(label + ": &lt;S&amp;&gt;"), clippedPrimitives(document)],
+      [true, true, true, true, true, []]);
+  });
+}

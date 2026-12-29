@@ -23,6 +23,9 @@ export function detailRecordsForElement(element, node = null, language = "en", s
     const kind = elementAttribute(element, "type");
     if (kind) records.push(plainDetail(localizeDetailValue(kind, language)));
   }
+  if (element.attributes.landing_pool_ref !== undefined) {
+    records.push(plainDetail(diagramText(language).landingPool + ": " + element.attributes.landing_pool_ref));
+  }
   if (element.attributes.phase !== undefined) records.push(plainDetail(phaseText(element.attributes.phase, language)));
   return records;
 }

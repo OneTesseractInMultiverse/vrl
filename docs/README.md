@@ -72,3 +72,5 @@ The [canyon capability matrix](canyon-capabilities.md) maps grammar, normalized 
 The package version identifies a distributed tarball. A tag pins a source revision. The AST, normalized model, layout and diagnostic contracts have [independent revision numbers](public-contracts.md). For example, VRL 0.3.0 ships jump support with AST revision 3 and normalized model revision 8.
 
 A diagram repair on the main branch remains a checkout change until it ships. For each release, compare the tagged export inventory with the published tarballs and record the first package version containing each repair in the [changelog](../CHANGELOG.md). Track previews separately from released functionality.
+
+Model revision 9 adds [landing pool references](pool-references.md#landing-pools). With `landing=pool`, a jump or rappel may supply `landing_pool_ref` naming an explicit pool. The swim-only `pool_ref` and independent movement measurements retain their existing meaning.

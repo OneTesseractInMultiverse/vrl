@@ -1,4 +1,4 @@
-/** Public AST revision 3 and model revision 8; other contracts retain revision 1. See docs/public-contracts.md. */
+/** Public AST revision 3 and model revision 9; other contracts retain revision 1. See docs/public-contracts.md. */
 export type ElementType = "start" | "exit" | "walk" | "swim" | "jump" | "rappel" | "downclimb" | "climb" | "pool" | "hazard" | "note";
 export type Direction = "up" | "down";
 /** One-based UTF-16 coordinates; end positions in spans are exclusive. */
@@ -89,6 +89,8 @@ export interface ElementFields extends Omit<CommonFields, "rope" | "height">, Te
   phase?: RoutePhase;
   /** Exact explicit pool ID; only whole-route compilation/normalization establishes resolution. */
   pool_ref?: string;
+  /** Exact explicit landing pool ID for a jump or rappel with landing=pool. */
+  landing_pool_ref?: string;
   anchor?: "bolts" | "natural" | "tree" | "thread" | "removable" | "fixed" | "unknown" | "mixed";
   exposure?: Level;
   flow?: "dry" | Level;
@@ -98,10 +100,12 @@ export interface ElementFields extends Omit<CommonFields, "rope" | "height">, Te
 /** Measured detail positions require a metric height; unknown heights retain no positioned details. */
 type RappelHeightFields = ({ height: Measurement } & Pick<CommonFields, "stages" | "redirection" | "redirections">)
   | { height: "unknown"; stages?: never; redirection?: never; redirections?: never };
+type LandingFields = { landing: "pool"; landing_pool_ref: string }
+  | { landing?: NonNullable<TechnicalFields["landing"]>; landing_pool_ref?: never };
 type FieldsFor<T extends ElementType> = Pick<ElementFields, "flow" | "phase">
-  & (T extends "jump" ? { height: JumpHeightDeclaration } & Pick<ElementFields, "landing">
+  & (T extends "jump" ? { height: JumpHeightDeclaration } & LandingFields
     : T extends "rappel" ? Omit<CommonFields, "height" | "rope" | "stages" | "redirection" | "redirections">
-      & TechnicalFields & Pick<ElementFields, "anchor"> & { rope: RopeDeclaration } & RappelHeightFields
+      & Omit<TechnicalFields, "landing"> & LandingFields & Pick<ElementFields, "anchor"> & { rope: RopeDeclaration } & RappelHeightFields
     : CommonFields & (T extends "climb" ? TechnicalFields & Pick<ElementFields, "exposure"> & { height: Measurement }
       : T extends "downclimb" ? TechnicalFields & Pick<ElementFields, "exposure">
       : T extends "swim" ? Pick<ElementFields, "pool_ref">

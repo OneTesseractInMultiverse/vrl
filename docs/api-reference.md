@@ -9,7 +9,7 @@ VRL is split into small packages so consumers can choose the layer they need. Th
 
 ## Explicit jump entries
 
-`ElementType` includes `jump`; `JumpHeightDeclaration` is `Measurement | "unknown"`. Concrete jump attributes require height and optionally accept flow, phase and landing. Other fields remain extensions. `normalizeRoute`/`normalizeElement` enforce field invariants; `compileRoute` also applies geometry warning/error rules for unknown heights. Canonical technical segments retain negative measured deltas or null uncertainty. [Complete behavior and migration](jumping.md).
+`ElementType` includes `jump`; `JumpHeightDeclaration` is `Measurement | "unknown"`. Concrete jump attributes require height and optionally accept flow, phase, landing and `landing_pool_ref` when `landing=pool`. Other fields remain extensions. `normalizeRoute`/`normalizeElement` enforce field invariants; `compileRoute` also applies geometry warning/error rules for unknown heights. Canonical technical segments retain negative measured deltas or null uncertainty. [Complete behavior and migration](jumping.md).
 
 ## @subvertic/vrl-core
 
@@ -652,3 +652,5 @@ Model revision 7 adds optional string `pool_ref` only to normalized swimming att
 ### Complete diagram size
 
 `computeTopoScene` and `renderTopoSvg` enforce the [document drawing budgets](rendering-scene.md#document-drawing-budgets). Across all technical segments, the limit is 8,192 stage labels, internal boundaries, redirection markers and redirection labels combined. Complete SVG output also has a limit of 8,388,608 UTF-16 code units. Either limit produces a `RangeError` and framework adapters propagate that failure.
+
+Model revision 9 adds [landing pool references](pool-references.md#landing-pools). With `landing=pool`, a jump or rappel may supply `landing_pool_ref` naming an explicit pool. The swim-only `pool_ref` and independent movement measurements retain their existing meaning.

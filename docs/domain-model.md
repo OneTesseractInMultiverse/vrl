@@ -138,3 +138,5 @@ The additive `summarizeRouteMeasurements` helper exposes explicit measurement na
 Model revision 6 promotes element `phase` to optional `RoutePhase` (`approach`, `canyon`, `return`) in `attributes`. No inheritance, transition or completeness rules apply. Metadata and stored legacy `extensions.phase` stay literal; source notes retain free-text grammar. See [ownership, unchanged traversal and migration](route-phases.md).
 
 Model revision 7 adds swim-only `attributes.pool_ref?: string`. Whole-route validation/normalization require an exact explicit pool ID; generated IDs are not targets. The raw ID string remains in the model, without target-object duplication, point merging or navigation edges. Saved extensions stay literal; see [resolution, isolated-helper limits and migration](pool-references.md).
+
+Model revision 9 adds [landing pool references](pool-references.md#landing-pools). With `landing=pool`, a jump or rappel may supply `landing_pool_ref` naming an explicit pool. The swim-only `pool_ref` and independent movement measurements retain their existing meaning.
