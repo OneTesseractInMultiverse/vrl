@@ -71,3 +71,59 @@ export function descentChoice(obstacle, options, selected) {
   if (selected.length && (!choice || choice.unavailable)) throw new RangeError("Invalid selection");
   return { obstacle: obstacle.id, alternatives: labels, movement: choice?.id ?? null, drop: choice?.drop ?? null };
 }
+
+/**
+ * Resolve an ordered path through an explicitly selected forward bypass or the original spine.
+ * @responsibility computation
+ * @param {Object[]} spine - Connected, ordered movements with named endpoints and distinct IDs.
+ * @param {Object} bypass - Optional single replacement movement naming its departure and rejoin point.
+ * @param {string|null} selection - Main by default, the bypass ID when taken, or null when unresolved.
+ * @returns {Object} Description of the branch endpoints and chosen movements, or a pending choice.
+ * @throws {RangeError} The spine is disconnected, an ID repeats or an endpoint is unreachable.
+ */
+export function rejoiningPath(spine, bypass, selection = "main") {
+  indexRecords([...spine, bypass]);
+  if (bypass.id === "main") throw new RangeError("Reserved choice");
+  const points = [{ id: spine[0]?.from }];
+  for (const segment of spine) {
+    if (segment.from !== points.at(-1).id) throw new RangeError("Disconnected path");
+    points.push({ id: segment.to });
+  }
+  const names = [...indexRecords(points).keys()];
+  const start = names.indexOf(bypass.from), end = names.indexOf(bypass.to);
+  if (start < 0 || end < 0 || start >= end) throw new RangeError("Invalid rejoin");
+  const link = "Bypass " + bypass.id + " from " + bypass.from + ", rejoin " + bypass.to;
+  if (selection === null) return { link, movements: null };
+  if (selection === "main") return { link, movements: [...spine] };
+  if (selection !== bypass.id) throw new RangeError("Unknown path");
+  return { link, movements: [...spine.slice(0, start), bypass, ...spine.slice(end)] };
+}
+
+/**
+ * Total only selected movements, retaining a null quantity if an observation is missing.
+ * @responsibility computation
+ * @param {Object} path - Result of rejoiningPath with distance and signed elevation change in meters.
+ * @returns {Object} Selected IDs, independent nullable totals and owner-specific warning strings.
+ * @throws {RangeError} A measured distance is negative or a total is nonfinite.
+ */
+export function pathTotals(path) {
+  if (!path.movements) return { ids: null, distance: null, delta: null, warnings: ["Unresolved path"] };
+  const totals = { ids: [], distance: 0, delta: 0, warnings: [] };
+  for (const step of path.movements) {
+    totals.ids.push(step.id);
+    if (step.distance < 0) throw new RangeError("Negative path length");
+    for (const field of ["distance", "delta"]) {
+      if (step[field] == null) {
+        totals[field] = null;
+        totals.warnings.push(step.id + " missing " + field);
+      } else {
+        if (!Number.isFinite(step[field])) throw new RangeError("Invalid observation");
+        if (totals[field] !== null) {
+          totals[field] += step[field];
+          if (!Number.isFinite(totals[field])) throw new RangeError("Nonfinite sum");
+        }
+      }
+    }
+  }
+  return totals;
+}

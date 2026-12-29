@@ -47,3 +47,43 @@ test("legacy linear movements remain sequential", /**
   for (const segment of model.traversal.segments) if (segment.kind === "technical") drops.push(segment.verticalDeltaMeters);
   assert.deepEqual(drops, [-4, -4]);
 });
+
+import { rejoiningPath, pathTotals } from "../scripts/research/itinerary.mjs";
+
+const spine = [
+  { id:"Approach", from:"Trail", to:"A", distance:12, delta:0 },
+  { id:"Drop", from:"A", to:"P", distance:4, delta:-4 },
+  { id:"Swim", from:"P", to:"B", distance:8, delta:0 },
+  { id:"Return", from:"B", to:"End", distance:2, delta:1 }
+];
+const bypass = { id:"Shelf", from:"A", to:"B", distance:23, delta:-4 };
+for (const [name, option, selected, expected] of [
+  ["main", bypass, undefined, { ids:["Approach","Drop","Swim","Return"], distance:26, delta:-3, warnings:[] }],
+  ["selected", bypass, "Shelf", { ids:["Approach","Shelf","Return"], distance:37, delta:-3, warnings:[] }],
+  ["unresolved", bypass, null, { ids:null, distance:null, delta:null, warnings:["Unresolved path"] }],
+  ["partly measured", { ...bypass, delta:null }, "Shelf", { ids:["Approach","Shelf","Return"], distance:37, delta:null, warnings:["Shelf missing delta"] }]
+]) {
+  test("one forward bypass keeps selected ownership " + name, /**
+   * Compare path ownership and independent totals against the synthetic route.
+   * @responsibility coordinator
+   * @returns {void} Finishes after validating the expected bypass outcome.
+   */ () => {
+    assert.deepEqual(pathTotals(rejoiningPath(spine, option, selected)), expected);
+  });
+}
+for (const [name, path, branch, reason] of [
+  ["isolated", spine, { ...bypass, from:"Other" }, "Invalid rejoin"],
+  ["unknown endpoint", spine, { ...bypass, to:"Missing" }, "Invalid rejoin"],
+  ["backwards", spine, { ...bypass, to:"Trail" }, "Invalid rejoin"],
+  ["cycle", spine, { ...bypass, to:"A" }, "Invalid rejoin"],
+  ["duplicate", spine, { ...bypass, id:"Drop" }, "Invalid or duplicate ID"],
+  ["unreachable suffix", [spine[0], spine[2]], bypass, "Disconnected path"]
+]) {
+  test("bypass rejects " + name, /**
+   * Exercise topology failures even when the default itinerary would skip the invalid branch.
+   * @responsibility coordinator
+   * @returns {void} Finishes when the specific invalid reference is rejected.
+   */ () => {
+    assert.throws(rejoiningPath.bind(null, path, branch), { name:"RangeError", message:reason });
+  });
+}

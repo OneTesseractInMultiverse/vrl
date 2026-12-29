@@ -17,3 +17,23 @@ A fictional obstacle O has one lip A and landing P. Both R (rappel) and J (jump)
 The ordered alternative list reads “O at A → P, choose at most one of R rappel or J jump, selection unspecified.” A reported unavailable option stays visible but cannot be selected. Unknown selection leaves the movement ID and drop null. Explicit choice is a record of the author's itinerary. Neither candidate assigns preferences.
 
 **Decision.** Retain ordered references as the smaller experimental description. They preserve option order even when records are reorganized. The branch version needs an independent ordering rule if edges move. Both reject a different destination as a simple choice. Missing or duplicate IDs, unavailable options, multiple selections and nonfinite quantities fail. Defer new statements pending a permitted counterexample that needs a wider graph. Existing adjacent entries retain their sequential meaning.
+
+## Forward bypass · #146
+
+A synthetic control has four measured movements. Arrows represent order, and brackets show the interval a bypass would replace.
+
+```text
+Trail → A [→ P → B] → End
+        A ─Shelf→ B     rejoin at B
+```
+
+The main path walks to A, descends to P, swims to B and returns to End. Shelf departs A and rejoins B, skipping both the drop and the swim. It is not an exit. This test supplies a measured path length and signed elevation change on each movement. These are research totals, separate from the existing walk-only aggregate.
+
+| Authored selection | Movement owners | Length | Net signed change |
+| --- | --- | --- | --- |
+| Omitted, main by convention | Approach, Drop, Swim, Return | 26 m | −3 m |
+| Shelf | Approach, Shelf, Return | 37 m | −3 m |
+| Explicitly unresolved | Unknown | Unknown | Unknown |
+| Shelf with missing elevation | Approach, Shelf, Return | 37 m | Unknown, flagged on Shelf |
+
+**Decision.** A single forward replacement interval preserves ordinary order and avoids doubling the skipped movements. Reject disconnected segments, repeated IDs, isolated departures, unresolved destinations and backwards or self links before selection. Keep overlapping branches and loops outside this candidate. Defer syntax until an independently documented bypass tests the single-interval assumption.
