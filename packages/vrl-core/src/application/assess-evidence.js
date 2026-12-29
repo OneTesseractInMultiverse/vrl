@@ -15,10 +15,12 @@ export function assessRouteEvidence(result, snapshot, context) {
   const binding = bindEvidence(result, snapshot, context);
   const sources = sourceIndex(snapshot.sources);
   const records = [];
-  const used = new Set();
+  const earlier = new Map();
   for (const raw of collection(snapshot.records)) {
-    used.add(uniqueId(used, raw.id));
-    records.push(assessRecord(raw, sources, binding));
+    const id = uniqueId(earlier, raw.id);
+    const record = assessRecord(raw, sources, binding, earlier);
+    earlier.set(id, record);
+    records.push(record);
   }
   return Object.freeze({ ...binding.identity, records: Object.freeze(records) });
 }

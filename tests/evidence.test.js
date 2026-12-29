@@ -187,3 +187,59 @@ for (const [scenario, detail, fields, failure] of [
     assert.throws(evaluate.bind(null, detail, fields), failure);
   });
 }
+
+const station = { kind: "station", id: "R1" };
+const hardware = { kind: "hardware", type: "bolt", count: 2, installedYear: null, replaces: null };
+const inventory = { ...record, scope: station, detail: hardware, wording: "Reported pair of bolts" };
+const condition = { kind: "condition", componentId: "one", reviewBy: water.reviewBy };
+const report = { ...inventory, id: "check", observedAt: context.at, detail: condition, wording: "Inconsistent reports" };
+
+test("a replacement leaves the original installation record intact", /**
+ * Verify explicit replacement links between physical entries.
+ * @responsibility coordinator
+ * @returns {void} Checks the ordered inventory history.
+ */ () => {
+  const next = { ...hardware, replaces: "one", installedYear: 2025 };
+  const { records } = assess({ records: [inventory, { ...inventory, id: "two", detail: next }] });
+  assert.deepEqual([records[0].detail, records[1].detail], [hardware, next]);
+});
+
+test("two disputed condition reports do not increase the installed count", /**
+ * Preserve separate assessments on the same component.
+ * @responsibility coordinator
+ * @returns {void} Verifies the count and links to the single installation.
+ */ () => {
+  const second = { ...report, id: "other", wording: "Different condition" };
+  const { records } = assess({ records: [inventory, report, second] });
+  assert.deepEqual([records[0].detail.count, records[1].detail.componentId, records[2].detail.componentId], [2, "one", "one"]);
+});
+
+test("natural station conditions can be reported without inventing components", /**
+ * Exercise a whole-station observation with no hardware.
+ * @responsibility coordinator
+ * @returns {void} Verifies absence of an implied component.
+ */ () => {
+  assert.equal(evaluate({ ...condition, componentId: null }, { scope: station }).componentId, null);
+});
+
+const twoStations = compileRoute(route + "\nrappel R2 height=12m rope=unknown");
+for (const [scenario, records, error] of [
+  ["missing station", [{ ...inventory, scope: { kind: "station", id: "missing" } }], /Missing explicit/],
+  ["wrong scope", [{ ...record, detail: hardware }], /station scope/],
+  ["fractional count", [{ ...inventory, detail: { ...hardware, count: 1.1 } }], /count/],
+  ["zero count", [{ ...inventory, detail: { ...hardware, count: 0 } }], /count/],
+  ["year as text", [{ ...inventory, detail: { ...hardware, installedYear: "1999" } }], /year/],
+  ["year zero", [{ ...inventory, detail: { ...hardware, installedYear: 0 } }], /year/],
+  ["five-digit year", [{ ...inventory, detail: { ...hardware, installedYear: 10000 } }], /year/],
+  ["missing hardware", [report], /prior hardware/],
+  ["misidentified note", [record, report], /prior hardware/],
+  ["cross-station report", [inventory, { ...report, scope: { ...station, id: "R2" } }], /prior hardware/]
+]) {
+  test("invalid hardware association with " + scenario, /**
+   * Reject a malformed entry or an unsupported historical link.
+   * @responsibility coordinator
+   * @returns {void} Asserts the specific cause.
+   */ () => {
+    assert.throws(assess.bind(null, { records }, {}, twoStations), error);
+  });
+}

@@ -50,3 +50,12 @@ Use a `water` detail for one point and observation time. Supply `location`, `met
 A `forecast` detail instead has `issuedAt`, `location`, `from` and `until`, with `observedAt: null` on the record. The forecast wording and source identify the prediction. The interval includes the start and excludes the end. Unissued forecasts stay future. Time status describes only that record. A static pool dimension, historic reading or forecast cannot establish current access or suitability for any maneuver.
 
 Use the observation and forecast distinctions in [the federation prevention bulletin](https://www.ffme.fr/wp-content/uploads/2026/10/261030_LETTRE-PREVENTION-SECURITE_OCT-2026.pdf#page=19) and [Zion’s flash flood guidance](https://www.nps.gov/zion/planyourvisit/flash-flood.htm) as research examples. Verify local guidance at the time of publication.
+
+## Station history
+
+Use `scope: { kind: "station", id: "R1" }` for the station associated with an explicitly identified technical feature. This version cannot resolve multiple independently identified stations on one owner. Preserve such distinctions as documentary reports until the route contract provides appropriate targets.
+
+- A `hardware` detail records the supplied `type`, positive integer `count`, `installedYear` (four-digit calendar range or `null` for unknown) and `replaces`. Use `null` for an original installation or name the earlier inventory record at the same station. Use separate entries for mixed components.
+- A `condition` detail has `componentId` referring to an earlier inventory record, or `null` for the station as a whole. Its `reviewBy` governs freshness of the dated report only. A natural station can have conditions with no declared hardware.
+
+A replacement retains history. Adding inspections never increases inventory. Do not sum historical entries as a present count or infer serviceability from age, type or a disputed report. The [New Zealand Canyoning Association guidance, p. 15](https://nzcanyoningassociation.org/wp-content/uploads/2022/12/NZCA-Bolting-Code-of-Practice-v2.0-NOV-22.pdf#page=15) motivates documenting type and installation year.

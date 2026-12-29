@@ -26,9 +26,16 @@ export type WaterObservation = Readonly<{
 export type WaterForecast = Readonly<{
   kind: "forecast"; location: string; issuedAt: EvidenceInstant; from: EvidenceInstant; until: EvidenceInstant;
 }>;
-export type EvidenceDetail = { readonly kind: "report" } | WaterObservation | WaterForecast;
+export type StationHardware = Readonly<{
+  kind: "hardware"; type: string; count: number; installedYear: number | null; replaces: string | null;
+}>;
+export type StationCondition = Readonly<{
+  kind: "condition"; componentId: string | null; reviewBy: EvidenceInstant;
+}>;
+export type EvidenceDetail = { readonly kind: "report" } | WaterObservation | WaterForecast | StationHardware | StationCondition;
 export type AssessedDetail = { readonly kind: "report" }
-  | (WaterObservation & { readonly status: "unchecked" | "future" | "stale" | "within-review-period" })
+  | StationHardware
+  | ((WaterObservation | StationCondition) & { readonly status: "unchecked" | "future" | "stale" | "within-review-period" })
   | (WaterForecast & { readonly status: "future" | "applicable" | "expired" });
 export interface EvidenceRecord {
   readonly id: string;
