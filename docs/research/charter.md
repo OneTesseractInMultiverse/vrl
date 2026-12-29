@@ -32,6 +32,7 @@ Decisions include evidence and limits, alternatives, the affected model/grammar/
 
 | ID / issue | Status | Available evidence | Next stopping condition |
 | --- | --- | --- | --- |
+| Paper and phone / [#164](https://github.com/OneTesseractInMultiverse/vrl/issues/164) | Partial, standalone print deferred | [Eight offline Chromium trials](experiments/008-paper-and-phone.md) found split technical records | Repeat on a printer and phone after pagination keeps owners and warnings together |
 | Corpus / [#33](https://github.com/OneTesseractInMultiverse/vrl/issues/33) | Initial foundation established; growth queued | One pinned published-document fragment, independent-of-DSL inventory, one synthetic visual pilot and reserved holdout | Independent review, additional permitted source cases and unresolved meanings recorded before claiming generality |
 | Representation fidelity / [#34](https://github.com/OneTesseractInMultiverse/vrl/issues/34) | Investigating | Davis source and predeclared protocol; current parser/domain contracts | Publish per-fact conversion outcomes and deliberate failure results, then choose a bounded next step |
 | Visual comprehension / [#34](https://github.com/OneTesseractInMultiverse/vrl/issues/34) | Awaiting practitioner input | Optional implementation, synthetic semantic/export checks and maintainer preference | Run matched reader tasks and report errors/order/familiarity; no comprehension claim before then |

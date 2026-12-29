@@ -76,6 +76,12 @@ const html = '<img src="canyon.svg" alt="Canyon topo" aria-describedby="external
 
 ## Evidence and print review
 
+[Paper and phone trial](research/experiments/008-paper-and-phone.md) records
+actual A4 and Letter page breaks for the complete offline publication. Its
+counterexamples preclude assuming that a correctly fitted diagram will keep
+adjacent hazards, stations and technical labels together across paper pages.
+
+
 Workspace tests compare the entire English/Spanish description against independently authored fixture facts, exercise malformed options, unknowns, empty routes, legacy records, long Unicode and markup-bearing text, resolve namespace references, and check non-color cues and contrast. Five deliberate faults must fail assertions: lost pool uncertainty, missing anchor count, broken description reference, hidden image and removed water wave. Coverage remains a supporting metric.
 
 Packed React/Svelte/SvelteKit applications inspect Chromium's actual accessibility tree in SSR and hydrated states across continuous, row, color, monochrome, light/dark and icon/minimal variants. Each image has the expected name and complete independently specified description. A hidden-image negative control detects its disappearance. Print-media checks suppress decorative backgrounds and require the essential cues and facts to remain. These are automated Chromium observations, not representative screen-reader or practitioner review; both human reviews remain **pending** under the research/evaluation work, including [#34](https://github.com/OneTesseractInMultiverse/vrl/issues/34).
