@@ -108,3 +108,31 @@ test("ambiguous near matches do not select a spelling on the author's behalf", /
   const source = "route Test\nstart\nrappel height=10m rope=20m redirection_=survey\nexit";
   assert.deepEqual(reviewRoutePublication(compileRoute(source), approval(source)).issues, []);
 });
+
+for (const [first, second, latter] of [["redirection","redirections","2m:left"],["redirections","redirection","7m:right"]]) {
+  test("locate the second alias after " + first, /**
+   * Verify both source ranges and ensure the original author declarations survive intact.
+   * @responsibility coordinator
+   * @returns {void} Fails when a spelling is preferred silently.
+   */ () => {
+    const prefix = "rappel A height=10m rope=20m ";
+    const line = prefix + first + "=2m:left " + second + "=" + latter;
+    const source = "route Demo\n" + line;
+    const result = compileRoute(source);
+    const [issue] = reviewRoutePublication(result, approval(source, {purpose:"fragment"})).issues;
+    assert.deepEqual([issue.code, issue.owner, issue.span.start.column, issue.relatedSpan.start.column, result.ast.elements[0].attributes[second]],
+      ["VRL_PUBLICATION_REDIRECTION_ALIASES", "A", line.lastIndexOf(second) + 1, prefix.length + 1, latter]);
+  });
+}
+for (const key of ["redirection","redirections"]) {
+  test("one valid list is sufficient for " + key, /**
+   * Check the corrected, single-list document retains order and authored sides.
+   * @responsibility coordinator
+   * @returns {void} Fails on lost declarations or an unnecessary blocker.
+   */ () => {
+    const source = "route Demo\nrappel A height=10m rope=20m " + key + "=2m:left,7m:right";
+    const result = compileRoute(source);
+    const [a,b] = result.model.elements[0].attributes[key];
+    assert.deepEqual([reviewRoutePublication(result, approval(source, {purpose:"fragment"})).accepted, a.distance.meters, a.side, b.distance.meters, b.side], [true,2,"left",7,"right"]);
+  });
+}

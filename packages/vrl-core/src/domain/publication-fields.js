@@ -48,6 +48,14 @@ function keyAdvice(key, scope) {
  */
 function reviewKeys(declaration, scope, owner) {
   const issues = [];
+  const { redirection, redirections } = declaration.attributeSpans;
+  if (redirection && redirections) {
+    const single = redirection.keySpan;
+    const plural = redirections.keySpan;
+    const [relatedSpan, span] = single.start.column < plural.start.column ? [single, plural] : [plural, single];
+    issues.push({code:"VRL_PUBLICATION_REDIRECTION_ALIASES", owner, span, relatedSpan,
+      suggestion:"Confirm the intended order and keep only one redirection list."});
+  }
   for (const [key, spans] of Object.entries(declaration.attributeSpans)) {
     const advice = keyAdvice(key, scope);
     if (advice) issues.push({...advice, key, owner, span:spans.keySpan});
