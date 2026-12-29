@@ -78,3 +78,22 @@ export interface EvidenceAssessment extends EvidenceContext {
   readonly evidenceRevision: string;
   readonly records: readonly AssessedRecord[];
 }
+
+export interface EvidenceEditionContext extends EvidenceContext {
+  readonly publisher: string;
+  readonly contact: string;
+  readonly reviewedAt: EvidenceInstant | null;
+  readonly reviewBy: EvidenceInstant;
+  readonly refreshFailed?: boolean;
+}
+export interface EvidencePolicy {
+  readonly approvedSource: string;
+  readonly routeRevision: string;
+  readonly evidenceRevision: string;
+  readonly visibility: "public" | "restricted" | "withheld";
+}
+export type EvidenceEdition = Readonly<{
+  routeRevision: string; evidenceRevision: string; exportedAt: EvidenceInstant; publisher: string; contact: string;
+  reviewedAt: EvidenceInstant | null; reviewBy: EvidenceInstant; refreshFailed: boolean;
+  reviewStatus: "unchecked" | "future" | "stale" | "within-review-period"; text: string;
+}>;

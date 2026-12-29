@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assessRouteEvidence, compileRoute } from "@subvertic/vrl-core";
+import { assessRouteEvidence, compileRoute, prepareEvidenceEdition } from "@subvertic/vrl-core";
 
 const route = "route Canyon\nwalk W1 distance=20m\npool P1 depth=unknown\nrappel R1 height=10m rope=unknown";
 const result = compileRoute(route);
@@ -432,4 +432,113 @@ test("an empty collection contains no synthesized permission", /**
  * @returns {void} Verifies the entire empty assessment.
  */ () => {
   assert.deepEqual(assess({ records: [] }), { ...context, evidenceRevision: "e1", records: [] });
+});
+
+const publication = { publisher: "Example club", contact: "Ranger office", reviewedAt: source.retrievedAt, reviewBy: water.reviewBy };
+const reviewed = { visibility: "public", approvedSource: route, routeRevision: "r1", evidenceRevision: "e1" };
+
+/**
+ * Supply independently versioned example records and a separate review policy.
+ * @responsibility coordinator
+ * @param {Object} [patch] - Snapshot overrides, preserving the source edition by default.
+ * @param {Object} [metadata] - Export context overrides for the test.
+ * @param {Object} [policy] - Reviewed scope or deliberately incompatible policy.
+ * @returns {Object|null} Public edition result or null when withheld.
+ */
+function publish(patch = {}, metadata = {}, policy = reviewed) {
+  return prepareEvidenceEdition(result, { ...snapshot, ...patch }, { ...context, ...publication, ...metadata }, policy);
+}
+
+test("an offline supplement preserves revisions, full citations and uncertainty", /**
+ * Print a fixed example with an explicit observation gap and conflict.
+ * @responsibility coordinator
+ * @returns {void} Checks all visible lines against an independently specified example.
+ */ () => {
+  assert.equal(publish().text, [
+    "Example club · canyoning · public edition",
+    "Route revision: r1 · evidence revision: e1",
+    "Reviewed: 2026-12-01T18:30:00+02:00 · exported: 2026-12-28T06:00:00Z · review by: 2026-12-30T00:00:00Z",
+    "Edition review: within-review-period · corrections: Ranger office",
+    "Offline snapshot. Check sources and individual review dates. No permission or safety conclusion.",
+    "",
+    "one · feature P1 · Dry",
+    "Observed: unknown · reported · disputed",
+    "Source: Club · https://example.org/record · revision 2 · retrieved 2026-12-01T18:30:00+02:00 · Example"
+  ].join("\n"));
+});
+
+test("an older copy remains stable after a new notice and a failed refresh", /**
+ * Reopen a previous snapshot using the same assessment inputs after generating another edition.
+ * @responsibility coordinator
+ * @returns {void} Checks the original text and frozen metadata.
+ */ () => {
+  const first = publish();
+  publish({ evidenceRevision: "e2", records: [order] }, {}, { ...reviewed, evidenceRevision: "e2" });
+  publish({}, { refreshFailed: true });
+  assert.deepEqual(publish(), first);
+});
+
+for (const [scenario, records, metadata, expected] of [
+  ["unverified edition", [record], { reviewedAt: null }, /Reviewed: unknown.*\nEdition review: unchecked/],
+  ["stale edition", [record], { at: publication.reviewBy }, /Edition review: stale/],
+  ["failed refresh", [], { refreshFailed: true }, /Refresh failed/],
+  ["empty snapshot", [], {}, /Access unchecked/],
+  ["phase notice", [order], {}, /phase approach · Permiso de acceso/],
+  ["bypass", [{ ...order, scope: { kind: "bypass", name: "Trail", from: "W1", to: "R1" } }], {}, /bypass Trail from W1 to R1/],
+  ["segment", [seasonal], {}, /segment W1 to R1/],
+  ["notice expiry", [seasonal], {}, /Window: expired/],
+  ["notice exception", [{ ...independent, detail: { ...independent.detail, exceptions: "Upper creek", checkedAt: null } }], {}, /Upper creek.*\n.*no end supplied\nVerified: unknown/],
+  ["corrected notice", [{ ...order, detail: { ...notice, correction: { reason: "superseded", at: context.at, sourceId: "update" } } }], {}, /Correction: superseded.*revision 3/],
+  ["forecast", [{ ...record, detail: forecast }], {}, /Forecast for Upper basin issued/],
+  ["dated measured observation", [observation], {}, /Observed: 2026-12-27.*\nWater at Outlet.*\nDepth: 0 m/],
+  ["dry report", [{ ...record, detail: { kind: "water", reviewBy: water.reviewBy, method: "visual", location: "Outlet", flow: "dry" } }], {}, /Flow: dry/],
+  ["unknown depth", [{ ...record, detail: { ...water, depthMeters: "unknown" } }], {}, /Depth: unknown/],
+  ["dated condition", [inventory, report], {}, /Condition of one · review by/],
+  ["natural station", [{ ...report, detail: { ...condition, componentId: null } }], {}, /Condition of whole station/],
+  ["hardware", [inventory], {}, /station R1.*\n.*\nHardware: bolt × 2 · installation year unknown/],
+  ["replacement", [inventory, { ...inventory, id: "second", detail: { ...hardware, installedYear: 2024, replaces: "one" } }], {}, /year 2024 · replaces one/],
+  ["unresolved location", [{ ...record, scope: { kind: "unknown" } }], {}, /one · unknown · Dry/]
+]) {
+  test("plain text includes " + scenario, /**
+   * Inspect the visible plain text used by accessible, mobile and paper views.
+   * @responsibility coordinator
+   * @returns {void} Checks one independent published fact.
+   */ () => {
+    assert.match(publish({ sources: parkSources, records }, metadata).text, expected);
+  });
+}
+
+for (const [scenario, policy, metadata, reason] of [
+  ["source changed", { ...reviewed, approvedSource: "route Different" }, {}, /differs/],
+  ["missing source review", { ...reviewed, approvedSource: undefined }, {}, /differs/],
+  ["route revision changed", { ...reviewed, routeRevision: "other" }, {}, /differs/],
+  ["evidence revision changed", { ...reviewed, evidenceRevision: "other" }, {}, /differs/],
+  ["missing timestamp", reviewed, { reviewedAt: undefined }, /observedAt/],
+  ["invalid refresh state", reviewed, { refreshFailed: "no" }, /refreshFailed/]
+]) {
+  test("refuse an export with " + scenario, /**
+   * Detect mismatched edition data before emitting the supplement.
+   * @responsibility coordinator
+   * @returns {void} Checks the expected failure.
+   */ () => {
+    assert.throws(publish.bind(null, {}, metadata, policy), reason);
+  });
+}
+
+for (const visibility of ["withheld", "restricted"]) {
+  test("public export is suppressed for " + visibility + " source", /**
+   * A withheld source must not reach a serializer.
+   * @responsibility coordinator
+   * @returns {void} Checks absence of any artifact.
+   */ () => {
+    assert.equal(publish({}, {}, { ...reviewed, visibility }), null);
+  });
+}
+
+test("a private reader can receive a reviewed restricted edition", /**
+ * Keep the intended audience visible in the authorized edition.
+ * @responsibility coordinator
+ * @returns {void} Checks the intended audience.
+ */ () => {
+  assert.match(publish({}, { audience: "private" }, { ...reviewed, visibility: "restricted" }).text, /private edition/);
 });

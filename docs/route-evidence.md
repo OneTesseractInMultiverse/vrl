@@ -77,3 +77,24 @@ Each notice carries its own inclusive `from` and exclusive `until`. Use `until: 
 An optional `correction: { reason: "withdrawn", at: "2026-12-28T06:00:00Z", sourceId: "update" }` changes only the affected record, starting at `at`. `superseded` is the other supported reason. Preserve the old bulletin and separately identify the revising source. The assessed `window` is temporal only (`future`, `applicable`, `expired`, `withdrawn` or `superseded`). Examine scope, conflict status, freshness, competing notices and the authority together. No combination of these fields grants permission.
 
 Synthetic timing tests reflect independent [seasonal](https://parks.canada.ca/pn-np/ab/jasper/bulletins/FDD743E3-A8E1-4D7F-9DF7-557E8E11BF81?v=a) and [park recovery](https://parks.canada.ca/pn-np/ab/jasper/visit/ouvert-fermee-open-closed) records in Jasper, [Yangmingshan’s river-tracing pilot](https://www.ymsnp.gov.tw/ch/titlelist/single-window/4748) and [CapeNature suspension guidance](https://www.capenature.co.za/reserves/hottentots-holland-nature-reserve). They test the model rather than transcribe live orders.
+
+## Offline editions
+
+`prepareEvidenceEdition(compiled, snapshot, publication, policy)` is the advanced delivery boundary in `@subvertic/vrl-core`. For the earlier example, a private edition could use these separately supplied values.
+
+```js
+const publication = {
+  ...context, publisher: "Example club", contact: "Club records desk",
+  reviewedAt: "2026-12-04T06:00:00Z", reviewBy: "2026-12-31T06:00:00Z"
+};
+const policy = {
+  visibility: "restricted", routeRevision: "route-5", evidenceRevision: "edition-7",
+  approvedSource: "route Canyon\npool P1 depth=unknown"
+};
+```
+
+The application must resolve the intended audience from trusted authorization and supply an independently reviewed policy. Never generate the policy automatically from the input. Expanding a public audience must be a separate editorial decision. A `withheld` route yields `null`. A `restricted` route also yields `null` for the public. Other policy or revision failures throw. Suppress all downstream artifacts on either outcome.
+
+`publication.at` supplies the export instant. The frozen result carries an edition stamp and a plain English `text` supplement. Keep this text with the reviewed route on paper, in narrow views and in accessible copies. Wrap long names, dates and citations without truncation. Embed as literal text using the host’s appropriate text encoder. The supplement contains no HTML, QR dependency, live fetches or georeferenced position. Map attachments require their own review.
+
+Retain a previous cached snapshot on refresh failure and set `refreshFailed: true`. Use `reviewedAt: null` for an unchecked edition. A deadline crossing changes review status only on explicit reevaluation with a later `at` value. Already exported files keep their original stamps. A stale edition or conflicting record needs editorial review before distribution. See [OpenCanyon’s documented offline update model](https://www.opencanyon.org/en/community/app) for context.

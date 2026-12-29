@@ -748,3 +748,16 @@ import type { EvidenceContext, EvidenceSnapshot, EvidenceAssessment } from "./ev
  * @throws {TypeError|RangeError} Invalid configuration or unresolved evidence binding.
  */
 export function assessRouteEvidence(result: CompileResult, snapshot: EvidenceSnapshot, context: EvidenceContext): EvidenceAssessment;
+
+import type { EvidenceEditionContext, EvidencePolicy, EvidenceEdition } from "./evidence.js";
+/**
+ * Prepare an edition-bound offline supplement for the reviewed audience, preserving dated warnings in text.
+ * @responsibility coordinator
+ * @param {CompileResult} result - Successful compilation containing the reviewed source.
+ * @param {EvidenceSnapshot} snapshot - Versioned documentary records and sources.
+ * @param {EvidenceEditionContext} context - Publisher, audience, evaluation and review dates.
+ * @param {EvidencePolicy} policy - Independently supplied disclosure decision for this source and evidence revision.
+ * @returns {EvidenceEdition|null} Plain-text supplement or null when release is withheld.
+ * @throws {TypeError|RangeError} Invalid policy, bindings or claims.
+ */
+export function prepareEvidenceEdition(result: CompileResult, snapshot: EvidenceSnapshot, context: EvidenceEditionContext, policy: EvidencePolicy): EvidenceEdition | null;

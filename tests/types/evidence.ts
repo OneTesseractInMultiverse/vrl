@@ -7,3 +7,12 @@ const review: EvidenceAssessment = assessRouteEvidence(result, snapshot, { route
 review.records.push({});
 // @ts-expect-error Evaluation requires an explicit timestamp.
 assessRouteEvidence(result, snapshot, { routeRevision: "r1", activity: "canyoning", audience: "private" });
+
+import { prepareEvidenceEdition } from "@subvertic/vrl-core";
+const edition = prepareEvidenceEdition(result, snapshot, {
+  routeRevision: "r1", at: "2026-12-28T06:00:00Z", activity: "canyoning",
+  audience: "private", contact: "Office", publisher: "Example club", reviewedAt: null, reviewBy: "2026-12-29T00:00:00Z"
+}, { visibility: "restricted", approvedSource: "route A", routeRevision: "r1", evidenceRevision: "e1" });
+// @ts-expect-error A withheld edition must be handled before release.
+edition.text;
+const printable: string | undefined = edition?.text;
