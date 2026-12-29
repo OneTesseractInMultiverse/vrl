@@ -148,7 +148,10 @@ function measuredLabels() {
       if (Math.min(box.right, other.box.right) > Math.max(box.left, other.box.left) &&
           Math.min(box.bottom, other.box.bottom) > Math.max(box.top, other.box.top)) overlaps.push([text.textContent, other.value]);
     }
-    labels.push({ box, value: text.textContent });
+    // Font descenders differ across platforms. Compare the actual painted baselines,
+    // retaining the full glyph boxes above for the independent collision check.
+    const baseline = text.getStartPositionOfChar(0).matrixTransform(text.getScreenCTM()).y;
+    labels.push({ box, baseline, value: text.textContent });
   }
   const ordered = [];
   for (const item of labels.sort(/**
@@ -157,7 +160,7 @@ function measuredLabels() {
    * @param {Object} a - First measured label with its box.
    * @param {Object} b - Second measured label with its box.
    * @returns {number} Physical baseline and column comparison.
-   */ (a, b) => a.box.bottom - b.box.bottom || a.box.left - b.box.left)) ordered.push(item.value);
+   */ (a, b) => a.baseline - b.baseline || a.box.left - b.box.left)) ordered.push(item.value);
   return { ordered, overlaps };
 }
 
