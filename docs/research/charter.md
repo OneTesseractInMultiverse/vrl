@@ -63,3 +63,5 @@ The initial research cycle finishes only after a source-backed language/model co
 [The technical guidance and access register](evidence-register.md) records the review responsibilities, edition history, correction procedure and four controlled counterexamples for [#161](https://github.com/OneTesseractInMultiverse/vrl/issues/161). This is an ongoing maintenance record. The source-backed reader studies remain independent.
 
 [Experiment 003](experiments/003-davis-unknowns.md) records the completed bounded Davis comparison for #162. Explicit unknowns improve measurement fidelity. The provisional transcription remains unsuitable for publication.
+
+[Acquisition register](experiments/004-acquisition.md) records #163, the new blind commitments, preliminary case inventory and limits. Independent review is pending. Do not evaluate the reserved material during design.
