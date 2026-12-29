@@ -91,6 +91,17 @@ The `validateGeometry` port validates the normalized contract; public compositio
 
 The final viewport grows around these prepared bounds rather than changing physical geometry to satisfy a fixed canvas. SVG-only concerns stay outside the core, and the renderer performs no DOM measurement or I/O. Classic detail wrapping uses the requested width once. Soft-terrain placement can move labels right and rewrap to clear nearby symbols; movement is monotonic over finite symbol envelopes. Neither style feeds the fitted canvas width back into wrapping. Conservative text envelopes trade spare space for deterministic output across supported system fonts. Strict XML tests independently inspect emitted primitive extents, alongside input immutability, repeated-render determinism, and numeric failure cases.
 
+### Shared presentation inventory
+
+`publication-facts.js` projects validated owners and canonical associations
+into ordered, typed records before localization. `publication-scene.js` binds
+the same owner views to checked geometry, coordinates the localized description
+and reports which records require an attached text alternative. The inventory
+has no layout, icon, language or encoding inputs. Both visual flows and
+`describeRoute` use it. Serializers consume prepared content only. The
+[publication fact contract](accessible-output.md#publication-facts-and-companion-text)
+defines ordering, uncertainty, units and minimum visual responsibilities.
+
 ## Dependency Rule
 
 ```mermaid

@@ -1,3 +1,5 @@
+export { prepareEvidenceEdition } from "./composition/prepare-evidence.js";
+export { assessRouteEvidence } from "./application/assess-evidence.js";
 export {
   compileRoute,
   compileRouteWithDependencies,

@@ -53,3 +53,7 @@ The initial research cycle finishes only after a source-backed language/model co
 - [Current VRL language](../language-reference.md), [domain contracts](../domain-model.md) and [visual/export evidence](../visual-regression.md): implementation baseline and known limits, not evidence of comparative superiority.
 
 [Experiment 001](experiments/001-documentary-fidelity.md) records the first per-fact comparison, executable conversion failures and negative findings. Practitioner comprehension and authoring-time comparisons remain pending.
+
+## Evidence maintenance
+
+[The technical guidance and access register](evidence-register.md) records the review responsibilities, edition history, correction procedure and four controlled counterexamples for [#161](https://github.com/OneTesseractInMultiverse/vrl/issues/161). This is an ongoing maintenance record. The source-backed reader studies remain independent.

@@ -24,6 +24,7 @@
       ],
       "advanced": [
         "applyMinimumNodeGap",
+        "assessRouteEvidence",
         "assertFiniteNumber",
         "assertOptionsRecord",
         "compileRouteWithDependencies",
@@ -52,6 +53,7 @@
         "parseRappelStagesToken",
         "parseRedirectionToken",
         "parseRedirectionsToken",
+        "prepareEvidenceEdition",
         "residualDistributionWeights",
         "resolveHorizontalScale",
         "reviewRoutePublication",

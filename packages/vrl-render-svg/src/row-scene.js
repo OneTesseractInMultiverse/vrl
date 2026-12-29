@@ -1,4 +1,4 @@
-import { describeRoute } from "./route-description.js";
+import { preparePublication } from "./publication-scene.js";
 import { bounds, unionBounds, fitSceneBounds } from "./scene-bounds.js";
 import { validateRowPolicy, rowSections, continuationCode, validateRowExtent } from "./row-policy.js";
 import { rowVocabulary, rowFact, rowElementFacts } from "./row-facts.js";
@@ -12,15 +12,16 @@ import { resolveSvgIdentifiers } from "./svg-identifiers.js";
 /**
  * Coordinate canonical section grouping, readable text placement, complete bounds and deterministic continuation pairs.
  * @responsibility coordinator
- * @param {Object} route - Normalized route, whose records and physical measurements are never modified.
- * @param {Object} layout - Matching canonical core layout with an explicit supported width.
+ * @param {Object} model - Normalized route model for the same revision as the supplied geometry.
+ * @param {Object} geometry - Matching canonical core layout with an explicit supported width.
  * @param {Object} options - Validated rendering options; row mode requires soft terrain.
  * @returns {Object} Row scene with independent display coordinates and original canonical ownership records.
  * @throws {RangeError} Constraints or completed scene height exceed the documented resource policy.
  */
-export function computeRowScene(route, layout, options) {
-  const traversal = validateRowPolicy(route, layout);
+export function computeRowScene(model, geometry, options) {
+  const traversal = validateRowPolicy(model, geometry);
   const language = resolveRenderLanguage(options), words = rowVocabulary(language);
+  const { route, layout, description, publication } = preparePublication(model, geometry, traversal, language, options);
   const sections = rowSections(route, traversal);
   const nodes = new Map();
   for (const node of layout.nodes) nodes.set(node.elementIndex, node);
@@ -42,8 +43,7 @@ export function computeRowScene(route, layout, options) {
   const complete = unionBounds(envelopes);
   const viewBox = fitSceneBounds(complete, layout.width, 0);
   validateRowExtent(viewBox, layout.width);
-  const description = describeRoute(route, {language});
-  return { flow: "rows", style: "soft-terrain", title: description.title, description: description.text,
+  return { publication, flow: "rows", style: "soft-terrain", title: description.title, description: description.text,
     language, identifiers: resolveSvgIdentifiers(options.idPrefix), header, rows, legend,
     traversal, physicalPoints: layout.points, bounds: complete, viewBox };
 }

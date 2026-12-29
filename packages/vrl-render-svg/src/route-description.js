@@ -1,3 +1,4 @@
+import { publicationInventory } from "./publication-facts.js";
 import { phaseText } from "./phase-text.js";
 import { assertOptionsRecord, createTraversal } from "@subvertic/vrl-core";
 import { diagramText, elementLabel } from "./locale.js";
@@ -16,22 +17,19 @@ export function describeRoute(route, options = {}) {
   assertOptionsRecord(options, "Description options");
   const language = resolveRenderLanguage(options);
   const traversal = route.traversal ?? createTraversal(route.elements);
-  return routeDescription(route, traversal, language);
+  return describeInventory(publicationInventory(route, traversal), language);
 }
 
 /**
  * Compute the complete ordered text projection using the resolved language and canonical traversal.
  * @responsibility computation
- * @param {Object} route - Compatible normalized route whose fields remain caller-owned.
- * @param {Object} traversal - Domain-owned movement segments and annotation associations.
+ * @param {Object} inventory - Owner views and domain associations shared with the visual projections.
  * @param {string} language - Resolved presentation language.
  * @returns {Object} Owned description records with complete plain text and explicit empty-route state.
  */
-function routeDescription(route, traversal, language) {
+export function describeInventory(inventory, language) {
   const words = descriptionText(language);
-  const technical = new Map(), annotations = new Map();
-  for (const segment of traversal.segments) if (segment.kind === "technical") technical.set(segment.elementIndex, segment);
-  for (const item of traversal.annotations) annotations.set(item.elementIndex, item.pointIndex);
+  const { route, technical, annotations } = inventory;
   const metadata = describeFields(route.metadata, route.extensions, language);
   const entries = [];
   for (const [index, element] of route.elements.entries()) entries.push(describeElement(element, index, technical.get(index), annotations.get(index), language));
@@ -84,11 +82,11 @@ function describeElement(element, elementIndex, technical, pointIndex, language)
 function describeFields(attributes, extensions, language) {
   const words = descriptionText(language), fields = { ...extensions, ...attributes }, facts = [];
   for (const key of Object.keys(fields).sort()) {
-    if (key === "phase" && Object.hasOwn(attributes ?? {}, key)) {
+    if (key === "phase" && Object.hasOwn(attributes, key)) {
       facts.push(phaseText(fields[key], language));
       continue;
     }
-    const known = Object.hasOwn(words.fields, key) && (Object.hasOwn(attributes ?? {}, key) || ["note", "text", "type"].includes(key));
+    const known = Object.hasOwn(words.fields, key) && (Object.hasOwn(attributes, key) || ["note", "text", "type"].includes(key));
     const value = known && key === "station" ? descriptionSide(fields[key], language) : descriptionValue(fields[key], language, ["note", "text", "pool_ref", "landing_pool_ref"].includes(key) || !known);
     const label = known ? words.fields[key] : `${words.additional} "${key}"`;
     facts.push(`${label}: ${value}`);

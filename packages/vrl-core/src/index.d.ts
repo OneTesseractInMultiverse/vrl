@@ -174,6 +174,7 @@ export interface Position { x: number; y: number }
 export interface LayoutPoint extends Position, TraversalPoint {
   id: string | null; element: ElementView | null;
   elevationMeters?: number; direction?: Direction | null;
+  elevationSource?: "declared" | "derived" | "estimated";
 }
 export interface LayoutNode extends LayoutPoint {
   elementIndex: number; id: string; element: ElementView; anchorPointIndex?: number | null;
@@ -735,3 +736,28 @@ export interface PublicationDecision extends Pick<PublicationReview, "revision" 
  * @throws {TypeError} Invalid purpose, audience or revision.
  */
 export function reviewRoutePublication(result: CompileResult, review: PublicationReview): PublicationDecision;
+export type * from "./evidence.js";
+import type { EvidenceContext, EvidenceSnapshot, EvidenceAssessment } from "./evidence.js";
+/**
+ * Bind an adapter-supplied snapshot to the exact application revision and explicit AST identifiers.
+ * @responsibility coordinator
+ * @param {CompileResult} result - Successful compilation with explicit syntax identifiers.
+ * @param {EvidenceSnapshot} snapshot - Versioned evidence input from the application's storage adapter.
+ * @param {EvidenceContext} context - Expected route revision, evaluation instant, audience and activity.
+ * @returns {EvidenceAssessment} Frozen review data including original claim order and resolved sources.
+ * @throws {TypeError|RangeError} Invalid configuration or unresolved evidence binding.
+ */
+export function assessRouteEvidence(result: CompileResult, snapshot: EvidenceSnapshot, context: EvidenceContext): EvidenceAssessment;
+
+import type { EvidenceEditionContext, EvidencePolicy, EvidenceEdition } from "./evidence.js";
+/**
+ * Prepare an edition-bound offline supplement for the reviewed audience, preserving dated warnings in text.
+ * @responsibility coordinator
+ * @param {CompileResult} result - Successful compilation containing the reviewed source.
+ * @param {EvidenceSnapshot} snapshot - Versioned documentary records and sources.
+ * @param {EvidenceEditionContext} context - Publisher, audience, evaluation and review dates.
+ * @param {EvidencePolicy} policy - Independently supplied disclosure decision for this source and evidence revision.
+ * @returns {EvidenceEdition|null} Plain-text supplement or null when release is withheld.
+ * @throws {TypeError|RangeError} Invalid policy, bindings or claims.
+ */
+export function prepareEvidenceEdition(result: CompileResult, snapshot: EvidenceSnapshot, context: EvidenceEditionContext, policy: EvidencePolicy): EvidenceEdition | null;

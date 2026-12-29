@@ -61,3 +61,36 @@ The [fictional canyon](../examples/soft-terrain-canyon.vrl) and [technical examp
 Contour strokes are dashed to distinguish them from solid directed ropes without color. Station text retains all supported values; lateral ticks represent only explicit left/right stations. Center, floor, tree, natural and unknown values do not invent a lateral side.
 
 [Swimming rows](swimming.md) reuse the directed zigzag for schematic distance compression and label it explicitly as swimming. They retain supplied/unknown distance, flow and notes independently of nearby pools. The legend now distinguishes walking/swimming lengths from physical scale.
+
+### Intermediate elevations
+
+A complete profile adds `elevationSource` to positioned points and nodes. The
+first and last points are `declared`. Interior values are `derived` when known
+motion reconciles with the endpoints. When the compiler reports
+`VRL_GEOMETRY_ELEVATIONS_ESTIMATED`, treat all interior elevations as
+`estimated`. Annotations inherit the source of their anchor. Segment heights,
+signed technical deltas and full-precision layout numbers are unchanged.
+
+Rows label estimates locally as **Estimated elevation** or **Elevacion estimada**
+and round only those values to the nearest whole metre. A computed
+96.84210526315789 m therefore appears as `Estimated elevation: 97m`. Rows omit
+intermediate numbers with no recorded source. Continuous views and accessible
+route descriptions omit interpolated elevations entirely and retain authored
+measurements. A missing endpoint produces no intermediate elevation profile.
+
+### Pairing model and geometry
+
+Use `createDiagramState(source, options)` for a single coordinated result. For
+low-level rendering, pass `result.model` and `result.layout` from the **same**
+successful `compileRoute` call to `computeTopoScene` or `renderTopoSvg`. Treat
+both as immutable. Recompile after an edit. Saving and reloading the two JSON
+values separately is supported. Object key order and parser positions do not
+affect equality. The order of stages and redirections does.
+
+Both flows reject mismatched revisions with a `RangeError` before returning a
+scene or SVG. Matching IDs and heights alone are insufficient. The renderer
+checks owner fields, profile endpoints, traversal boundaries, segment direction
+and deltas, and each copy attached to nodes, points and segments. Continuous
+layouts may omit their optional points projection. This is a correspondence
+check, not a substitute for validating source or guarding against shared
+objects modified in place.

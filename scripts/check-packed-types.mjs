@@ -1,3 +1,4 @@
+import * as workspaceRenderer from "@subvertic/vrl-render-svg";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +15,7 @@ try {
   writeFileSync(join(temporary, "package.json"), JSON.stringify(consumer));
   writeFileSync(join(temporary, "package-lock.json"), JSON.stringify(consumerLock(packages, consumer, lock)));
   cpSync(join(root, "tests/types"), join(temporary, "types"), { recursive: true });
+  writeFileSync(join(temporary, "types/svg-surface.ts"), rendererSurfaceCheck(workspaceRenderer));
   const examples = documentationExamples(readFileSync(join(root, "docs/public-contracts.md"), "utf8"));
   examples.forEach(/**
    * Apply writeFileSync to the supplied arguments; retain the callee's return and failure behavior.
@@ -25,6 +27,7 @@ try {
   const cache = run("npm", ["config", "get", "cache"], root).trim();
   run("npm", ["ci", "--offline", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund", "--cache", cache], temporary);
   run(process.execPath, ["node_modules/typescript/bin/tsc", "-p", "types/tsconfig.json"], temporary);
+  run(process.execPath, ["types/svg-surface.ts"], temporary);
   examples.forEach(/**
    * Apply run to the supplied arguments; retain the callee's return and failure behavior.
    * @responsibility coordinator
@@ -36,6 +39,23 @@ try {
   console.log(`Checked declarations, ${examples.length} documentation examples, and runtime entry points from ${packages.length} packed packages in an isolated offline consumer.`);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
+}
+
+/**
+ * Generate a packed consumer that checks both the declared and runtime SVG keys against the classified workspace API.
+ * @responsibility computation
+ * @param {Object} renderer - Local public renderer namespace already checked against the contract inventory.
+ * @returns {string} TypeScript program whose exact key record catches missing or additional value declarations.
+ */
+function rendererSurfaceCheck(renderer) {
+  const keys = {};
+  for (const name of Object.keys(renderer).sort()) keys[name] = true;
+  return `import * as svg from "@subvertic/vrl-render-svg";
+const expected: Record<keyof typeof svg, true> = ${JSON.stringify(keys)};
+if (JSON.stringify(Object.keys(svg).sort()) !== JSON.stringify(Object.keys(expected))) {
+  throw new Error("Packed renderer exports differ from the workspace API.");
+}
+`;
 }
 
 /**

@@ -1,4 +1,4 @@
-import { createTraversal } from "@subvertic/vrl-core";
+import { requireMatchingLayout } from "./layout-match.js";
 
 /**
  * Require bounded explicit row constraints and matching canonical layout ownership before allocating presentation records.
@@ -11,26 +11,7 @@ import { createTraversal } from "@subvertic/vrl-core";
 export function validateRowPolicy(route, layout) {
   if (!Number.isInteger(layout.width) || layout.width < 320 || layout.width > 2048) throw new RangeError("Row layout width must be an integer from 320 to 2048.");
   if (route.elements.length > 256 || JSON.stringify(route).length > 100000) throw new RangeError("Row layout supports at most 256 elements and 100000 serialized route characters.");
-  const traversal = route.traversal ?? createTraversal(route.elements);
-  if (!Array.isArray(layout.points) || layout.points.length !== traversal.points.length || layout.nodes.length !== route.elements.length || layout.segments.length !== traversal.segments.length) {
-    throw new RangeError("Row layout requires a complete canonical layout for this route.");
-  }
-  for (const [index, point] of layout.points.entries()) {
-    if (point.elementIndex !== traversal.points[index].elementIndex) throw new RangeError("Row layout point ownership must match canonical traversal.");
-  }
-  const seen = new Set();
-  for (const node of layout.nodes) {
-    const expected = route.elements[node.elementIndex];
-    if (expected === undefined || seen.has(node.elementIndex) || node.element.id !== expected.id || node.element.type !== expected.type) throw new RangeError("Row layout nodes must identify every route element exactly once.");
-    seen.add(node.elementIndex);
-  }
-  for (const [index, segment] of traversal.segments.entries()) {
-    const placed = layout.segments[index];
-    if (placed.from !== segment.from || placed.to !== segment.to || placed.elementIndex !== segment.elementIndex || placed.direction !== segment.direction || placed.verticalDeltaMeters !== segment.verticalDeltaMeters) {
-      throw new RangeError("Row layout segment ownership must match canonical traversal.");
-    }
-  }
-  return traversal;
+  return requireMatchingLayout(route, layout, true);
 }
 
 /**

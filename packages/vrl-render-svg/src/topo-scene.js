@@ -1,4 +1,5 @@
-import { describeRoute } from "./route-description.js";
+import { preparePublication } from "./publication-scene.js";
+import { requireMatchingLayout } from "./layout-match.js";
 import { computeRowScene } from "./row-scene.js";
 import { contourObstacles } from "./annotation-icons.js";
 import { prepareSoftTerrain, prepareSoftPools } from "./soft-terrain-geometry.js";
@@ -18,19 +19,21 @@ import { prepareRouteSegments, prepareWaterSegments, prepareSegmentLabels, prepa
  * without changing the route or layout. Prepare once: fitting and serialization consume the same presentation
  * records.
  * @responsibility coordinator
- * @param {Object} route - Normalized route view containing elements and optional metadata/traversal required by this operation.
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
+ * @param {Object} model - Normalized route model for the same revision as the supplied geometry.
+ * @param {Object} geometry - Positioned route geometry in drawing units, including nodes and canonical segments.
  * @param {Object} options - Renderer settings: style, theme/tokens, language/locale, symbology, legend and caller-owned idPrefix; defaults to an empty record. Carries renderer configuration or the internal placement overrides consumed below.
  * @returns {Object} Renderer-owned scene containing style, identifiers, layers, panels, conservative bounds and fitted viewBox.
  */
 
-export function computeTopoScene(route, layout, options = {}) {
+export function computeTopoScene(model, geometry, options = {}) {
   validateRenderOptions(options);
   const identifiers = resolveSvgIdentifiers(options.idPrefix);
-  validateRenderLayout(layout);
-  requireTechnicalDrawingBudget(layout.segments);
-  if (options.flow === "rows") return computeRowScene(route, layout, options);
+  validateRenderLayout(geometry);
+  requireTechnicalDrawingBudget(geometry.segments);
+  if (options.flow === "rows") return computeRowScene(model, geometry, options);
+  const traversal = requireMatchingLayout(model, geometry, false);
   const language = resolveRenderLanguage(options);
+  const { route, layout, description, publication } = preparePublication(model, geometry, traversal, language, options);
   const style = options.style ?? "classic";
   const terrain = style === "soft-terrain" ? prepareSoftTerrain(layout) : null;
   const pools = style === "soft-terrain" ? prepareSoftPools(layout) : [];
@@ -73,7 +76,7 @@ export function computeTopoScene(route, layout, options = {}) {
   const infoBox = prepareInfoBox(route, layout, language, contentBounds.minY - 160);
   const legend = options.legend === false ? null : prepareLegend({ ...layout, height: Math.max(layout.height, contentBounds.maxY + 12) }, language, options.symbology, style, options.symbols);
   const sceneBounds = unionBounds([contentBounds, infoBox.bounds, ...(legend === null ? [] : [legend.bounds])]);
-  return { style, terrain, pools, identifiers, language, title: `${route.name} ${diagramText(language).topo}`, description: describeRoute(route, {language}).text,
+  return { style, terrain, pools, identifiers, language, title: `${route.name} ${diagramText(language).topo}`, description: description.text, publication,
     nodes, segments: separated.segments, technicalKeys: separated.technicalKeys, segmentLabels, terrainPath: terrainProfilePath(layout), waterPaths: prepareWaterSegments(layout), stationTicks: prepareStationTicks(layout),
     infoBox, legend, contentBounds, bounds: sceneBounds, viewBox: fitSceneBounds(sceneBounds, layout.width, layout.height) };
 }
