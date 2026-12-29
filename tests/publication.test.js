@@ -68,3 +68,43 @@ test("review is deterministic on a frozen source and preserves a successful draf
   const decision = reviewRoutePublication(result, approval(sample));
   assert.deepEqual([result, reviewRoutePublication(result, approval(sample))], [before, decision]);
 });
+
+for (const [entry, code, correction, column] of [
+  ["pool North depht=3m", "VRL_PUBLICATION_FIELD_TYPO", "depth", 12],
+  ["rappel R height=3m rope=8m anchor_cout=2", "VRL_PUBLICATION_FIELD_TYPO", "anchor_count", 28],
+  ["jump J height=3m pool_ref=Missing", "VRL_PUBLICATION_FIELD_OWNER", "pool_ref", 18],
+  ["metadata total_distanc=5m", "VRL_PUBLICATION_FIELD_TYPO", "total_distance", 10],
+  ["walk station=right", "VRL_PUBLICATION_FIELD_OWNER", "station", 6],
+  ["pool Depth=3m", "VRL_PUBLICATION_FIELD_TYPO", "depth", 6],
+  ["pool depthh=3m", "VRL_PUBLICATION_FIELD_TYPO", "depth", 6],
+  ["walk distanxe=3m", "VRL_PUBLICATION_FIELD_TYPO", "distance", 6]
+]) {
+  test("flag the original publication key in " + entry, /**
+   * Match the likely field and exact start of its key without altering a valid draft.
+   * @responsibility coordinator
+   * @returns {void} Fails if the editor cannot find the offending source token.
+   */ () => {
+    const source = "route Example\n" + entry + "\nwalk";
+    const result = compileRoute(source);
+    const issue = reviewRoutePublication(result, approval(source, {purpose:"fragment"})).issues[0];
+    assert.deepEqual([result.ok, issue.code, issue.field, issue.span.start], [true, code, correction, {line:2, column}]);
+  });
+}
+test("deliberate extensions survive review exactly, including literal note content and hazard types", /**
+ * Protect common prose, case-sensitive keys and a typed pool association.
+ * @responsibility coordinator
+ * @returns {void} Fails if publication changes a draft or invents a field.
+ */ () => {
+  const source = "route Example\nstart\npool North x_depth=3m Custom=q custom=b\nswim pool_ref=North\nhazard type=siphon\nnote depht=4m\nexit";
+  const result = compileRoute(source);
+  const decision = reviewRoutePublication(result, approval(source));
+  assert.deepEqual([decision.issues, JSON.parse(result.json).elements[1].extensions], [[], {x_depth:"3m", Custom:"q", custom:"b"}]);
+});
+test("ambiguous near matches do not select a spelling on the author's behalf", /**
+ * The key redirection_ is one edit away from each accepted alias.
+ * @responsibility coordinator
+ * @returns {void} Fails if an ambiguous extension is treated as an unambiguous typo.
+ */ () => {
+  const source = "route Test\nstart\nrappel height=10m rope=20m redirection_=survey\nexit";
+  assert.deepEqual(reviewRoutePublication(compileRoute(source), approval(source)).issues, []);
+});

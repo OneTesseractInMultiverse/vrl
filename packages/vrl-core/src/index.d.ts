@@ -714,7 +714,9 @@ export interface PublicationReview {
 }
 export interface PublicationIssue {
   code: string;
-  owner?: string | undefined;
+  owner?: string | null | undefined;
+  field?: string | undefined;
+  key?: string | undefined;
   span?: SourceSpan | undefined;
   suggestion?: string | undefined;
   relatedSpan?: SourceSpan | undefined;

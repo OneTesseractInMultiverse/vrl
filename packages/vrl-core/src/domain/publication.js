@@ -1,3 +1,4 @@
+import { publicationFields } from "./publication-fields.js";
 const PHASES = ["approach", "canyon", "return"];
 const MOVEMENTS = new Set(["walk", "rappel", "jump", "swim", "downclimb", "climb"]);
 const UNCERTAINTY = new Set(["VRL_ROPE_LENGTH_UNKNOWN", "VRL_GEOMETRY_HEIGHT_UNKNOWN", "VRL_GEOMETRY_ELEVATIONS_ESTIMATED"]);
@@ -97,7 +98,7 @@ export function reviewRoutePublication(result, review) {
     if (review.approvedSource !== result.ast.source) {
       issues.push({code:"VRL_PUBLICATION_REVISION", span:result.ast.sourceMap.route.keywordSpan, suggestion:"Review this exact revision before exporting."});
     }
-    for (const group of [scopeIssues(result, purpose), phaseIssues(result)]) {
+    for (const group of [scopeIssues(result, purpose), phaseIssues(result), publicationFields(result)]) {
       for (const issue of group) issues.push(issue);
     }
   }

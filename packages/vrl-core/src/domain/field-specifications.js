@@ -124,3 +124,6 @@ export function requiredFields(scope) {
     * @returns {unknown} The name value selected or validated above.
     */ ([name]) => name);
 }
+
+/** Registered spellings for editorial suggestions, independent of syntax aliases. */
+export const FIELD_NAMES = Object.freeze(Object.keys(SPECIFICATIONS));

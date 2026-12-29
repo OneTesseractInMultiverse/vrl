@@ -24,3 +24,9 @@ Review only an unmodified built-in compiler result. The decision records the sup
 | Compiler errors and inconsistent measurements | Resolve the source contradiction. Acknowledging a warning cannot override it. |
 
 The returned `issues` contain blockers in deterministic order, with source spans and owner IDs where available. `diagnostics` retains the full compiler result, including honest unknowns and schematic estimates. These warnings must travel with the publication. One accepted decision covers only the supplied source and intended use. Public disclosure, permissions and current conditions require separate evidence.
+
+## Field review
+
+A field with a unique, applicable spelling one edit away (including a neighboring letter swap) gets `VRL_PUBLICATION_FIELD_TYPO`. Check `depht` against `depth`. A recognized field on an unsupported owner gets `VRL_PUBLICATION_FIELD_OWNER`. For example, `pool_ref` belongs to a swim. Use `landing_pool_ref` only for a documented jump or rappel with a pool landing.
+
+Review highlights the original key, preserves case and never repairs it automatically. Use the `x_` prefix for intentional extensions that resemble built-in keys. Ambiguous guesses, ordinary notes and free-form hazard types stay intact. These checks apply to fields in the current registry and cannot detect every authoring error.
