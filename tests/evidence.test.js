@@ -746,3 +746,22 @@ for (const [scenario, channels] of [["scalar", false], ["null", null], ["array",
     assert.throws(sensitiveEdition.bind(null, channels), /disclosure channel/);
   });
 }
+
+test("a replacement bulletin at the same URL cannot rewrite an earlier citation", /**
+ * Reassess one notice with a separate source revision while retaining prior evidence.
+ * @responsibility coordinator
+ * @returns {void} Verifies independent citations for one URL.
+ */ () => {
+  const first = assess({ records: [order] });
+  const next = assess({ sources: [update], evidenceRevision: "e2", records: [{ ...order, sourceId: update.id }] });
+  assert.deepEqual([first.evidenceRevision, first.records[0].source.revision, next.evidenceRevision, next.records[0].source.revision],
+    ["e1", "2", "e2", "3"]);
+});
+
+test("an announced proposal cannot masquerade as an applicable notice", /**
+ * Unsupported authority types require an explicit review decision outside the evaluator.
+ * @responsibility coordinator
+ * @returns {void} Checks the failure on unadopted classification text.
+ */ () => {
+  assert.throws(evaluate.bind(null, { ...notice, force: "proposal" }), /force/);
+});
