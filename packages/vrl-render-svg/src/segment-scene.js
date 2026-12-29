@@ -231,28 +231,39 @@ export function prepareSegmentLabels(layout) {
 }
 
 /**
- * Select technical nodes with declared station sides and compute their double marker strokes.
+ * Encode only explicit lateral station claims as signed horizontal displacements.
  * @responsibility computation
- * @param {Object} layout - Positioned route geometry in drawing units, including nodes and canonical segments.
- * @returns {Array} The result returned by layout.nodes.filter((node) => needsSegmentArrow(node.element) && node.element.attributes.station !== undefined).map.
+ * @param {string|undefined} station - Supplied position or support category, omitted if unreported.
+ * @returns {number} Negative for left, positive for right and zero when no lateral claim exists.
  */
-export function prepareStationTicks(layout) {
-  return layout.nodes.filter(/**
-   * Evaluate the selection condition needsSegmentArrow(node.element) && node.element.attributes.station !==
-   * undefined.
-   * @responsibility computation
-   * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
-   * @returns {unknown} The result of the documented comparison or calculation.
-   */ (node) => needsSegmentArrow(node.element) && node.element.attributes.station !== undefined).map(stationTickPlacement);
+export function stationDirection(station) {
+  return station === "left" ? -1 : station === "right" ? 1 : 0;
 }
 
 /**
- * Construct two station tick lines on the declared right side or compatible left fallback.
+ * Collect station strokes for technical movements with a known lateral position.
+ * @responsibility coordinator
+ * @param {Object} layout - Positioned route geometry in drawing units.
+ * @returns {Array} Pairs of foreground strokes in route order.
+ */
+export function prepareStationTicks(layout) {
+  const ticks = [];
+  for (const node of layout.nodes) {
+    if (!needsSegmentArrow(node.element)) continue;
+    const lines = stationTickPlacement(node);
+    if (lines.length) ticks.push(lines);
+  }
+  return ticks;
+}
+
+/**
+ * Place two strokes beside the station without inferring position from the support material.
  * @responsibility computation
- * @param {Object} node - Positioned route point with x/y and its owning normalized element when required.
- * @returns {Array} The ordered records or values assembled above.
+ * @param {Object} node - Positioned route point with the normalized station declaration.
+ * @returns {Array} A pair of station strokes or an empty list for a non-lateral declaration.
  */
 export function stationTickPlacement(node) {
-  const direction = node.element.attributes.station === "right" ? 1 : -1;
+  const direction = stationDirection(node.element.attributes.station);
+  if (!direction) return [];
   return [stationTickLine(node, direction, 8), stationTickLine(node, direction, 12)];
 }

@@ -34,6 +34,8 @@ The supported row widths are 320–2048 integer layout units. Default row body t
 
 Tests calculate contrast independently from emitted default paints for light/dark color and monochrome rows: normal text must meet 4.5:1 and essential row strokes 3:1 against the canvas. These thresholds follow [WCAG text contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html) and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). Decorative washes are excluded; redundant icons are accompanied by qualifying text. The checks cover these defaults and fixtures, not arbitrary themes, CSS, printers or accessibility conformance certification.
 
+Continuous and row diagrams label every declared station in the requested language. Only `station=left` and `station=right` add directional ticks. For example, `rappel R1 height=20m rope=30m station=unknown` prints an unknown position without a lateral mark. Omitting the field gives neither text nor ticks.
+
 ## One logical description, independent of appearance
 
 `describeRoute(model, options?)` returns an owned `RouteDescription` with `title`, resolved `language`, `introduction`, `metadata`, ordered `entries`, `empty` and complete plain `text`. Each entry contains the original zero-based `elementIndex`, `id`, `type`, `title`, ordered `facts` and canonical annotation `pointIndex` (null for non-annotations or unattached annotations). Its plain description numbers entries from one; textual annotation boundaries also use one-based numbers. Empty routes explicitly state that no elements exist.

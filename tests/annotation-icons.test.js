@@ -94,7 +94,7 @@ test("pilot text preserves physical drops, declared ropes, full count, unknown p
    * @param {unknown} item - Supplied fixture or presentation value consumed by the documented operation.
    * @returns {Array} Ordered comparison or mapping tuple.
    */ item => [item.drawing.title, item.drawing.detail]), [
-    ["Start Entry", ""], ["R1, 18m", "declared rope: 40m / bolts / 2 anchors"], ["", "pool depth unknown"],
+    ["Start Entry", ""], ["R1, 18m", "declared rope: 40m / bolts / 2 anchors / Station: right"], ["", "pool depth unknown"],
     ["", "120m"], ["R2, 12m", "declared rope: 30m / tree / anchor count unknown"],
     ["Hazard H1: slippery", "Slippery landing"], ["Exit Exit", ""]
   ]);

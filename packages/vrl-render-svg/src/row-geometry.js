@@ -1,5 +1,5 @@
 import { curvedTechnicalPath, validateSoftSegment } from "./soft-terrain-geometry.js";
-import { stagePlacements, redirectionPlacements } from "./segment-scene.js";
+import { stagePlacements, redirectionPlacements, stationDirection } from "./segment-scene.js";
 import { curvedTechnicalPoint } from "./soft-terrain-geometry.js";
 import { scenePath } from "./scene-path.js";
 import { bounds } from "./scene-bounds.js";
@@ -55,10 +55,10 @@ export function rowGeometry(technical, element, width, top) {
       paths.push({ kind: "stage", token: "routeLine", path: scenePath`M ${b.x1} ${b.y1} L ${b.x2} ${b.y2}`, arrow: false });
     }
     for (const mark of technical.redirections) paths.push({ kind: "redirection", token: "anchor", path: mark.path, arrow: false });
-    if (element.attributes.station === "left" || element.attributes.station === "right") {
+    const side = stationDirection(element.attributes.station);
+    if (side) {
       const x = technical.segment.direction === "up" ? g.bottomX : g.dropX;
       const y = technical.segment.direction === "up" ? g.bottomY : g.startY;
-      const side = element.attributes.station === "right" ? 1 : -1;
       for (const offset of [8, 12]) paths.push({ kind: "station", token: "anchor", path: scenePath`M ${x + side * offset} ${y - 7} L ${x + side * offset} ${y + 7}`, arrow: false });
     }
   } else if (element?.type === "walk" || element?.type === "swim") {
