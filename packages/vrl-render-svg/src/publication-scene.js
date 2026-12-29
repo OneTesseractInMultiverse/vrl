@@ -4,10 +4,10 @@ import { describeInventory } from "./route-description.js";
 const VISIBLE = new Map([
   ["route", ["country", "region", "difficulty"]],
   ["start", ["note"]], ["exit", ["note"]], ["hazard", ["type", "severity", "note"]], ["note", ["text"]],
-  ["rappel", ["height", "rope", "anchor", "anchor_count", "landing", "inclination", "flow", "stages", "redirection", "redirections"]],
-  ["jump", ["height", "landing", "note", "flow"]],
+  ["rappel", ["height", "rope", "anchor", "anchor_count", "landing", "inclination", "stages", "redirection", "redirections"]],
+  ["jump", ["height", "landing", "note"]],
   ["climb", ["height", "landing", "exposure", "inclination"]], ["downclimb", ["height", "landing", "exposure", "inclination"]],
-  ["pool", ["depth"]], ["walk", ["distance"]], ["swim", ["flow", "distance", "pool_ref", "note"]]
+  ["pool", ["depth", "type", "note"]], ["walk", ["distance"]], ["swim", ["distance", "pool_ref", "note"]]
 ]);
 
 /**
@@ -22,10 +22,10 @@ function visibleFact(fact, rows, soft) {
   const { ownerType, field, origin } = fact;
   if (origin === "identity") return rows || !["walk", "note"].includes(ownerType) && !fact.value;
   if (origin === "traversal") return rows && field !== "boundary";
-  if (origin === "omission") return false;
+  if (origin === "omission") return ownerType === "pool" && field === "depth";
   if (origin === "extension" && !["type", "note", "text"].includes(field)) return false;
   if (field === "anchor" && !soft) return false;
-  if (field === "phase" || field === "station") return true;
+  if (field === "phase" || field === "station" || field === "flow") return true;
   if (field === "note" && soft && ["walk", "climb", "downclimb", "rappel"].includes(ownerType)) return true;
   return VISIBLE.get(ownerType).includes(field);
 }

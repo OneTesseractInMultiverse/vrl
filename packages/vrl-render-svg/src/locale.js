@@ -121,6 +121,7 @@ const DIAGRAM_TEXT = Object.freeze({
       snake: "serpiente",
       snake_area: "zona de serpientes",
       snake_dense_area: "zona densa de serpientes",
+      swimmer: "de nado",
       swift_water: "agua activa",
       thread: "puente de roca",
       trail: "sendero",

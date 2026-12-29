@@ -5,7 +5,7 @@
 2. Rapel R1. Movimiento: descenso. Cambio vertical: -18m. Tipo de anclaje: parabolts. Cantidad de anclajes: 7. Altura fisica: 18m. Nota: Check station. Desviador: 9m derecha. Cuerda declarada: 40m. Tramos de cuerda: 6m; 12m.
 3. Escalada C1. Movimiento: ascenso. Cambio vertical: 6m. Exposicion: alto. Altura fisica: 6m. Nota: Shared boundary.
 4. Destrepe D1. Movimiento: descenso. Cambio vertical: desconocido. Altura fisica: desconocido.
-5. Poza P1. Profundidad medida de poza: desconocido. Tipo: seco.
+5. Poza P1. Profundidad medida de poza: sin registrar. Tipo: seco.
 6. Salida E1.</desc>
   <defs>
     <marker id="vrl-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
@@ -104,7 +104,7 @@
   </g>
 
     <text x="448" y="327" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Poza P1</text>
-    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="448" y="345" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">seco</text></g></g>
+    <g class="vrl-detail-line"><g class="vrl-detail-row"><text x="448" y="345" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">profundidad de poza: sin registrar</text></g><g class="vrl-detail-row"><text x="448" y="359" font-family="system-ui, sans-serif" font-size="10" fill="#303030" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">tipo de poza: seco</text></g></g>
   </g><g class="vrl-node vrl-node-exit" aria-label="Salida E1">
 
     <g class="vrl-symbol vrl-symbol-standard">
@@ -113,7 +113,7 @@
     <text x="404" y="368" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#16794c" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">FIN</text>
   </g>
 
-    <text x="448" y="374" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Salida E1</text>
+    <text x="448" y="375" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#111111" stroke="#f6f8fa" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Salida E1</text>
 
   </g>
   <g class="vrl-legend" aria-label="Leyenda">

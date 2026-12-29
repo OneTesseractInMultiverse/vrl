@@ -769,7 +769,7 @@ async function annotationSnapshot(page) {
      * @param {Object} icon - Immutable icon definition with original path and optional stroke data.
      * @returns {boolean} Whether the documented comparison or selection condition holds.
      */ icon => icon.getAttribute("aria-hidden") === "true"), collisions,
-      hasFacts: ["18m", "12m", "declared rope: 40m", "declared rope: 30m", "2 anchors", "tree", "pool depth unknown", "120m", "Slippery landing"].every(/**
+      hasFacts: ["18m", "12m", "declared rope: 40m", "declared rope: 30m", "2 anchors", "tree", "pool depth: not recorded", "120m", "Slippery landing"].every(/**
        * Project or check text.includes(fact) for the enclosing contract assertion.
        * @responsibility computation
        * @param {unknown} fact - Supplied fixture or presentation value consumed by the documented operation.

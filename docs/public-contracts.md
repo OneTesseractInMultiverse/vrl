@@ -58,7 +58,7 @@ const result = compileRoute('route Canyon\nrappel R1 height=18m rope=40m anchor=
 if (!result.ok) throw new Error("Invalid route");
 const options: RenderOptions = { style: "soft-terrain", theme: "light", idPrefix: "canyon-overview" };
 const svg = renderTopoSvg(result.model, result.layout, options);
-if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth unknown")) throw new Error("Missing declared facts");
+if (!svg.includes("declared rope: 40m") || !svg.includes("pool depth: not recorded")) throw new Error("Missing declared facts");
 ```
 
 ## Stability classes

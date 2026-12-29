@@ -502,3 +502,68 @@ test("adjacent HTML preserves ordered independent owner expectations", /**
  */ () => {
   assert.match(renderRouteText(inventoryRoute.model), /Rappel R1.*Station: right.*Hazard H1.*Type: siphon.*Pool P1.*depth: unknown/);
 });
+
+/**
+ * Read visible facts within a physical owner or its corresponding row, disregarding badge spacing.
+ * @responsibility computation
+ * @param {Document} doc - Parsed standalone SVG from a controlled two-owner synthetic source.
+ * @param {string} type - Expected owner kind in continuous layout.
+ * @param {number} index - Expected owner ordinal in row layout.
+ * @returns {string} Joined painted content only, or an empty string if the owner is missing.
+ */
+function ownerWords(doc, type, index) {
+  for (const group of doc.getElementsByTagName("g")) {
+    const css = group.getAttribute("class");
+    if (css === `vrl-node vrl-node-${type}` || css === "vrl-row" && group.getAttribute("data-elements") === String(index)) {
+      return labels(group).join(" ").replace(/\s+/g, " ");
+    }
+  }
+  return "";
+}
+
+for (const [language, flow, high, low, depth, omitted, unknown, category] of [
+  ["en", "flow", "high", "low", "pool depth", "not recorded", "unknown", "pool type: swimmer"],
+  ["es", "flujo", "alto", "bajo", "profundidad de poza", "sin registrar", "desconocido", "tipo de poza: de nado"]
+]) {
+  for (const view of modes) {
+    for (const [token, note, level, value, expected] of [
+      ["", "Check inlet", "high", high, omitted], ["", "Second inlet", "high", high, omitted],
+      ["", "Check inlet", "low", low, omitted], [" depth=unknown", "Check inlet", "high", high, unknown],
+      [" depth=0m", "Check inlet", "high", high, "0m"]
+    ]) {
+      const body = `pool P1 type=swimmer flow=${level} note="${note}"${token}\nwalk distance=5m flow=high`;
+      test(`pool and walk keep separate visible water facts ${language}/${JSON.stringify(view)}/${note}/${level}/${expected}`, /**
+       * Vary one owner value while holding the following walk and all other declarations constant.
+       * @responsibility coordinator
+       * @returns {void} Completes after validating both visible owner records outside metadata.
+       */ () => {
+        const doc = diagram(body, { ...view, language, legend: false });
+        const pool = ownerWords(doc, "pool", 0);
+        const walk = ownerWords(doc, "walk", 1);
+        const missing = [];
+        for (const fact of ["P1", `${depth}: ${expected}`, category, note, `${flow}: ${value}`]) if (!pool.includes(fact)) missing.push(fact);
+        assert.deepEqual([missing, walk.includes(`${flow}: ${high}`), walk.includes(note)], [[], true, false]);
+      });
+    }
+  }
+  test(`ordered ${language} text distinguishes omitted pool depth from unknown`, /**
+   * Require a separate human-readable missing-depth state in the attached fact list.
+   * @responsibility coordinator
+   * @returns {void} Completes after reading the independently localized values in route order.
+   */ () => {
+    const { model } = compileRoute('route Synthetic\npool P1 type=swimmer flow=high note="Check inlet"\npool P2 depth=unknown\nwalk distance=5m flow=high');
+    const entries = describeRoute(model, { language }).entries;
+    assert.deepEqual([entries[0].facts, entries[1].facts, entries[2].facts], language === "en"
+      ? [["Measured pool depth: not recorded", "Flow: high", "Note: Check inlet", "Type: swimmer"], ["Measured pool depth: unknown"], ["Walking distance: 5m", "Flow: high"]]
+      : [["Profundidad medida de poza: sin registrar", "Flujo: alto", "Nota: Check inlet", "Tipo: de nado"], ["Profundidad medida de poza: desconocido"], ["Distancia a pie: 5m", "Flujo: alto"]]);
+  });
+}
+for (const kind of ["start", "exit", "hazard", "climb height=2m", "downclimb height=2m"]) {
+  test(`${kind} keeps explicitly dry flow`, /**
+   * Preserve dry conditions without assigning a measured zero or inventing a swim.
+   * @responsibility coordinator
+   * @returns {void} Completes after matching the independent dry-flow badge.
+   */ () => {
+    assert.match(labels(diagram(`${kind} flow=dry`, { legend: false })).join(" "), /flow:\s+dry/);
+  });
+}

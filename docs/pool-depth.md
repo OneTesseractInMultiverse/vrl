@@ -9,7 +9,7 @@ pool P2 depth=0m
 pool P3 depth=unknown
 ```
 
-This synthetic [executable example](../examples/canyon-pool-depth.vrl) succeeds without warnings. P1 retains `{ value: 2.5, unit: "m", meters: 2.5 }`, P2 retains a zero measurement, and P3 retains the string `"unknown"`. Omitting depth leaves the attribute absent. Absent and explicit unknown remain structurally distinct even though both produce unknown-depth wording in complete descriptions.
+This synthetic [executable example](../examples/canyon-pool-depth.vrl) succeeds without warnings. P1 retains `{ value: 2.5, unit: "m", meters: 2.5 }`, P2 retains a zero measurement, and P3 retains the string `"unknown"`. Omitting depth leaves the attribute absent. Omitted depth is displayed as `not recorded` or `sin registrar`. Explicit `depth=unknown` remains `unknown` or `desconocido`. A numeric zero stays `0m`. Neither a dry pool type nor dry flow supplies a measurement.
 
 ## Meaning and proper failures
 
@@ -22,6 +22,14 @@ Pool depth never adds swimming motion, walking distance, technical descent, endp
 ## Presentation
 
 Classic and soft-terrain diagrams display a localized pool-depth label with the supplied value or unknown state, retaining category, flow and note. Narrow monochrome rows use the same facts. English/Spanish SVG descriptions and HTML alternatives include exactly one depth fact; a known value replaces the former unknown placeholder. The complete text alternative labels it “Measured pool depth” as a declared metric field, without independently certifying a measurement.
+
+For example, `pool P1 type=swimmer flow=high note="Check inlet"` keeps P1,
+the swimmer category, high flow, a missing-depth label and the full note on
+the same owner. This adds no swim or landing recommendation. A following
+`walk distance=12m flow=high` has its own flow badge. Climb and downclimb
+flow declarations are also visible. For fields outside the visual vocabulary,
+check [required text supplements](accessible-output.md#publication-facts-and-companion-text)
+and attach the owner-keyed list to the export.
 
 Optional unknown depth does not produce a warning. Its absence does not block a measured endpoint profile because it has no role in vertical route motion. This differs from unknown required rappel height.
 

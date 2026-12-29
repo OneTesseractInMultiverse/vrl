@@ -46,7 +46,7 @@ test("absent pool depth stays absent instead of becoming unknown text or zero in
  * @returns {void} Completes one assertion of structural absence and the independently specified text fact.
  */ () => {
   const result=compileRoute('route Example\npool P1');
-  assert.deepEqual([Object.hasOwn(result.model.elements[0].attributes,"depth"),describeRoute(result.model).entries[0].facts],[false,["Measured pool depth: unknown"]]);
+  assert.deepEqual([Object.hasOwn(result.model.elements[0].attributes,"depth"),describeRoute(result.model).entries[0].facts],[false,["Measured pool depth: not recorded"]]);
 });
 
 test("known pool depth has one exact accessible fact without an unknown placeholder", /**
@@ -227,7 +227,7 @@ test("revision 3 extension depth remains literal when a saved model is rendered"
   const model=previous.model, before=JSON.stringify(model);
   renderTopoSvg(model,computeVerticalLayout(model));
   assert.deepEqual([describeRoute(model).entries[1].facts,JSON.stringify(model)===before],
-    [["Measured pool depth: unknown",'Additional field "depth": 2m',"Type: deep"],true]);
+    [["Measured pool depth: not recorded",'Additional field "depth": 2m',"Type: deep"],true]);
 });
 
 test("recompiling historical numeric pool depth promotes only its scoped known field", /**

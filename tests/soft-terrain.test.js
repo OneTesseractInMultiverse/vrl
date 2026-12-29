@@ -322,9 +322,9 @@ test("the full anchor count and overflow survive the new style", /**
    */ node => node.textContent), byClass(document, "vrl-anchor-marks")[0].getElementsByTagName("circle").length], [true, ["+3"], 4]);
 });
 for (const [type, extra, dry, text] of [
-  [undefined, "", false, "pool depth unknown"], ["unknown", "", false, "pool depth unknown"],
+  [undefined, "", false, "pool depth: not recorded"], ["unknown", "", false, "pool depth: not recorded"],
   ["shallow", "", false, "shallow"], ["deep", "", false, "deep"], ["swimmer", "", false, "swimmer"],
-  ["dry", "", true, "dry"], ["unknown", " flow=dry", true, "pool depth unknown"]
+  ["dry", "", true, "dry"], ["unknown", " flow=dry", true, "pool depth: not recorded"]
 ]) {
   test(`pool ${type} ${extra} uses a symbolic basin and retains its stated condition`, /**
    * Verify pool ${type} ${extra} uses a symbolic basin and retains its stated condition; arrange the scenario

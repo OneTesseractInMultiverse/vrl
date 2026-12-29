@@ -81,7 +81,7 @@ test("metadata and unfamiliar extensions retain literal supplied values", /**
  * @returns {void} Completes after exact metadata and unknown extension labels are verified.
  */ () => {
   const route=compileRoute('route Fields\nmetadata entrance_elevation=100m exit_elevation=100m country=CR\npool P type=deep depth_note="2m?" strange="<&>"').model;
-  assert.deepEqual([describeRoute(route).metadata,describeRoute(route).entries[0].facts],[['Additional field "country": CR','Entrance elevation: 100m','Exit elevation: 100m'],['Measured pool depth: unknown','Additional field "depth_note": 2m?','Additional field "strange": <&>','Type: deep']]);
+  assert.deepEqual([describeRoute(route).metadata,describeRoute(route).entries[0].facts],[['Additional field "country": CR','Entrance elevation: 100m','Exit elevation: 100m'],['Measured pool depth: not recorded','Additional field "depth_note": 2m?','Additional field "strange": <&>','Type: deep']]);
 });
 test("HTML alternative preserves markup-bearing prose without creating elements", /**
  * Observe decoded authored text in an independent XML parser and require no injected script element.
